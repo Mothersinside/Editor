@@ -1435,6 +1435,7 @@
           <div class="modal-meta" id="exportStatusText">Ready to render silently</div>
           <div class="modal-actions">
             <button class="btn" id="closeExportBtn" type="button">Close</button>
+            <a class="btn btn-success-soft hidden-el" id="downloadExportBtn" download="editpro_export.mp4" style="text-decoration:none;">Save Video</a>
             <button class="btn btn-accent" id="startExportBtn" type="button">Start Export</button>
           </div>
         </div>
@@ -1570,7 +1571,9 @@
 
         const exportModal = $("exportModal");
         const closeExportBtn = $("closeExportBtn");
+        const downloadExportBtn = $("downloadExportBtn");
         const startExportBtn = $("startExportBtn");
+        let lastExportUrl = null;
         const exportStats = $("exportStats");
         const exportMethodText = $("exportMethodText");
         const exportSmoothBadge = $("exportSmoothBadge");
@@ -3057,10 +3060,30 @@
               trackTop += 16;
             }
 
-            const remH = h - trackTop;
-            const vTrackH = Math.min(42, Math.floor(remH * 0.45));
-            const aTrackY = trackTop + vTrackH + 5;
-            const aTrackH = Math.max(26, remH - vTrackH - 8);
+            if (state.stickers.length) {
+              state.stickers.forEach((st) => {
+                if (st.outEnd < startTime || st.outStart > endTime) return;
+                const x1 = centerX + (st.outStart - centerT) * pps;
+                const x2 = centerX + (st.outEnd - centerT) * pps;
+                const bw = Math.max(14, x2 - x1);
+                drawRoundedRect(x1 + 1, trackTop, bw - 2, 13, 4);
+                ctx.fillStyle = "rgba(192, 132, 252, 0.22)";
+                ctx.fill();
+                ctx.strokeStyle = "rgba(192, 132, 252, 0.8)";
+                ctx.stroke();
+                ctx.fillStyle = "#f3e8ff";
+                ctx.font = "600 9px 'Inter', sans-serif";
+                ctx.fillText(st.emoji, x1 + 4, trackTop + 6.5);
+              });
+              trackTop += 16;
+            }
+
+            const hasMusicTrack = state.musicMode !== "off";
+            const musicH = hasMusicTrack ? 16 : 0;
+            const remH = h - trackTop - musicH;
+            const vTrackH = Math.min(40, Math.floor(remH * 0.46));
+            const aTrackY = trackTop + vTrackH + 4;
+            const aTrackH = Math.max(22, remH - vTrackH - 6);
 
             state.editedClips.forEach((clip, idx) => {
               if (clip.outEnd < startTime || clip.outStart > endTime) return;
@@ -3088,6 +3111,22 @@
                 );
               }
 
+              // Draw Cut SFX marker on transition seam between clips
+              if (idx > 0) {
+                const prevClip = state.editedClips[idx - 1];
+                const hadCutBefore = prevClip ? clip.srcStart - prevClip.srcEnd > 0.02 : false;
+                const sfx = resolveClipSfx(clip);
+                if (hadCutBefore && sfx !== "off") {
+                  ctx.fillStyle = "#e5c17b";
+                  ctx.beginPath();
+                  ctx.arc(x1, trackTop + vTrackH * 0.5, 5, 0, Math.PI * 2);
+                  ctx.fill();
+                  ctx.fillStyle = "#141008";
+                  ctx.font = "700 7px 'JetBrains Mono', monospace";
+                  ctx.fillText(sfx === "pop" ? "P" : "W", x1 - 2.3, trackTop + vTrackH * 0.5 + 0.5);
+                }
+              }
+
               const midY = aTrackY + aTrackH * 0.5;
               const maxBarH = aTrackH * 0.44;
               if (state.peaks) {
@@ -3106,6 +3145,28 @@
                 }
               }
             });
+
+            // Draw Background Music Track Bar at bottom of Stage 2 timeline
+            if (hasMusicTrack) {
+              const mx1 = Math.max(0, centerX + (0 - centerT) * pps);
+              const mx2 = Math.min(w, centerX + (state.editedDuration - centerT) * pps);
+              const mw = Math.max(20, mx2 - mx1);
+              const my = h - 15;
+              drawRoundedRect(mx1 + 1, my, mw - 2, 13, 4);
+              ctx.fillStyle = "rgba(52, 211, 153, 0.18)";
+              ctx.fill();
+              ctx.strokeStyle = "rgba(52, 211, 153, 0.7)";
+              ctx.lineWidth = 1;
+              ctx.stroke();
+              timelineHitBoxes.push({ kind: "music", id: 0, x1: mx1, x2: mx2, y1: my, y2: my + 13 });
+              ctx.fillStyle = "#86efac";
+              ctx.font = "600 8.5px 'JetBrains Mono', monospace";
+              ctx.fillText(
+                `♪ MUSIC: ${state.musicMode.toUpperCase()} (${Math.round(state.musicVol * 100)}%)`,
+                mx1 + 6,
+                my + 6.5,
+              );
+            }
             return;
           }
 
@@ -3282,6 +3343,10 @@
                 state.selectedId = hit.id;
                 state.capTool = "clip";
                 editToolbar.querySelectorAll(".cap-tool-btn").forEach((b) => b.classList.toggle("active", b.dataset.captool === "clip"));
+              } else if (hit.kind === "music") {
+                state.capTool = "audio";
+                editToolbar.querySelectorAll(".cap-tool-btn").forEach((b) => b.classList.toggle("active", b.dataset.captool === "audio"));
+                musicModal.classList.add("open");
               } else if (hit.kind === "seg") {
                 state.selectedId = hit.id;
               }
@@ -3822,6 +3887,7 @@
           exportStats.textContent = `Kept clips: ${state.editedClips.length} · Output: ${fmtTime(state.editedDuration)}`;
           exportMethodText.textContent = "Silent Background Render · Preview stays paused";
           syncSmoothCutUI();
+          downloadExportBtn.classList.add("hidden-el");
           exportProgressFill.style.width = "0%";
           exportStatusText.textContent = "Ready to render silently";
           exportModal.classList.add("open");
@@ -3837,8 +3903,8 @@
             osc.frequency.setValueAtTime(520, now);
             osc.frequency.exponentialRampToValueAtTime(140, now + 0.09);
             g.gain.setValueAtTime(0.001, now);
-            g.gain.linearRampToValueAtTime(0.18, now + 0.012);
-            g.gain.exponentialRampToValueAtTime(0.0001, now + 0.1);
+            g.gain.linearRampToValueAtTime(0.45, now + 0.012);
+            g.gain.exponentialRampToValueAtTime(0.0001, now + 0.11);
             osc.connect(g);
             g.connect(destNode);
             osc.start(now);
@@ -3859,7 +3925,7 @@
             filter.Q.value = 1.4;
             const g = audioCtx.createGain();
             g.gain.setValueAtTime(0.001, now);
-            g.gain.linearRampToValueAtTime(0.16, now + 0.09);
+            g.gain.linearRampToValueAtTime(0.42, now + 0.09);
             g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
             src.connect(filter);
             filter.connect(g);
@@ -3908,7 +3974,7 @@
               osc.frequency.setValueAtTime(freq, now);
               const dur = intervalMs / 1000;
               g.gain.setValueAtTime(0.0001, now);
-              g.gain.linearRampToValueAtTime(0.06, now + 0.08);
+              g.gain.linearRampToValueAtTime(0.42, now + 0.08);
               g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
               osc.connect(g);
               g.connect(musicGain);
@@ -4316,9 +4382,13 @@
             combinedStream = new MediaStream(tracks);
             const mimeType = pickSupportedMime();
             const bps = state.exportRes === "1080" ? 10000000 : 6000000;
-            recorder = mimeType
-              ? new MediaRecorder(combinedStream, { mimeType, videoBitsPerSecond: bps })
-              : new MediaRecorder(combinedStream, { videoBitsPerSecond: bps });
+            try {
+              recorder = mimeType
+                ? new MediaRecorder(combinedStream, { mimeType, videoBitsPerSecond: bps })
+                : new MediaRecorder(combinedStream, { videoBitsPerSecond: bps });
+            } catch {
+              recorder = new MediaRecorder(combinedStream);
+            }
 
             const chunks = [];
             recorder.ondataavailable = (ev) => {
@@ -4373,7 +4443,6 @@
                 } else {
                   gainNode.gain.setValueAtTime(clip.vol, nowCtx);
                 }
-                if (i > 0 && hadCutBefore && clipSfx !== "off") triggerCutSfx(renderAudioCtx, audioDest, clipSfx);
               }
 
               await renderVideo.play();
@@ -4382,6 +4451,9 @@
                 recorderStarted = true;
               } else if (recorder.state === "paused") {
                 recorder.resume();
+              }
+              if (i > 0 && hadCutBefore && clipSfx !== "off" && renderAudioCtx && audioDest) {
+                triggerCutSfx(renderAudioCtx, audioDest, clipSfx);
               }
 
               const segStartPerf = performance.now();
@@ -4517,15 +4589,19 @@
               const exportedMs = Math.max(100, Math.round(processedKept * 1000));
               exportStatusText.textContent = "Finalizing duration metadata...";
               blob = ext === "mp4" ? await patchMp4Duration(blob, exportedMs) : await patchWebmDuration(blob, exportedMs);
+              if (lastExportUrl) URL.revokeObjectURL(lastExportUrl);
               const dlUrl = URL.createObjectURL(blob);
+              lastExportUrl = dlUrl;
+              downloadExportBtn.href = dlUrl;
+              downloadExportBtn.download = `editpro_export.${ext}`;
+              downloadExportBtn.classList.remove("hidden-el");
               const a = document.createElement("a");
               a.href = dlUrl;
               a.download = `editpro_export.${ext}`;
               document.body.appendChild(a);
               a.click();
               a.remove();
-              window.setTimeout(() => URL.revokeObjectURL(dlUrl), 15000);
-              exportStatusText.textContent = `Saved editpro_export.${ext} (${(blob.size / (1024 * 1024)).toFixed(1)} MB)`;
+              exportStatusText.textContent = `Ready: editpro_export.${ext} (${(blob.size / (1024 * 1024)).toFixed(1)} MB)`;
             }
           } catch (err) {
             console.error(err);
