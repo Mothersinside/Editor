@@ -1,0 +1,25 @@
+{
+  "name": "Edit Pro",
+  "short_name": "Edit Pro",
+  "description": "Edit Pro \u2014 Studio mobile video editor with Rough Cut, CapCut-style manual tools, and auto-save.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#070709",
+  "theme_color": "#070709",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
