@@ -413,7 +413,12 @@
         opacity:0;pointer-events:none;transition:all .2s;z-index:99;white-space:nowrap;
       }
       .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+      .win-card .btn{height:30px;padding:0 10px;font-size:11px;border-radius:7px}
+      .win-actions-bar{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;padding-top:4px}
+      .win-actions-grp{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
     </style>
+
   </head>
   <body>
     <div class="app-shell">
@@ -593,10 +598,12 @@
           </div>
           <button class="btn" id="whisperAnchorBtn" type="button">Auto-Anchor</button>
         </div>
-        <div class="step-footer">
+        <div class="win-actions-bar">
           <button class="btn" data-close-win="winPrompt" type="button">Close</button>
-          <button class="btn" id="autoGenRecipeBtn" type="button" style="color:var(--accent);">Auto JSON (AI)</button>
-          <button class="btn btn-accent" data-go="2" type="button">Next: Paste Recipe →</button>
+          <div class="win-actions-grp">
+            <button class="btn" id="autoGenRecipeBtn" type="button" style="color:var(--accent);">Auto JSON</button>
+            <button class="btn btn-accent" data-go="2" type="button">Recipe →</button>
+          </div>
         </div>
       </div>
     </div>
@@ -609,13 +616,16 @@
           <button class="btn" data-close-win="winRecipe" type="button">✕</button>
         </div>
         <textarea id="recipeInput" placeholder='Gemini se mila JSON yahan paste karein...'></textarea>
-        <div class="step-footer">
-          <button class="btn" data-go="1" type="button">← Prompt</button>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button class="btn" id="cloudSaveBtn" type="button" title="Save to Cloudflare KV">Cloud ↑</button>
-            <button class="btn" id="cloudLoadBtn" type="button" title="Load from Cloudflare KV">Cloud ↓</button>
-            <button class="btn" id="saveProjBtn" type="button" title="Save .exproj">Save</button>
-            <label class="btn" for="loadProjInput" title="Load .exproj">Open</label>
+        <div class="win-actions-bar">
+          <div class="win-actions-grp">
+            <button class="btn" data-go="1" type="button">← Prompt</button>
+            <button class="btn" id="copyBrollListBtn" type="button" style="color:var(--accent);">Copy B-Rolls</button>
+          </div>
+          <div class="win-actions-grp">
+            <button class="btn" id="cloudSaveBtn" type="button" title="Save to KV">KV ↑</button>
+            <button class="btn" id="cloudLoadBtn" type="button" title="Load from KV">KV ↓</button>
+            <button class="btn" id="saveProjBtn" type="button">Save</button>
+            <label class="btn" for="loadProjInput">Open</label>
             <input type="file" id="loadProjInput" accept=".exproj,.json" hidden />
             <button class="btn" id="loadSampleBtn" type="button">Sample</button>
             <button class="btn btn-accent" id="applyRecipeBtn" type="button">Apply →</button>
@@ -950,6 +960,7 @@
           watermark: "",
           workerUrl: localStorage.getItem("executorWorkerUrl") || "",
           exactTranscript: "",
+          whisperWords: [],
           socialIg: "",
           socialFb: "",
           socialYt: "",
@@ -1040,30 +1051,29 @@
           const dur = state.duration ? state.duration.toFixed(1) : "60.0";
 
           const editorPersona = isVertical
-            ? "Viral Short-Form / Reels Retention Editor (Hormozi / fast-paced Reels & Shorts style)"
+            ? "Viral Short-Form / Reels Retention Editor (fast-paced Reels & Shorts style)"
             : isLandscape
-            ? "Senior YouTube Long-Form & Documentary Explainer Editor (Ali Abdaal / Vox detailed storytelling style)"
+            ? "Senior YouTube Long-Form & Documentary Explainer Editor (detailed storytelling style)"
             : "Social Feed Video Editor (balanced 1:1 square storytelling)";
 
           const pacingRule = isVertical
-            ? `1. Short-Form High-Retention Pacing (9:16 Reel/Short): Hook within 0.0-2.5s! Change visuals every 1.5-3.0 seconds. Use punchy "punch-in" zooms (1.12-1.18x), dynamic transitions ("paper-roll", "paper-cut", "zoom", "slide", "dissolve"), and crisp 2-3 word hooks.`
+            ? `1. Short-Form High-Retention Pacing (9:16 Reel/Short): Hook within 0.0-2.5s! Change visuals every 1.8-3.5 seconds. Use punchy "punch-in" zooms (1.12-1.18x), dynamic transitions ("paper-roll", "paper-cut", "zoom", "slide", "dissolve"), and crisp 2-3 word hooks.`
             : isLandscape
-            ? `1. Long-Form Detailed Storytelling Pacing (16:9 YouTube): Structure the video into clear topic chapters/sections. Hold B-rolls for 4.0-7.0s to explain details deeply, use informative "callout"/"badge" lower-thirds with "subtitle", smooth "push-in"/"pull-out" zooms (1.06-1.12x), and clean "dissolve"/"fade"/"paper-roll" transitions.`
+            ? `1. Long-Form Detailed Storytelling Pacing (16:9 YouTube): Structure into clear chapters. Hold image B-rolls for 4.0-7.0s with smooth Ken Burns motion, use "callout"/"badge" lower-thirds with "subtitle", and "push-in"/"pull-out" zooms (1.06-1.12x).`
             : `1. Balanced 1:1 Pacing: Refresh visuals every 2.5-4.5s with clean "push-in" zooms and concise callouts.`;
 
           const framingRule = isVertical
-            ? `3. Face-Safe Vertical Framing (9:16): Place PNG overlays at "top", "top-left", "top-right", or "bottom" (avoid covering the speaker's face or bottom-right Reels UI). Place popups ONLY at "top" or "bottom".`
-            : `3. Cinematic Widescreen Framing (16:9): Use lower-third "bottom" callouts for chapter/fact badges, and "top-left" / "top-right" for transparent PNG diagrams/icons alongside the speaker.`;
+            ? `3. Face-Safe Vertical Framing (9:16): Place PNG overlays at "top-left", "top-right", or "bottom" (NEVER cover the speaker's face). Place popups ONLY at "top" or "bottom".`
+            : `3. Cinematic Widescreen Framing (16:9): Use lower-third "bottom" callouts and "top-left" / "top-right" transparent PNG diagrams alongside the speaker.`;
 
-          return `Act as a ${editorPersona}. Watch and listen to this entire A-Roll video (${ratio}, exact duration ${dur}s) carefully and create a detailed, professional-grade multi-track edit plan in 3 exact steps:
+          return `Act as a ${editorPersona}. Watch and listen to this entire A-Roll video (${ratio}, exact duration ${dur}s) carefully and create a detailed, pro-level multi-track edit plan in 3 exact steps:
 
-${state.exactTranscript ? "EXACT VERIFIED AUDIO TIMESTAMPS (Use these exact times!):\n" + state.exactTranscript + "\n\n" : ""}STEP 1 — Exact Spoken Timestamp Anchor (Zero Drift):
-Listen second-by-second to the voiceover and list every key sentence, hook, stat, chapter/topic shift, or list item with its exact [MM:SS.s - MM:SS.s] timestamp and exact spoken cue words. Do NOT guess or shift timestamps early.
+${state.exactTranscript ? "EXACT WORD-LEVEL WHISPER TIMESTAMPS (Anchor your cues to these exact spoken words!):\n" + state.exactTranscript + "\n\n" : ""}STEP 1 — Exact Spoken Timestamp Anchor (Zero Drift):
+Listen second-by-second to the voiceover and list every key spoken word/phrase with its exact [MM:SS.s - MM:SS.s] timestamp. Do NOT guess or shift timestamps early.
 
-STEP 2 — Detailed Visual Assets Prep List (${ratioShort}):
-Give a numbered list (#1, #2, #3...) of every visual asset I should prepare in ${ratioShort} framing, specifying:
-- Type: [VIDEO B-ROLL] / [PHOTO IMAGE] / [TRANSPARENT PNG]
-- Exact scene/diagram/graphic description + search keywords so I can gather or generate it fast.
+STEP 2 — Visual Assets List (Images & Transparent PNG Illustrations ONLY — NO Video B-Rolls):
+Give a numbered list (#1, #2, #3...) of every visual asset I should prepare in ${ratioShort} framing:
+- Use ONLY **[PHOTO IMAGE]** (high-res background/fullscreen photos with Ken Burns motion) and **[TRANSPARENT PNG]** (cutout icons, badges, diagrams, illustrations).
 
 STEP 3 — Pro Multi-Track JSON Edit Recipe:
 Using ONLY the exact anchored timestamps from STEP 1 (in seconds, between 0.0 and ${dur}), output a single valid JSON object matching this exact schema:
@@ -1086,11 +1096,11 @@ Using ONLY the exact anchored timestamps from STEP 1 (in seconds, between 0.0 an
       "duration": ${isVertical ? "3.0" : "5.5"},
       "brollIndex": 1,
       "track": 0,
-      "mediaType": "video",
+      "mediaType": "image",
       "layout": "fullscreen",
       "mask": "none",
-      "motion": "none",
-      "description": "detailed ${ratioShort} visual matching the exact spoken topic",
+      "motion": "zoom-in",
+      "description": "high-res ${ratioShort} photo matching exact spoken words",
       "transition": "${isVertical ? "paper-roll" : "dissolve"}",
       "sfx": "paper"
     },
@@ -1104,7 +1114,7 @@ Using ONLY the exact anchored timestamps from STEP 1 (in seconds, between 0.0 an
       "layout": "overlay",
       "mask": "rounded",
       "position": "top-right",
-      "description": "transparent PNG graphic/icon/diagram layered on track 1",
+      "description": "transparent PNG illustration/icon layered on track 1",
       "transition": "paper-cut",
       "sfx": "rip"
     }
@@ -1130,21 +1140,15 @@ Using ONLY the exact anchored timestamps from STEP 1 (in seconds, between 0.0 an
   ]
 }
 
-Professional Multi-Track Editing Rules (${ratioShort}):
+Strict Rules (${ratioShort}):
 ${pacingRule}
-2. Multi-Track Layering: Use "track": 0 for base fullscreen B-rolls and "track": 1 for overlapping PNG overlays/masked cutouts at the same timestamp! Similarly stack simultaneous text callouts on "track": 0 and "track": 1.
+2. Images & PNGs ONLY: Use ONLY "mediaType": "image" (with "motion": "zoom-in", "zoom-out", "pan-left", "pan-right") and "mediaType": "png" ("layout": "overlay"). Do NOT use "mediaType": "video".
+3. Multi-Track Layering: Use "track": 0 for fullscreen images and "track": 1 for overlapping PNG overlays at the same timestamp.
 ${framingRule}
-4. Masks & Effects:
-   - Allowed "mask" (for overlays/images): "none", "circle", "rounded", "pill", "diamond".
-   - Allowed "transition": "paper-roll", "paper-cut", "dissolve", "fade", "slide", "slide-up", "zoom", "flash", "cut".
-5. Typography & Text Animations:
-   - Allowed "font": "Inter", "Impact", "Georgia", "Mono".
-   - Allowed "anim": "pop", "slide-up", "typewriter", "bounce", "paper-roll", "fade".
-   - Keep "title" max 2-4 words, optional "subtitle" max 3-6 words.
-6. Pro Sound Design (15 Built-in SFX):
-   - Allowed "sfx": "whoosh", "swoosh", "pop", "click", "boom", "rise", "ding", "glitch", "snap", "paper", "rip", "shutter", "bell", "subdrop", "sparkle", "custom", "none".
-   - Use "paper" with "paper-roll", "rip" with "paper-cut", "shutter" for photo/image reveals, "subdrop" for big hooks.
-7. Exact Timing: Every "start", "end", "duration", and "time" must match STEP 1 spoken cues and stay within 0.0 to ${dur}s.`;
+5. Masks & Effects: "mask": "none"|"circle"|"rounded"|"pill"|"diamond"; "transition": "paper-roll"|"paper-cut"|"dissolve"|"fade"|"slide"|"slide-up"|"zoom"|"flash"|"cut".
+6. Typography: "font": "Inter"|"Impact"|"Georgia"|"Mono"; "anim": "pop"|"slide-up"|"typewriter"|"bounce"|"paper-roll"|"fade".
+7. Allowed sfx: "whoosh", "swoosh", "pop", "click", "boom", "rise", "ding", "glitch", "snap", "paper", "rip", "shutter", "bell", "subdrop", "sparkle", "custom", "none".
+8. Every timestamp must match STEP 1 spoken cues and stay within 0.0 to ${dur}s.`;
         }
 
         async function copyTextReliable(text) {
@@ -1345,6 +1349,7 @@ ${framingRule}
               intensity: Math.max(1.0, Math.min(1.35, Number(z.intensity) || 1.12)),
             }));
             if (typeof data.musicVolume === "number") musicVolSlider.value = String(data.musicVolume);
+            const snappedCnt = snapCuesToWhisperWords();
             validateCues();
             scheduleAutosave();
             renderCueList();
@@ -1493,6 +1498,50 @@ ${framingRule}
         });
 
         
+        
+        function snapCuesToWhisperWords() {
+          if (!state.whisperWords || !state.whisperWords.length) return 0;
+          let matched = 0;
+          const snapCue = (cue, textStr) => {
+            const kws = String(textStr || "").toLowerCase().replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter((w) => w.length >= 3);
+            if (!kws.length) return;
+            const origStart = Number(cue.start) || 0;
+            let best = null, bestDist = 3.5;
+            for (const ww of state.whisperWords) {
+              const dist = Math.abs(ww.start - origStart);
+              if (dist <= bestDist && kws.some((k) => ww.word.includes(k) || k.includes(ww.word))) {
+                best = ww; bestDist = dist;
+              }
+            }
+            if (best) {
+              const dur = Math.max(0.5, (Number(cue.end) || origStart + 2.5) - origStart);
+              cue.start = best.start;
+              cue.end = Math.min(state.duration || 999, best.start + dur);
+              matched++;
+            }
+          };
+          state.brollCues.forEach((b) => snapCue(b, b.description));
+          state.popupCues.forEach((p) => snapCue(p, `${p.title || ""} ${p.subtitle || ""}`));
+          return matched;
+        }
+
+        const copyBrollListBtn = $("copyBrollListBtn");
+        if (copyBrollListBtn) {
+          copyBrollListBtn.addEventListener("click", async () => {
+            let cues = state.brollCues;
+            if (!cues.length && recipeInput.value.trim()) {
+              try {
+                const m = recipeInput.value.trim().match(/\{[\s\S]*\}/);
+                if (m) cues = JSON.parse(m[0]).broll || [];
+              } catch {}
+            }
+            if (!cues.length) { showToast("No B-Rolls in recipe yet"); return; }
+            const lines = cues.map((b, i) => `#${b.brollIndex || (i + 1)} [${(b.mediaType || "image").toUpperCase()} - ${b.layout || "fullscreen"}] (${Number(b.start || 0).toFixed(1)}s-${Number(b.end || 0).toFixed(1)}s): ${b.description || "Visual"}`);
+            const ok = await copyTextReliable(lines.join("\n"));
+            showToast(ok ? `Copied ${lines.length} B-Roll prompts!` : "Copy failed");
+          });
+        }
+
         const cloudSaveBtn = $("cloudSaveBtn");
         const cloudLoadBtn = $("cloudLoadBtn");
         if (cloudSaveBtn) {
@@ -1764,6 +1813,7 @@ ${framingRule}
               const chunkDur = 30; // 30s (~960KB) chunks so 10-20+ min videos never hit 128MB Worker RAM
               const totalChunks = Math.ceil(totalSec / chunkDur);
               const allLines = [];
+              state.whisperWords = [];
               const fileSig = `${(state.arollName || "v").replace(/[^a-z0-9]/gi, "")}_${Math.round(totalSec)}`;
 
               for (let cIdx = 0; cIdx < totalChunks; cIdx++) {
@@ -1778,12 +1828,15 @@ ${framingRule}
                 const data = await res.json();
                 if (!data.ok) throw new Error(data.error || "Transcribe failed");
                 if (Array.isArray(data.words) && data.words.length) {
-                  for (let i = 0; i < data.words.length; i += 5) {
-                    const grp = data.words.slice(i, i + 5);
-                    const ws = (st + Number(grp[0].start || 0)).toFixed(1);
-                    const we = (st + Number(grp[grp.length - 1].end || 0)).toFixed(1);
-                    allLines.push(`[${ws}s - ${we}s] ${grp.map((w) => w.word).join(" ")}`);
-                  }
+                  data.words.forEach((w) => {
+                    const ws = Number((st + Number(w.start || 0)).toFixed(2));
+                    const we = Number((st + Number(w.end || w.start || 0)).toFixed(2));
+                    const txt = String(w.word || "").trim();
+                    if (txt) {
+                      state.whisperWords.push({ start: ws, end: we, word: txt.toLowerCase() });
+                      allLines.push(`[${ws.toFixed(1)}s] ${txt}`);
+                    }
+                  });
                 } else if (data.text) {
                   allLines.push(`[${st.toFixed(1)}s - ${en.toFixed(1)}s] ${data.text.trim()}`);
                 }
@@ -2370,6 +2423,14 @@ ${framingRule}
                 <div class="form-field"><label>BG Opacity</label><input id="edBgOp" type="range" min="0" max="1" step="0.05" value="${item.bgOpacity != null ? item.bgOpacity : 0.94}" style="accent-color:var(--accent);" /></div>
                 <div class="form-field"><label>Outline</label><select class="form-sel" id="edStroke"><option value="0" ${!item.textStroke?"selected":""}>Off</option><option value="1" ${item.textStroke?"selected":""}>On (Shadow/Stroke)</option></select></div>
               </div>
+              <div class="cue-editor-row" style="justify-content:center;gap:4px;">
+                <span style="font-size:10px;color:var(--txt-3);margin-right:4px;">Position:</span>
+                <button class="cue-ed-btn" id="edMoveL" type="button">←</button>
+                <button class="cue-ed-btn" id="edMoveU" type="button">↑</button>
+                <button class="cue-ed-btn" id="edMoveD" type="button">↓</button>
+                <button class="cue-ed-btn" id="edMoveR" type="button">→</button>
+                <button class="cue-ed-btn" id="edMoveReset" type="button">Center</button>
+              </div>
               <div class="cue-editor-row" style="justify-content:space-between;">
                 <button class="btn btn-accent" id="edApplyAllText" type="button">Apply Style to All Texts</button>
                 <button class="cue-ed-btn" id="edDel" style="color:#f87171;">Delete</button>
@@ -2427,6 +2488,14 @@ ${framingRule}
                 <div class="form-field"><label>Flip / Mirror</label><select class="form-sel" id="edFlip"><option value="0" ${!item.flipH?"selected":""}>Normal</option><option value="1" ${item.flipH?"selected":""}>Mirror H</option></select></div>
                 <div class="form-field"><label>Rotate</label><select class="form-sel" id="edRot"><option value="0" ${!item.rotate?"selected":""}>0°</option><option value="90" ${item.rotate===90?"selected":""}>90°</option><option value="180" ${item.rotate===180?"selected":""}>180°</option><option value="270" ${item.rotate===270?"selected":""}>270°</option></select></div>
               </div>
+              <div class="cue-editor-row" style="justify-content:center;gap:4px;">
+                <span style="font-size:10px;color:var(--txt-3);margin-right:4px;">Position:</span>
+                <button class="cue-ed-btn" id="edMoveL" type="button">←</button>
+                <button class="cue-ed-btn" id="edMoveU" type="button">↑</button>
+                <button class="cue-ed-btn" id="edMoveD" type="button">↓</button>
+                <button class="cue-ed-btn" id="edMoveR" type="button">→</button>
+                <button class="cue-ed-btn" id="edMoveReset" type="button">Center</button>
+              </div>
               <div class="cue-editor-row" style="justify-content:flex-end;">
                 <button class="cue-ed-btn" id="edDel" style="color:#f87171;">Delete</button>
               </div>`;
@@ -2465,6 +2534,19 @@ ${framingRule}
             $("edInt").onchange = (e) => { pushHistory(); item.intensity = parseFloat(e.target.value) || 1.12; refreshAll(); };
           }
 
+          const moveCue = (dx, dy) => {
+              pushHistory();
+              if (typeof item.xPct !== "number") item.xPct = 0.5;
+              if (typeof item.yPct !== "number") item.yPct = item.position === "top" ? 0.14 : item.position === "bottom" ? 0.84 : 0.5;
+              item.xPct = Math.max(0.08, Math.min(0.92, item.xPct + dx));
+              item.yPct = Math.max(0.08, Math.min(0.92, item.yPct + dy));
+              refreshAll();
+            };
+            if ($("edMoveL")) $("edMoveL").onclick = () => moveCue(-0.03, 0);
+            if ($("edMoveR")) $("edMoveR").onclick = () => moveCue(0.03, 0);
+            if ($("edMoveU")) $("edMoveU").onclick = () => moveCue(0, -0.03);
+            if ($("edMoveD")) $("edMoveD").onclick = () => moveCue(0, 0.03);
+            if ($("edMoveReset")) $("edMoveReset").onclick = () => { pushHistory(); delete item.xPct; delete item.yPct; refreshAll(); };
           if ($("edSMinus")) $("edSMinus").onclick = () => { pushHistory(); item.start = Math.max(0, Number(item.start || 0) - 0.2); openCueEditor(); refreshAll(); };
           if ($("edSPlus")) $("edSPlus").onclick = () => { pushHistory(); item.start = Math.min((item.end || 999) - 0.2, Number(item.start || 0) + 0.2); openCueEditor(); refreshAll(); };
           if ($("edEMinus")) $("edEMinus").onclick = () => { pushHistory(); item.end = Math.max((item.start || 0) + 0.2, Number(item.end || 0) - 0.2); openCueEditor(); refreshAll(); };
