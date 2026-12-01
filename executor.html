@@ -576,12 +576,26 @@
         <div class="row-card">
           <div>
             <div class="row-title" id="step1VideoStatus">Waiting for A-Roll video...</div>
-            <div class="row-sub">Ratio aur duration automatic prompt mein jud jayegi</div>
+            <div class="row-sub" id="whisperStatusSub">Ratio aur duration automatic prompt mein jud jayegi</div>
           </div>
           <button class="btn btn-accent" id="copyPromptBtn" type="button">Copy Prompt</button>
         </div>
+        <div class="form-grid">
+          <div class="form-field full">
+            <label>Cloudflare Worker URL (Optional — Exact Timestamps &amp; AI Verify)</label>
+            <input class="form-inp" id="workerUrlInp" placeholder="https://your-worker.workers.dev" />
+          </div>
+        </div>
+        <div class="row-card">
+          <div>
+            <div class="row-title">Exact Whisper Timestamps</div>
+            <div class="row-sub">Audio se exact word/phrase time nikaal kar prompt me daalega</div>
+          </div>
+          <button class="btn" id="whisperAnchorBtn" type="button">Auto-Anchor</button>
+        </div>
         <div class="step-footer">
           <button class="btn" data-close-win="winPrompt" type="button">Close</button>
+          <button class="btn" id="autoGenRecipeBtn" type="button" style="color:var(--accent);">Auto JSON (AI)</button>
           <button class="btn btn-accent" data-go="2" type="button">Next: Paste Recipe →</button>
         </div>
       </div>
@@ -598,6 +612,8 @@
         <div class="step-footer">
           <button class="btn" data-go="1" type="button">← Prompt</button>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn" id="cloudSaveBtn" type="button" title="Save to Cloudflare KV">Cloud ↑</button>
+            <button class="btn" id="cloudLoadBtn" type="button" title="Load from Cloudflare KV">Cloud ↓</button>
             <button class="btn" id="saveProjBtn" type="button" title="Save .exproj">Save</button>
             <label class="btn" for="loadProjInput" title="Load .exproj">Open</label>
             <input type="file" id="loadProjInput" accept=".exproj,.json" hidden />
@@ -713,6 +729,9 @@
           <div class="form-field"><label>Vignette</label><input id="vignetteSlider" type="range" min="0" max="0.7" step="0.05" value="0" style="accent-color:var(--accent);" /></div>
           <div class="form-field"><label>Top Progress Bar</label><select class="form-sel" id="progBarSel" style="height:28px;padding:2px 6px;"><option value="0">Off</option><option value="1">Gold Retention Bar</option></select></div>
           <div class="form-field"><label>Watermark (@handle)</label><input class="form-inp" id="watermarkInp" placeholder="@yourchannel" style="height:28px;" /></div>
+          <div class="form-field"><label>Instagram Handle</label><input class="form-inp" id="socialIgInp" placeholder="@insta_id" style="height:28px;" /></div>
+          <div class="form-field"><label>Facebook Handle</label><input class="form-inp" id="socialFbInp" placeholder="@fb_page" style="height:28px;" /></div>
+          <div class="form-field full"><label>YouTube Handle (Rotates 1-by-1 in gaps)</label><input class="form-inp" id="socialYtInp" placeholder="@youtube_channel" style="height:28px;" /></div>
         </div>
         <div class="step-footer" style="margin-top:2px;">
           <button class="btn" id="savePresetBtn" type="button">Save My Preset</button>
@@ -738,6 +757,7 @@
           <button class="btn" id="addPopupCueBtn" disabled type="button">+ Text</button>
           <button class="btn" id="addSfxCueBtn" disabled type="button">+ SFX</button>
           <button class="btn" id="addCamCueBtn" disabled type="button">+ Zoom</button>
+          <button class="btn" id="aiVerifyPosBtn" disabled type="button" style="color:var(--accent);">AI Verify Pos</button>
           <label class="btn" for="customSfxInput" style="margin-left:auto;">Custom SFX</label>
           <input type="file" id="customSfxInput" accept="audio/*" hidden />
         </div>
@@ -831,6 +851,14 @@
         const vignetteSlider = $("vignetteSlider");
         const progBarSel = $("progBarSel");
         const watermarkInp = $("watermarkInp");
+        const workerUrlInp = $("workerUrlInp");
+        const whisperAnchorBtn = $("whisperAnchorBtn");
+        const autoGenRecipeBtn = $("autoGenRecipeBtn");
+        const whisperStatusSub = $("whisperStatusSub");
+        const socialIgInp = $("socialIgInp");
+        const socialFbInp = $("socialFbInp");
+        const socialYtInp = $("socialYtInp");
+        const aiVerifyPosBtn = $("aiVerifyPosBtn");
         const savePresetBtn = $("savePresetBtn");
         const applyPresetBtn = $("applyPresetBtn");
         const openCaptionsTile = $("openCaptionsTile");
@@ -920,6 +948,11 @@
           vignette: 0,
           topProgBar: false,
           watermark: "",
+          workerUrl: localStorage.getItem("executorWorkerUrl") || "",
+          exactTranscript: "",
+          socialIg: "",
+          socialFb: "",
+          socialYt: "",
           captionCues: [],
           capHighlight: "#e5c17b",
           musicBeats: [],
@@ -1024,7 +1057,7 @@
 
           return `Act as a ${editorPersona}. Watch and listen to this entire A-Roll video (${ratio}, exact duration ${dur}s) carefully and create a detailed, professional-grade multi-track edit plan in 3 exact steps:
 
-STEP 1 — Exact Spoken Timestamp Anchor (Zero Drift):
+${state.exactTranscript ? "EXACT VERIFIED AUDIO TIMESTAMPS (Use these exact times!):\n" + state.exactTranscript + "\n\n" : ""}STEP 1 — Exact Spoken Timestamp Anchor (Zero Drift):
 Listen second-by-second to the voiceover and list every key sentence, hook, stat, chapter/topic shift, or list item with its exact [MM:SS.s - MM:SS.s] timestamp and exact spoken cue words. Do NOT guess or shift timestamps early.
 
 STEP 2 — Detailed Visual Assets Prep List (${ratioShort}):
@@ -1165,6 +1198,7 @@ ${framingRule}
           addPopupCueBtn.disabled = false;
           addSfxCueBtn.disabled = false;
           addCamCueBtn.disabled = false;
+          if (aiVerifyPosBtn) aiVerifyPosBtn.disabled = false;
           tlCutBtn.disabled = false;
           if (!state.arollClips.length && state.duration > 0) state.arollClips = [{ start: 0, end: state.duration }];
           const ratio = getVideoAspectLabel();
@@ -1225,7 +1259,7 @@ ${framingRule}
               state.brollFiles.push({ id: makeUid(), name: f.name, url, isImage: true, imgEl: img, videoEl: null });
             } else {
               const v = document.createElement("video");
-              v.muted = true; v.loop = true; v.playsInline = true; v.preload = "auto"; v.src = url;
+              v.muted = true; v.loop = true; v.playsInline = true; v.preload = "metadata"; v.src = url;
               state.brollFiles.push({ id: makeUid(), name: f.name, url, isImage: false, videoEl: v, imgEl: null });
             }
           });
@@ -1458,6 +1492,50 @@ ${framingRule}
           }
         });
 
+        
+        const cloudSaveBtn = $("cloudSaveBtn");
+        const cloudLoadBtn = $("cloudLoadBtn");
+        if (cloudSaveBtn) {
+          cloudSaveBtn.addEventListener("click", async () => {
+            const wUrl = (state.workerUrl || "").trim();
+            if (!wUrl) { showToast("Enter Worker URL in 1. Prompt first"); return; }
+            try {
+              const res = await fetch(`${wUrl}/project`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  id: "latest",
+                  project: {
+                    broll: state.brollCues,
+                    popups: state.popupCues,
+                    sfx: state.sfxCues,
+                    cameraZoom: state.cameraCues,
+                    musicVolume: parseFloat(musicVolSlider.value) || 0.1,
+                    recipeText: recipeInput.value,
+                  },
+                }),
+              });
+              const d = await res.json();
+              if (!d.ok) throw new Error(d.error || "KV save failed");
+              showToast("Saved to Cloudflare KV!");
+            } catch (e) { showToast("Cloud save error: " + (e.message || e)); }
+          });
+        }
+        if (cloudLoadBtn) {
+          cloudLoadBtn.addEventListener("click", async () => {
+            const wUrl = (state.workerUrl || "").trim();
+            if (!wUrl) { showToast("Enter Worker URL in 1. Prompt first"); return; }
+            try {
+              const res = await fetch(`${wUrl}/project?id=latest`);
+              const d = await res.json();
+              if (!d.ok || !d.project) throw new Error(d.error || "No cloud project found");
+              recipeInput.value = JSON.stringify(d.project);
+              applyRecipeBtn.click();
+              showToast("Loaded from Cloudflare KV!");
+            } catch (e) { showToast("Cloud load error: " + (e.message || e)); }
+          });
+        }
+
         saveProjBtn.addEventListener("click", () => {
           const payload = JSON.stringify({
             version: 1,
@@ -1610,7 +1688,7 @@ ${framingRule}
           }
           try {
             const v = document.createElement("video");
-            v.muted = true; v.playsInline = true; v.preload = "auto"; v.src = fileObj.url;
+            v.muted = true; v.playsInline = true; v.preload = "metadata"; v.src = fileObj.url;
             v.onloadeddata = async () => {
               try {
                 await seekVideoElement(v, Math.min(0.5, (v.duration || 1) * 0.25));
@@ -1619,7 +1697,9 @@ ${framingRule}
                 c.getContext("2d").drawImage(v, 0, 0, 48, 34);
                 fileObj.thumbUrl = c.toDataURL("image/jpeg", 0.65);
                 renderTimeline();
-              } catch {}
+              } catch {} finally {
+                try { v.pause(); v.removeAttribute("src"); v.load(); } catch {}
+              }
             };
           } catch {}
         }
@@ -1627,6 +1707,178 @@ ${framingRule}
         let isSyncingScroll = false;
         
         // === Captions (.srt), Voice EQ, Vignette, Watermark, Progress Bar & 1-Tap Style Presets ===
+        
+        // === Cloudflare Worker Client (Exact Whisper Timestamps + Vision Layout Verify) ===
+        if (workerUrlInp) {
+          workerUrlInp.value = state.workerUrl || "";
+          workerUrlInp.addEventListener("input", () => {
+            state.workerUrl = workerUrlInp.value.trim().replace(/\/+$/, "");
+            localStorage.setItem("executorWorkerUrl", state.workerUrl);
+          });
+        }
+        [socialIgInp, socialFbInp, socialYtInp].forEach((el) => {
+          if (!el) return;
+          el.addEventListener("input", () => {
+            state.socialIg = socialIgInp.value.trim();
+            state.socialFb = socialFbInp.value.trim();
+            state.socialYt = socialYtInp.value.trim();
+            renderOverlayAt(mainVideo.currentTime || 0);
+            scheduleAutosave();
+          });
+        });
+
+        function encodeWav16kChunk(audioBuf, startSec, endSec) {
+          const targetSr = 16000;
+          const srcData = audioBuf.getChannelData(0);
+          const sr = audioBuf.sampleRate;
+          const sIdx = Math.max(0, Math.floor(startSec * sr));
+          const eIdx = Math.min(srcData.length, Math.floor(endSec * sr));
+          const ratio = sr / targetSr;
+          const outLen = Math.max(1, Math.floor((eIdx - sIdx) / ratio));
+          const buf = new ArrayBuffer(44 + outLen * 2);
+          const view = new DataView(buf);
+          const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+          writeStr(0, "RIFF"); view.setUint32(4, 36 + outLen * 2, true);
+          writeStr(8, "WAVE"); writeStr(12, "fmt "); view.setUint32(16, 16, true);
+          view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+          view.setUint32(24, targetSr, true); view.setUint32(28, targetSr * 2, true);
+          view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+          writeStr(36, "data"); view.setUint32(40, outLen * 2, true);
+          let off = 44;
+          for (let i = 0; i < outLen; i++) {
+            const s = Math.max(-1, Math.min(1, srcData[sIdx + Math.floor(i * ratio)] || 0));
+            view.setInt16(off, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+            off += 2;
+          }
+          return new Blob([buf], { type: "audio/wav" });
+        }
+
+        if (whisperAnchorBtn) {
+          whisperAnchorBtn.addEventListener("click", async () => {
+            const wUrl = (state.workerUrl || "").trim();
+            if (!wUrl) { showToast("Enter Cloudflare Worker URL first"); return; }
+            if (!state.decodedVoice) { showToast("Load A-Roll video first"); return; }
+            whisperAnchorBtn.disabled = true;
+            try {
+              const totalSec = state.decodedVoice.duration || state.duration || 60;
+              const chunkDur = 30; // 30s (~960KB) chunks so 10-20+ min videos never hit 128MB Worker RAM
+              const totalChunks = Math.ceil(totalSec / chunkDur);
+              const allLines = [];
+              const fileSig = `${(state.arollName || "v").replace(/[^a-z0-9]/gi, "")}_${Math.round(totalSec)}`;
+
+              for (let cIdx = 0; cIdx < totalChunks; cIdx++) {
+                const st = cIdx * chunkDur;
+                const en = Math.min(totalSec, (cIdx + 1) * chunkDur);
+                whisperAnchorBtn.textContent = `${cIdx + 1}/${totalChunks}...`;
+                const wavBlob = encodeWav16kChunk(state.decodedVoice, st, en);
+                const res = await fetch(`${wUrl}/transcribe?cacheKey=${encodeURIComponent(fileSig + "_" + cIdx)}`, {
+                  method: "POST",
+                  body: wavBlob,
+                });
+                const data = await res.json();
+                if (!data.ok) throw new Error(data.error || "Transcribe failed");
+                if (Array.isArray(data.words) && data.words.length) {
+                  for (let i = 0; i < data.words.length; i += 5) {
+                    const grp = data.words.slice(i, i + 5);
+                    const ws = (st + Number(grp[0].start || 0)).toFixed(1);
+                    const we = (st + Number(grp[grp.length - 1].end || 0)).toFixed(1);
+                    allLines.push(`[${ws}s - ${we}s] ${grp.map((w) => w.word).join(" ")}`);
+                  }
+                } else if (data.text) {
+                  allLines.push(`[${st.toFixed(1)}s - ${en.toFixed(1)}s] ${data.text.trim()}`);
+                }
+              }
+              state.exactTranscript = allLines.join("\n");
+              if (whisperStatusSub) whisperStatusSub.textContent = `Anchored ${allLines.length} cues (${totalChunks} chunks) ✓`;
+              showToast("Exact Whisper timestamps ready!");
+            } catch (e) {
+              showToast("Worker error: " + (e.message || e));
+            } finally {
+              whisperAnchorBtn.disabled = false;
+              whisperAnchorBtn.textContent = "Auto-Anchor";
+            }
+          });
+        }
+
+        if (autoGenRecipeBtn) {
+          autoGenRecipeBtn.addEventListener("click", async () => {
+            const wUrl = (state.workerUrl || "").trim();
+            if (!wUrl) { showToast("Enter Cloudflare Worker URL first"); return; }
+            autoGenRecipeBtn.disabled = true;
+            autoGenRecipeBtn.textContent = "Generating...";
+            try {
+              const res = await fetch(`${wUrl}/gemini`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ prompt: getGeminiMasterPrompt() }),
+              });
+              const data = await res.json();
+              if (!data.ok || !data.text) throw new Error(data.error || "Gemini failed");
+              recipeInput.value = data.text;
+              showToast(`Generated via ${data.modelUsed || "Gemini"}!`);
+              applyRecipeBtn.click();
+            } catch (e) {
+              showToast("AI Error: " + (e.message || e));
+            } finally {
+              autoGenRecipeBtn.disabled = false;
+              autoGenRecipeBtn.textContent = "Auto JSON (AI)";
+            }
+          });
+        }
+
+        if (aiVerifyPosBtn) {
+          aiVerifyPosBtn.addEventListener("click", async () => {
+            const wUrl = (state.workerUrl || "").trim();
+            if (!wUrl) { showToast("Enter Worker URL in 1. Prompt first"); return; }
+            if (!state.videoUrl) { showToast("Load A-Roll video first"); return; }
+            const targets = [
+              ...state.brollCues.filter((b) => b.layout === "overlay" || b.mediaType === "png").map((c) => ({ kind: "overlay", cue: c })),
+              ...state.popupCues.map((c) => ({ kind: "popup", cue: c })),
+            ];
+            if (!targets.length) { showToast("No overlay/text cues to verify"); return; }
+            aiVerifyPosBtn.disabled = true;
+            aiVerifyPosBtn.textContent = "Verifying...";
+            try {
+              const c = document.createElement("canvas");
+              c.width = 270; c.height = Math.round(270 * ((mainVideo.videoHeight || 16) / (mainVideo.videoWidth || 9)));
+              const cx = c.getContext("2d");
+              pushHistory();
+              let fixed = 0;
+              for (const item of targets.slice(0, 8)) {
+                await seekVideoElement(mainVideo, Math.min(state.duration - 0.1, item.cue.start + 0.25));
+                cx.drawImage(mainVideo, 0, 0, c.width, c.height);
+                const imgData = c.toDataURL("image/jpeg", 0.65);
+                const res = await fetch(`${wUrl}/verify-layout`, {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ image: imgData, cueType: item.kind }),
+                });
+                const data = await res.json();
+                if (data && data.ok && data.layout) {
+                  if (item.kind === "overlay") {
+                    item.cue.xPct = Math.max(0.16, Math.min(0.84, Number(data.layout.safeX) || 0.78));
+                    item.cue.yPct = Math.max(0.14, Math.min(0.84, Number(data.layout.safeY) || 0.20));
+                  } else if (data.layout.safePopupPos) {
+                    item.cue.position = data.layout.safePopupPos === "top" ? "top" : "bottom";
+                    delete item.cue.xPct; delete item.cue.yPct;
+                  }
+                  fixed++;
+                }
+                await new Promise((r) => setTimeout(r, 350));
+              }
+              renderTimeline();
+              renderOverlayAt(mainVideo.currentTime || 0);
+              scheduleAutosave();
+              showToast(`AI verified ${fixed} cue positions!`);
+            } catch (e) {
+              showToast("Verify failed: " + (e.message || e));
+            } finally {
+              aiVerifyPosBtn.disabled = false;
+              aiVerifyPosBtn.textContent = "AI Verify Pos";
+            }
+          });
+        }
+
         openCaptionsTile.addEventListener("click", () => { closeAllStudioWindows(); $("winCaptions").classList.add("open"); });
         presetMenuTile.addEventListener("click", () => { closeAllStudioWindows(); $("drawerMedia").classList.add("open"); });
         voiceEqSel.addEventListener("change", () => { state.voiceEq = voiceEqSel.value; scheduleAutosave(); });
@@ -1694,6 +1946,9 @@ ${framingRule}
             vignette: state.vignette,
             topProgBar: state.topProgBar,
             watermark: state.watermark,
+            socialIg: state.socialIg,
+            socialFb: state.socialFb,
+            socialYt: state.socialYt,
             voiceEq: state.voiceEq,
             duckRatio: state.duckRatio,
             capHighlight: state.capHighlight,
@@ -1714,6 +1969,9 @@ ${framingRule}
             vignetteSlider.value = state.vignette || 0;
             progBarSel.value = state.topProgBar ? "1" : "0";
             watermarkInp.value = state.watermark || "";
+            if (socialIgInp) socialIgInp.value = state.socialIg || "";
+            if (socialFbInp) socialFbInp.value = state.socialFb || "";
+            if (socialYtInp) socialYtInp.value = state.socialYt || "";
             voiceEqSel.value = state.voiceEq || "natural";
             duckStrengthSel.value = String(state.duckRatio || 0.28);
             capHighlightClr.value = state.capHighlight || "#e5c17b";
@@ -2483,20 +2741,19 @@ ${framingRule}
           if (!targetCue) targetCue = state.brollCues.find((x) => t >= x.start && t <= x.end && (x.layout === "overlay" || x.mediaType === "png"));
           if (!targetCue) return;
 
-          pushHistory();
-          targetCue.xPct = xp;
-          targetCue.yPct = yp;
-          renderOverlayAt(t);
-
+          const startX = ev.clientX, startY = ev.clientY;
+          let moved = false;
           const onMove = (mv) => {
-            targetCue.xPct = Math.max(0.08, Math.min(0.92, (mv.clientX - rect.left - box.x) / Math.max(1, box.w)));
-            targetCue.yPct = Math.max(0.08, Math.min(0.92, (mv.clientY - rect.top - box.y) / Math.max(1, box.h)));
+            if (!moved && Math.abs(mv.clientX - startX) < 6 && Math.abs(mv.clientY - startY) < 6) return;
+            if (!moved) { pushHistory(); moved = true; }
+            targetCue.xPct = Math.max(0.10, Math.min(0.90, (mv.clientX - rect.left - box.x) / Math.max(1, box.w)));
+            targetCue.yPct = Math.max(0.10, Math.min(0.90, (mv.clientY - rect.top - box.y) / Math.max(1, box.h)));
             renderOverlayAt(t);
           };
           const onUp = () => {
             window.removeEventListener("pointermove", onMove);
             window.removeEventListener("pointerup", onUp);
-            scheduleAutosave();
+            if (moved) scheduleAutosave();
           };
           window.addEventListener("pointermove", onMove);
           window.addEventListener("pointerup", onUp);
@@ -2643,7 +2900,7 @@ ${framingRule}
           const p = Math.min(1, elapsed / 0.28);
           const ease = 1 - Math.pow(1 - p, 3);
           const lay = bCue.layout || "fullscreen";
-          const isOverlayGraphic = lay === "overlay" || (bCue.mediaType === "png" && lay === "overlay");
+          const isOverlayGraphic = lay === "overlay" || (fileObj.isImage && bCue.mediaType === "png");
           const op = bCue.opacity != null ? Number(bCue.opacity) : 1;
 
           ctx2d.save();
@@ -2660,11 +2917,11 @@ ${framingRule}
           if (isOverlayGraphic) {
             const iw = (fileObj.isImage ? el.naturalWidth : el.videoWidth) || 400;
             const ih = (fileObj.isImage ? el.naturalHeight : el.videoHeight) || 400;
-            const ratio = Math.min((vw * 0.46) / iw, (vh * 0.30) / ih);
+            const ratio = Math.min((vw * 0.36) / iw, (vh * 0.24) / ih);
             const userScale = Number(bCue.overlayScale) || 1;
             const easeScale = (tr === "zoom" ? (0.78 + 0.22 * ease) : 1) * userScale;
             const dw = iw * ratio * easeScale, dh = ih * ratio * easeScale;
-            const pos = bCue.position || "top";
+            const pos = (!bCue.position || bCue.position === "center") ? "top-right" : bCue.position;
             const padX = vw * 0.05;
             let dx = vx + (vw - dw) * 0.5;
             let dy = vy + vh * 0.10;
@@ -2862,17 +3119,19 @@ ${framingRule}
           }
           let yCursor = by + 7;
           titleLines.forEach((line, idx) => {
-            if (p.textStroke) ctx2d.strokeText(line, vx + vw * 0.5, yCursor + (idx + 0.5) * lineH);
+            const textCx = bx + bw * 0.5;
+            if (p.textStroke) ctx2d.strokeText(line, textCx, yCursor + (idx + 0.5) * lineH);
             ctx2d.fillStyle = txtClr;
-            ctx2d.fillText(line, vx + vw * 0.5, yCursor + (idx + 0.5) * lineH);
+            ctx2d.fillText(line, textCx, yCursor + (idx + 0.5) * lineH);
           });
           if (subLines.length) {
             yCursor += titleLines.length * lineH + 2;
             ctx2d.font = subFont;
             ctx2d.fillStyle = p.textColor || (isDarkDefault ? "#e5c17b" : "#3a2b10");
             subLines.forEach((line, idx) => {
-              if (p.textStroke) ctx2d.strokeText(line, vx + vw * 0.5, yCursor + (idx + 0.5) * subLineH);
-              ctx2d.fillText(line, vx + vw * 0.5, yCursor + (idx + 0.5) * subLineH);
+              const textCx = bx + bw * 0.5;
+              if (p.textStroke) ctx2d.strokeText(line, textCx, yCursor + (idx + 0.5) * subLineH);
+              ctx2d.fillText(line, textCx, yCursor + (idx + 0.5) * subLineH);
             });
           }
           ctx2d.restore();
@@ -2935,6 +3194,57 @@ ${framingRule}
             ctx2d.textBaseline = "top";
             ctx2d.fillText(state.watermark.trim(), vx + vw - 12, vy + 14);
             ctx2d.restore();
+          }
+
+
+          // 5. Social Media Handles 1-by-1 Rotation in Empty Gaps
+          const socials = [];
+          if (state.socialIg) socials.push({ net: "ig", handle: state.socialIg, clr: "#ec4899" });
+          if (state.socialFb) socials.push({ net: "fb", handle: state.socialFb, clr: "#3b82f6" });
+          if (state.socialYt) socials.push({ net: "yt", handle: state.socialYt, clr: "#ef4444" });
+          if (socials.length) {
+            const hasFullBroll = state.brollCues.some((b) => t >= b.start && t <= b.end && (b.layout || "fullscreen") === "fullscreen" && b.mediaType !== "png");
+            const hasBottomPop = state.popupCues.some((p) => t >= p.start && t <= p.end && (p.position || "bottom") === "bottom");
+            if (!hasFullBroll && !hasBottomPop) {
+              const slotDur = 3.5;
+              const slotIdx = Math.floor(t / slotDur) % socials.length;
+              const slotT = t % slotDur;
+              const fade = slotT < 0.25 ? (slotT / 0.25) : slotT > (slotDur - 0.25) ? ((slotDur - slotT) / 0.25) : 1;
+              const item = socials[slotIdx];
+              ctx2d.save();
+              ctx2d.globalAlpha = Math.max(0, Math.min(1, fade));
+              const fSz = Math.max(10, Math.round(vw * 0.036));
+              ctx2d.font = `700 ${fSz}px Inter, sans-serif`;
+              const txtW = ctx2d.measureText(item.handle).width;
+              const iconR = fSz * 0.72;
+              const pw = txtW + iconR * 2 + 22;
+              const ph = fSz * 1.9;
+              const px = vx + (vw - pw) * 0.5;
+              const py = vy + vh * 0.87 - ph * 0.5;
+              ctx2d.fillStyle = "rgba(10, 10, 14, 0.84)";
+              if (typeof ctx2d.roundRect === "function") { ctx2d.beginPath(); ctx2d.roundRect(px, py, pw, ph, ph * 0.5); ctx2d.fill(); }
+              else ctx2d.fillRect(px, py, pw, ph);
+              ctx2d.strokeStyle = item.clr;
+              ctx2d.lineWidth = 1.6;
+              if (typeof ctx2d.roundRect === "function") { ctx2d.beginPath(); ctx2d.roundRect(px, py, pw, ph, ph * 0.5); ctx2d.stroke(); }
+
+              // Platform badge icon
+              const icx = px + 8 + iconR * 0.8;
+              const icy = py + ph * 0.5;
+              ctx2d.fillStyle = item.clr;
+              ctx2d.beginPath(); ctx2d.arc(icx, icy, iconR * 0.78, 0, Math.PI * 2); ctx2d.fill();
+              ctx2d.fillStyle = "#ffffff";
+              ctx2d.font = `800 ${Math.round(fSz * 0.75)}px Inter, sans-serif`;
+              ctx2d.textAlign = "center"; ctx2d.textBaseline = "middle";
+              ctx2d.fillText(item.net === "ig" ? "IG" : item.net === "fb" ? "f" : "▶", icx, icy + 0.5);
+
+              // Handle text
+              ctx2d.font = `700 ${fSz}px Inter, sans-serif`;
+              ctx2d.fillStyle = "#ffffff";
+              ctx2d.textAlign = "left";
+              ctx2d.fillText(item.handle, icx + iconR * 0.95 + 6, icy + 0.5);
+              ctx2d.restore();
+            }
           }
 
           // 4. Top Retention Progress Bar
