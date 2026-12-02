@@ -472,6 +472,7 @@
             <button class="cue-ed-btn active" id="snapToggleBtn" type="button">Snap</button>
             <button class="cue-ed-btn" id="addTrackBtn" type="button">+ Track</button>
             <button class="cue-ed-btn" id="safeZoneBtn" type="button">Safe</button>
+            <button class="cue-ed-btn" id="clearTracksBtn" type="button" style="color:var(--danger);" title="Clear All Tracks & Storage">Clear</button>
             <button class="cue-ed-btn" id="tlZoomOutBtn" type="button">−</button>
             <span id="tlZoomLbl">1x</span>
             <button class="cue-ed-btn" id="tlZoomInBtn" type="button">+</button>
@@ -1069,7 +1070,7 @@
           return `Act as a ${editorPersona}. Watch and listen to this entire A-Roll video (${ratio}, exact duration ${dur}s) carefully and create a detailed, pro-level multi-track edit plan in 3 exact steps:
 
 ${state.exactTranscript ? "EXACT WORD-LEVEL WHISPER TIMESTAMPS (Anchor your cues to these exact spoken words!):\n" + state.exactTranscript + "\n\n" : ""}STEP 1 — Exact Spoken Timestamp Anchor (Zero Drift):
-Listen second-by-second to the voiceover and list every key spoken word/phrase with its exact [MM:SS.s - MM:SS.s] timestamp. Do NOT guess or shift timestamps early.
+Language is Hindi/Hinglish: ALWAYS write spoken cue words in Romanized Hinglish (English/Latin letters only — NEVER Urdu or Devanagari script). List every key spoken word/phrase with its exact [MM:SS.s - MM:SS.s] timestamp.
 
 STEP 2 — Visual Assets List (Images & Transparent PNG Illustrations ONLY — NO Video B-Rolls):
 Give a numbered list (#1, #2, #3...) of every visual asset I should prepare in ${ratioShort} framing:
@@ -1821,7 +1822,7 @@ ${framingRule}
                 const en = Math.min(totalSec, (cIdx + 1) * chunkDur);
                 whisperAnchorBtn.textContent = `${cIdx + 1}/${totalChunks}...`;
                 const wavBlob = encodeWav16kChunk(state.decodedVoice, st, en);
-                const res = await fetch(`${wUrl}/transcribe?cacheKey=${encodeURIComponent(fileSig + "_" + cIdx)}`, {
+                const res = await fetch(`${wUrl}/transcribe?cacheKey=${encodeURIComponent(fileSig + "_hi_" + cIdx)}`, {
                   method: "POST",
                   body: wavBlob,
                 });
@@ -2910,6 +2911,33 @@ ${framingRule}
           snapToggleBtn.classList.toggle("active", state.snapEnabled);
           showToast(state.snapEnabled ? "Snap ON" : "Snap OFF");
         });
+        
+        const clearTracksBtn = $("clearTracksBtn");
+        if (clearTracksBtn) {
+          clearTracksBtn.addEventListener("click", async () => {
+            pushHistory();
+            state.brollCues = [];
+            state.popupCues = [];
+            state.sfxCues = [];
+            state.cameraCues = [];
+            state.captionCues = [];
+            state.exactTranscript = "";
+            state.whisperWords = [];
+            state.selectedCue = null;
+            if (state.duration > 0) state.arollClips = [{ start: 0, end: state.duration }];
+            recipeInput.value = "";
+            try {
+              const db = await openExDB();
+              const tx = db.transaction("projects", "readwrite");
+              tx.objectStore("projects").delete("autosave");
+            } catch {}
+            renderCueList();
+            renderTimeline();
+            renderOverlayAt(mainVideo.currentTime || 0);
+            showToast("All tracks & storage cleared!");
+          });
+        }
+
         safeZoneBtn.addEventListener("click", () => {
           state.showSafeZone = !state.showSafeZone;
           safeZoneBtn.classList.toggle("active", state.showSafeZone);
