@@ -556,6 +556,10 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></svg>
             <span>Cues</span>
           </button>
+          <button class="dock-tool" onclick="document.getElementById('presetMenuTile').click()" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3 6 6 1-4.5 4.2 1.1 6.3L12 16.5l-5.6 3 1.1-6.3L3 9l6-1z"/></svg>
+            <span>Copy Style</span>
+          </button>
           <button class="dock-tool" onclick="document.getElementById('openCaptionsTile').click()" type="button">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M7 15h4M13 15h4M7 11h10"/></svg>
             <span>Captions</span>
@@ -622,6 +626,10 @@
           <div class="form-field">
             <label>Cloudflare Worker URL</label>
             <input class="form-inp" id="workerUrlInp" placeholder="https://your-worker.workers.dev" />
+          </div>
+          <div class="form-field full">
+            <label>Video Script (Optional — Corrects Whisper/AI word spellings)</label>
+            <textarea id="userScriptInp" style="min-height:56px;max-height:90px;font-size:11px;" placeholder="Agar script ready hai to yahan paste karein..."></textarea>
           </div>
           <div class="form-field">
             <label>Styles to Generate</label>
@@ -767,7 +775,7 @@
             <div class="row-title" id="brollCountLabel">Media (#1, #2...): 0 loaded</div>
             <div class="row-sub">Videos, Images, Transparent PNG Graphics</div>
           </div>
-          <label class="btn btn-accent" for="brollInput">+ Add Media</label>
+          <div style="display:flex;gap:5px;"><button class="btn" id="aiMatchMediaBtn" type="button" style="color:var(--accent);">AI Match</button><label class="btn btn-accent" for="brollInput">+ Add Media</label></div>
           <input type="file" id="brollInput" accept="video/*,image/*" multiple hidden />
         </div>
         <div class="media-chip-list" id="mediaChipList"></div>
@@ -938,6 +946,7 @@
         const watermarkInp = $("watermarkInp");
         const workerUrlInp = $("workerUrlInp");
         const promptStyleCountSel = $("promptStyleCountSel");
+        const userScriptInp = $("userScriptInp");
         const newStyleNameInp = $("newStyleNameInp");
         const refStyleVideoInput = $("refStyleVideoInput");
         const copyVidStyleLbl = $("copyVidStyleLbl");
@@ -995,6 +1004,7 @@
         const saveProjBtn = $("saveProjBtn");
         const loadProjInput = $("loadProjInput");
         const mediaChipList = $("mediaChipList");
+        const aiMatchMediaBtn = $("aiMatchMediaBtn");
         const addCamCueBtn = $("addCamCueBtn");
         const addCueFormBody = $("addCueFormBody");
         const addCueWinTitle = $("addCueWinTitle");
@@ -1056,6 +1066,19 @@
         };
 
         
+        
+        // === Keep Screen Awake While Editing / Playing / Exporting ===
+        let appWakeLock = null;
+        async function keepScreenAwake() {
+          if (!("wakeLock" in navigator) || document.visibilityState !== "visible") return;
+          if (appWakeLock && !appWakeLock.released) return;
+          try { appWakeLock = await navigator.wakeLock.request("screen"); } catch {}
+        }
+        document.addEventListener("visibilitychange", () => {
+          if (document.visibilityState === "visible" && state.videoUrl) keepScreenAwake();
+        });
+        window.addEventListener("pointerdown", () => { if (state.videoUrl) keepScreenAwake(); }, { passive: true });
+
         let toastTimer = 0;
         function showToast(msg) {
           toastEl.textContent = msg;
@@ -1191,7 +1214,7 @@ Here are ALL the creative tools available in my editor:
 YOUR MISSION:
 Do NOT hold back! Use your full creative judgment to make viewers STOP scrolling and watch till the very last second. Generate **${styleCnt}** ${styleCnt === 1 ? "best complete edit plan" : "COMPLETELY DIFFERENT editing styles"} for this video.
 
-${state.exactTranscript ? "EXACT WORD-LEVEL HINGLISH TIMESTAMPS (Use these exact times!):\n" + state.exactTranscript + "\n\n" : ""}STEP 1 — Exact Spoken Cue Anchors (Romanized Hinglish ONLY, no Urdu/Devanagari script):
+${(userScriptInp && userScriptInp.value.trim()) ? "REFERENCE SCRIPT:\n" + userScriptInp.value.trim() + "\n\n" : ""}${state.exactTranscript ? "EXACT WORD-LEVEL HINGLISH TIMESTAMPS (Use these exact times!):\n" + state.exactTranscript + "\n\n" : ""}STEP 1 — Exact Spoken Cue Anchors (Romanized Hinglish ONLY, no Urdu/Devanagari script):
 List key spoken words/phrases with exact [MM:SS.s] timestamps (0.0s to ${dur}s).
 
 STEP 2 — Visual Assets List (Images & Transparent PNGs ONLY — NO Video B-Rolls):
@@ -1263,6 +1286,7 @@ Strict Rules: Use ONLY "image" and "png" (never "video"), keep PNGs/popups off t
           resizeOverlay();
           renderTimeline();
           generateArollThumbs();
+          keepScreenAwake();
         }
 
         mainVideo.addEventListener("loadedmetadata", onMainVideoReady);
@@ -1754,6 +1778,71 @@ Strict Rules: Use ONLY "image" and "png" (never "video"), keep PNGs/popups off t
           }
         }
 
+        
+        if (aiMatchMediaBtn) {
+          aiMatchMediaBtn.addEventListener("click", async () => {
+            const wUrl = (state.workerUrl || "").trim();
+            if (!wUrl) { showToast("Enter Worker URL in 1. Prompt first"); return; }
+            if (!state.brollFiles.length || !state.brollCues.length) {
+              showToast("Load both Media files & Recipe cues first");
+              return;
+            }
+            aiMatchMediaBtn.disabled = true;
+            aiMatchMediaBtn.textContent = "Matching...";
+            try {
+              const c = document.createElement("canvas");
+              c.width = 160; c.height = 160;
+              const cx = c.getContext("2d");
+              const images = [];
+              for (const f of state.brollFiles.slice(0, 16)) {
+                cx.fillStyle = "#141416";
+                cx.fillRect(0, 0, 160, 160);
+                const el = f.isImage ? (f.bitmap || f.imgEl) : f.videoEl;
+                if (el) {
+                  try { cx.drawImage(el, 0, 0, 160, 160); } catch {}
+                }
+                images.push(c.toDataURL("image/jpeg", 0.60));
+              }
+              const cues = state.brollCues.map((b, i) => ({
+                cueIdx: i,
+                mediaType: b.mediaType || "image",
+                description: b.description || "",
+              }));
+              const res = await fetch(`${wUrl}/match-media`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ images, cues }),
+              });
+              const data = await res.json();
+              if (!data.ok || !data.matches) throw new Error(data.error || "Match failed");
+              pushHistory();
+              let updated = 0;
+              Object.entries(data.matches).forEach(([cIdxStr, mIdxRaw]) => {
+                const cIdx = parseInt(cIdxStr, 10);
+                const mIdx = parseInt(mIdxRaw, 10);
+                const cue = state.brollCues[cIdx];
+                const fileObj = state.brollFiles[mIdx];
+                if (cue && fileObj) {
+                  cue.brollId = fileObj.id;
+                  cue.brollIndex = mIdx + 1;
+                  updated++;
+                }
+              });
+              validateCues();
+              renderTimeline();
+              renderCueList();
+              renderOverlayAt(mainVideo.currentTime || 0);
+              scheduleAutosave();
+              showToast(`AI matched ${updated} media cues!`);
+            } catch (e) {
+              showToast("AI Match error: " + (e.message || e));
+            } finally {
+              aiMatchMediaBtn.disabled = false;
+              aiMatchMediaBtn.textContent = "AI Match";
+            }
+          });
+        }
+
         function renderMediaChipList() {
           if (!mediaChipList) return;
           mediaChipList.replaceChildren();
@@ -1892,7 +1981,7 @@ Strict Rules: Use ONLY "image" and "png" (never "video"), keep PNGs/popups off t
             whisperAnchorBtn.disabled = true;
             try {
               const totalSec = state.decodedVoice.duration || state.duration || 60;
-              const chunkDur = 30; // 30s (~960KB) chunks so 10-20+ min videos never hit 128MB Worker RAM
+              const chunkDur = 60; // 30s (~960KB) chunks so 10-20+ min videos never hit 128MB Worker RAM
               const totalChunks = Math.ceil(totalSec / chunkDur);
               const allLines = [];
               state.whisperWords = [];
@@ -1903,9 +1992,14 @@ Strict Rules: Use ONLY "image" and "png" (never "video"), keep PNGs/popups off t
                 const en = Math.min(totalSec, (cIdx + 1) * chunkDur);
                 whisperAnchorBtn.textContent = `${cIdx + 1}/${totalChunks}...`;
                 const wavBlob = encodeWav16kChunk(state.decodedVoice, st, en);
-                const res = await fetch(`${wUrl}/transcribe?cacheKey=${encodeURIComponent(fileSig + "_hi_" + cIdx)}`, {
+                const scriptTxt = (userScriptInp && userScriptInp.value ? userScriptInp.value.trim() : "");
+                const fd = new FormData();
+                fd.append("audio", wavBlob, "chunk.wav");
+                if (scriptTxt) fd.append("script", scriptTxt);
+                const scTag = scriptTxt ? "_sc" : "";
+                const res = await fetch(`${wUrl}/transcribe?cacheKey=${encodeURIComponent(fileSig + "_gem" + scTag + "_" + cIdx)}`, {
                   method: "POST",
-                  body: wavBlob,
+                  body: fd,
                 });
                 const data = await res.json();
                 if (!data.ok) throw new Error(data.error || "Transcribe failed");
