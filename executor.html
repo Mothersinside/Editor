@@ -417,7 +417,39 @@
       .win-card .btn{height:30px;padding:0 10px;font-size:11px;border-radius:7px}
       .win-actions-bar{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;padding-top:4px}
       .win-actions-grp{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+
+      /* Live Split View: Preview stays 100% visible while Cue Inspector / Media / Cues sit cleanly at bottom */
+      #winCueEditor.win-backdrop {
+        background: transparent !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        align-items: flex-end !important;
+        padding: 0 !important;
+        pointer-events: none;
+      }
+      #winCueEditor .win-card {
+        pointer-events: auto;
+        max-width: 560px;
+        max-height: 46vh;
+        border-radius: 18px 18px 0 0;
+        border-bottom: none;
+        border-top: 1px solid var(--accent-line);
+        padding: 12px 14px calc(12px + env(safe-area-inset-bottom, 0px));
+        animation: slideUp .18s ease-out;
+      }
+      #drawerMedia.slider-backdrop, #drawerCues.slider-backdrop {
+        background: transparent !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        pointer-events: none;
+      }
+      #drawerMedia .slider-sheet, #drawerCues .slider-sheet {
+        pointer-events: auto;
+        max-height: 48vh;
+        border-top: 1px solid var(--accent-line);
+      }
     </style>
+
 
   </head>
   <body>
@@ -588,7 +620,7 @@
         </div>
         <div class="form-grid">
           <div class="form-field full">
-            <label>Cloudflare Worker URL (Optional — Exact Timestamps &amp; AI Verify)</label>
+            <label>Cloudflare Worker URL (Saved permanently; API key stays hidden on Cloudflare)</label>
             <input class="form-inp" id="workerUrlInp" placeholder="https://your-worker.workers.dev" />
           </div>
         </div>
@@ -628,6 +660,7 @@
             <button class="btn" id="saveProjBtn" type="button">Save</button>
             <label class="btn" for="loadProjInput">Open</label>
             <input type="file" id="loadProjInput" accept=".exproj,.json" hidden />
+            <button class="btn" id="clearStorageBtn" type="button" style="color:var(--danger);" title="Clear Autosave Cache">Clear Cache</button>
             <button class="btn" id="loadSampleBtn" type="button">Sample</button>
             <button class="btn btn-accent" id="applyRecipeBtn" type="button">Apply →</button>
           </div>
@@ -2132,7 +2165,7 @@ ${framingRule}
                 dragMoved = false;
                 const onMove = (mv) => {
                   const dx = mv.clientX - startX;
-                  if (Math.abs(dx) > 4) dragMoved = true;
+                  if (Math.abs(dx) > 12) dragMoved = true;
                   if (!dragMoved) return;
                   if (!pushed) { pushHistory(); pushed = true; }
                   const dt = (dx / laneW) * dur;
@@ -2827,7 +2860,7 @@ ${framingRule}
           const startX = ev.clientX, startY = ev.clientY;
           let moved = false;
           const onMove = (mv) => {
-            if (!moved && Math.abs(mv.clientX - startX) < 6 && Math.abs(mv.clientY - startY) < 6) return;
+            if (!moved && Math.abs(mv.clientX - startX) < 14 && Math.abs(mv.clientY - startY) < 14) return;
             if (!moved) { pushHistory(); moved = true; }
             targetCue.xPct = Math.max(0.10, Math.min(0.90, (mv.clientX - rect.left - box.x) / Math.max(1, box.w)));
             targetCue.yPct = Math.max(0.10, Math.min(0.90, (mv.clientY - rect.top - box.y) / Math.max(1, box.h)));
@@ -2914,27 +2947,33 @@ ${framingRule}
         
         const clearTracksBtn = $("clearTracksBtn");
         if (clearTracksBtn) {
-          clearTracksBtn.addEventListener("click", async () => {
+          clearTracksBtn.addEventListener("click", () => {
             pushHistory();
             state.brollCues = [];
             state.popupCues = [];
             state.sfxCues = [];
             state.cameraCues = [];
             state.captionCues = [];
-            state.exactTranscript = "";
-            state.whisperWords = [];
             state.selectedCue = null;
             if (state.duration > 0) state.arollClips = [{ start: 0, end: state.duration }];
-            recipeInput.value = "";
+            renderCueList();
+            renderTimeline();
+            renderOverlayAt(mainVideo.currentTime || 0);
+            showToast("Tracks cleared (Worker URL & Storage safe)");
+          });
+        }
+        const clearStorageBtn = $("clearStorageBtn");
+        if (clearStorageBtn) {
+          clearStorageBtn.addEventListener("click", async () => {
             try {
               const db = await openExDB();
               const tx = db.transaction("projects", "readwrite");
               tx.objectStore("projects").delete("autosave");
             } catch {}
-            renderCueList();
-            renderTimeline();
-            renderOverlayAt(mainVideo.currentTime || 0);
-            showToast("All tracks & storage cleared!");
+            state.exactTranscript = "";
+            state.whisperWords = [];
+            recipeInput.value = "";
+            showToast("Saved cache cleared (Worker URL safe)");
           });
         }
 
