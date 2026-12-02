@@ -619,9 +619,17 @@
           <button class="btn btn-accent" id="copyPromptBtn" type="button">Copy Prompt</button>
         </div>
         <div class="form-grid">
-          <div class="form-field full">
-            <label>Cloudflare Worker URL (Saved permanently; API key stays hidden on Cloudflare)</label>
+          <div class="form-field">
+            <label>Cloudflare Worker URL</label>
             <input class="form-inp" id="workerUrlInp" placeholder="https://your-worker.workers.dev" />
+          </div>
+          <div class="form-field">
+            <label>Styles to Generate</label>
+            <select class="form-sel" id="promptStyleCountSel">
+              <option value="1">1 Best Style</option>
+              <option value="2">2 Styles</option>
+              <option value="3" selected>3 Styles</option>
+            </select>
           </div>
         </div>
         <div class="row-card">
@@ -710,6 +718,39 @@
           <button class="btn btn-danger-soft" id="clearCapsBtn" type="button">Clear</button>
           <button class="btn btn-accent" id="applySrtBtn" type="button">Generate Captions</button>
         </div>
+      </div>
+    </div>
+
+    
+    <!-- POPUP WINDOW 6: 3-Style Picker (When Gemini returns 3 Creative Edit Styles) -->
+    <div class="win-backdrop" id="winStylePicker">
+      <div class="win-card">
+        <div class="win-head">
+          <div class="win-title">Choose Your Edit Style <span class="win-tag">3 Styles</span></div>
+          <button class="btn" data-close-win="winStylePicker" type="button">✕</button>
+        </div>
+        <div class="step-desc">Gemini ne 3 alag editing styles banaye hain. Kisi bhi style par tap karke preview karein:</div>
+        <div id="stylePickerList" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+    </div>
+
+    
+    <!-- POPUP WINDOW 7: Copy Style from Video & Long-Term Style Library -->
+    <div class="win-backdrop" id="winStyleLib">
+      <div class="win-card">
+        <div class="win-head">
+          <div class="win-title">Style DNA Library <span class="win-tag">Local + KV</span></div>
+          <button class="btn" data-close-win="winStyleLib" type="button">✕</button>
+        </div>
+        <div class="form-grid">
+          <div class="form-field"><label>Style Name</label><input class="form-inp" id="newStyleNameInp" placeholder="e.g. Viral Reels Look" /></div>
+          <div class="form-field"><label>Copy from Video</label><label class="btn btn-accent" for="refStyleVideoInput" id="copyVidStyleLbl">Pick Reference Video</label><input type="file" id="refStyleVideoInput" accept="video/*" hidden /></div>
+        </div>
+        <div class="win-actions-bar">
+          <button class="btn" id="saveCurrentStyleLibBtn" type="button">+ Save Current Look</button>
+          <button class="btn" id="syncStylesKvBtn" type="button">KV Sync ↓</button>
+        </div>
+        <div id="styleLibList" style="display:flex;flex-direction:column;gap:6px;max-height:36vh;overflow-y:auto;"></div>
       </div>
     </div>
 
@@ -896,6 +937,13 @@
         const progBarSel = $("progBarSel");
         const watermarkInp = $("watermarkInp");
         const workerUrlInp = $("workerUrlInp");
+        const promptStyleCountSel = $("promptStyleCountSel");
+        const newStyleNameInp = $("newStyleNameInp");
+        const refStyleVideoInput = $("refStyleVideoInput");
+        const copyVidStyleLbl = $("copyVidStyleLbl");
+        const saveCurrentStyleLibBtn = $("saveCurrentStyleLibBtn");
+        const syncStylesKvBtn = $("syncStylesKvBtn");
+        const styleLibList = $("styleLibList");
         const whisperAnchorBtn = $("whisperAnchorBtn");
         const autoGenRecipeBtn = $("autoGenRecipeBtn");
         const whisperStatusSub = $("whisperStatusSub");
@@ -995,6 +1043,8 @@
           workerUrl: localStorage.getItem("executorWorkerUrl") || "",
           exactTranscript: "",
           whisperWords: [],
+          activeStyleDna: null,
+          styleLibrary: JSON.parse(localStorage.getItem("executorStyleLibrary") || "[]"),
           socialIg: "",
           socialFb: "",
           socialYt: "",
@@ -1046,7 +1096,7 @@
 
         const WIN_MAP = { "1": "winPrompt", "2": "winRecipe", "3": "drawerMedia", "4": "drawerCues" };
         function closeAllStudioWindows() {
-          ["winPrompt", "winRecipe", "winCueEditor", "winAddCue", "winCaptions", "drawerMedia", "drawerCues", "drawerMenu"].forEach((id) => {
+          ["winPrompt", "winRecipe", "winCueEditor", "winAddCue", "winCaptions", "winStylePicker", "winStyleLib", "drawerMedia", "drawerCues", "drawerMenu"].forEach((id) => {
             const el = $(id);
             if (el) el.classList.remove("open");
           });
@@ -1064,7 +1114,7 @@
             if (el) el.classList.remove("open");
             });
         });
-        ["winPrompt", "winRecipe", "winCueEditor", "winAddCue", "winCaptions", "drawerMedia", "drawerCues", "drawerMenu"].forEach((id) => {
+        ["winPrompt", "winRecipe", "winCueEditor", "winAddCue", "winCaptions", "winStylePicker", "winStyleLib", "drawerMedia", "drawerCues", "drawerMenu"].forEach((id) => {
           const el = $(id);
           if (el) el.addEventListener("click", (e) => { if (e.target === el) closeAllStudioWindows(); });
         });
@@ -1080,109 +1130,76 @@
         function getGeminiMasterPrompt() {
           const ratio = getVideoAspectLabel();
           const ratioShort = ratio.split(" ")[0];
-          const isVertical = ratioShort === "9:16";
-          const isLandscape = ratioShort === "16:9";
           const dur = state.duration ? state.duration.toFixed(1) : "60.0";
+          const styleCnt = parseInt(promptStyleCountSel && promptStyleCountSel.value, 10) || 3;
+          const dnaNote = state.activeStyleDna
+            ? `\nREFERENCE STYLE DNA TO FOLLOW ("${state.activeStyleDna.name || "Saved Style"}"):\n${JSON.stringify(state.activeStyleDna)}\n`
+            : "";
 
-          const editorPersona = isVertical
-            ? "Viral Short-Form / Reels Retention Editor (fast-paced Reels & Shorts style)"
-            : isLandscape
-            ? "Senior YouTube Long-Form & Documentary Explainer Editor (detailed storytelling style)"
-            : "Social Feed Video Editor (balanced 1:1 square storytelling)";
-
-          const pacingRule = isVertical
-            ? `1. Short-Form High-Retention Pacing (9:16 Reel/Short): Hook within 0.0-2.5s! Change visuals every 1.8-3.5 seconds. Use punchy "punch-in" zooms (1.12-1.18x), dynamic transitions ("paper-roll", "paper-cut", "zoom", "slide", "dissolve"), and crisp 2-3 word hooks.`
-            : isLandscape
-            ? `1. Long-Form Detailed Storytelling Pacing (16:9 YouTube): Structure into clear chapters. Hold image B-rolls for 4.0-7.0s with smooth Ken Burns motion, use "callout"/"badge" lower-thirds with "subtitle", and "push-in"/"pull-out" zooms (1.06-1.12x).`
-            : `1. Balanced 1:1 Pacing: Refresh visuals every 2.5-4.5s with clean "push-in" zooms and concise callouts.`;
-
-          const framingRule = isVertical
-            ? `3. Face-Safe Vertical Framing (9:16): Place PNG overlays at "top-left", "top-right", or "bottom" (NEVER cover the speaker's face). Place popups ONLY at "top" or "bottom".`
-            : `3. Cinematic Widescreen Framing (16:9): Use lower-third "bottom" callouts and "top-left" / "top-right" transparent PNG diagrams alongside the speaker.`;
-
-          return `Act as a ${editorPersona}. Watch and listen to this entire A-Roll video (${ratio}, exact duration ${dur}s) carefully and create a detailed, pro-level multi-track edit plan in 3 exact steps:
-
-${state.exactTranscript ? "EXACT WORD-LEVEL WHISPER TIMESTAMPS (Anchor your cues to these exact spoken words!):\n" + state.exactTranscript + "\n\n" : ""}STEP 1 — Exact Spoken Timestamp Anchor (Zero Drift):
-Language is Hindi/Hinglish: ALWAYS write spoken cue words in Romanized Hinglish (English/Latin letters only — NEVER Urdu or Devanagari script). List every key spoken word/phrase with its exact [MM:SS.s - MM:SS.s] timestamp.
-
-STEP 2 — Visual Assets List (Images & Transparent PNG Illustrations ONLY — NO Video B-Rolls):
-Give a numbered list (#1, #2, #3...) of every visual asset I should prepare in ${ratioShort} framing:
-- Use ONLY **[PHOTO IMAGE]** (high-res background/fullscreen photos with Ken Burns motion) and **[TRANSPARENT PNG]** (cutout icons, badges, diagrams, illustrations).
-
-STEP 3 — Pro Multi-Track JSON Edit Recipe:
-Using ONLY the exact anchored timestamps from STEP 1 (in seconds, between 0.0 and ${dur}), output a single valid JSON object matching this exact schema:
+          const schemaPart = styleCnt === 1
+            ? `STEP 3 — Pro Multi-Track JSON Edit Recipe:
+Output ONE valid JSON object:
 {
   "aspectRatio": "${ratioShort}",
-  "musicMood": "${isVertical ? "upbeat modern / energetic lofi" : "calm documentary / warm inspiring lofi"}",
+  "musicMood": "energetic / warm lofi",
   "musicVolume": 0.10,
-  "cameraZoom": [
-    {
-      "start": 0.0,
-      "end": ${isVertical ? "2.5" : "4.5"},
-      "effect": "${isVertical ? "punch-in" : "push-in"}",
-      "intensity": ${isVertical ? "1.14" : "1.08"}
-    }
-  ],
+  "cameraZoom": [{ "start": 0.0, "end": 2.5, "effect": "punch-in", "intensity": 1.14 }],
   "broll": [
-    {
-      "start": ${isVertical ? "2.5" : "4.5"},
-      "end": ${isVertical ? "5.5" : "10.0"},
-      "duration": ${isVertical ? "3.0" : "5.5"},
-      "brollIndex": 1,
-      "track": 0,
-      "mediaType": "image",
-      "layout": "fullscreen",
-      "mask": "none",
-      "motion": "zoom-in",
-      "description": "high-res ${ratioShort} photo matching exact spoken words",
-      "transition": "${isVertical ? "paper-roll" : "dissolve"}",
-      "sfx": "paper"
-    },
-    {
-      "start": ${isVertical ? "3.2" : "5.5"},
-      "end": ${isVertical ? "5.5" : "9.5"},
-      "duration": ${isVertical ? "2.3" : "4.0"},
-      "brollIndex": 2,
-      "track": 1,
-      "mediaType": "png",
-      "layout": "overlay",
-      "mask": "rounded",
-      "position": "top-right",
-      "description": "transparent PNG illustration/icon layered on track 1",
-      "transition": "paper-cut",
-      "sfx": "rip"
-    }
+    { "start": 2.5, "end": 5.5, "brollIndex": 1, "track": 0, "mediaType": "image", "layout": "fullscreen", "mask": "none", "motion": "zoom-in", "description": "vivid ${ratioShort} photo", "transition": "paper-roll", "sfx": "paper" },
+    { "start": 3.0, "end": 5.2, "brollIndex": 2, "track": 1, "mediaType": "png", "layout": "overlay", "mask": "rounded", "position": "top-right", "description": "transparent PNG icon", "transition": "paper-cut", "sfx": "rip" }
   ],
   "popups": [
-    {
-      "start": 0.3,
-      "end": ${isVertical ? "2.8" : "4.2"},
-      "duration": ${isVertical ? "2.5" : "3.9"},
-      "track": 0,
-      "style": "${isVertical ? "hook" : "callout"}",
-      "font": "Inter",
-      "anim": "${isVertical ? "pop" : "paper-roll"}",
-      "title": "${isVertical ? "3-WORD HOOK" : "CHAPTER 1: OVERVIEW"}",
-      "subtitle": "${isVertical ? "Watch till end" : "Detailed breakdown"}",
-      "position": "bottom",
-      "sfx": "snap"
-    }
+    { "start": 0.3, "end": 2.8, "track": 0, "style": "hook", "font": "Impact", "anim": "pop", "title": "WAIT FOR THIS", "subtitle": "Must watch tip", "position": "bottom", "sfx": "subdrop" }
   ],
-  "sfx": [
-    { "time": 0.3, "type": "subdrop" },
-    { "time": ${isVertical ? "2.3" : "4.3"}, "type": "rise" }
+  "sfx": [{ "time": 0.3, "type": "subdrop" }]
+}`
+            : `STEP 3 — JSON with ${styleCnt} Distinct Edit Styles:
+Output ONE valid JSON object containing a "styles" array with ${styleCnt} contrasting creative directions:
+{
+  "aspectRatio": "${ratioShort}",
+  "styles": [
+    {
+      "styleName": "1. High-Energy Viral Hook",
+      "vibe": "Fast cuts, punchy zooms, bold contrast hooks & subdrop impacts",
+      "musicMood": "upbeat energetic modern",
+      "musicVolume": 0.10,
+      "cameraZoom": [{ "start": 0.0, "end": 2.5, "effect": "punch-in", "intensity": 1.15 }],
+      "broll": [
+        { "start": 2.5, "end": 5.5, "brollIndex": 1, "track": 0, "mediaType": "image", "layout": "fullscreen", "mask": "none", "motion": "zoom-in", "description": "vivid ${ratioShort} photo", "transition": "zoom", "sfx": "whoosh" },
+        { "start": 3.0, "end": 5.2, "brollIndex": 2, "track": 1, "mediaType": "png", "layout": "overlay", "mask": "rounded", "position": "top-right", "description": "transparent PNG icon", "transition": "paper-cut", "sfx": "rip" }
+      ],
+      "popups": [
+        { "start": 0.3, "end": 2.8, "track": 0, "style": "hook", "font": "Impact", "anim": "pop", "title": "WAIT FOR THIS", "subtitle": "Must watch tip", "position": "bottom", "sfx": "subdrop" }
+      ],
+      "sfx": [{ "time": 0.3, "type": "subdrop" }]
+    }
   ]
 }
+IMPORTANT: Fill ALL ${styleCnt} styles completely across the full ${dur}s video!`;
 
-Strict Rules (${ratioShort}):
-${pacingRule}
-2. Images & PNGs ONLY: Use ONLY "mediaType": "image" (with "motion": "zoom-in", "zoom-out", "pan-left", "pan-right") and "mediaType": "png" ("layout": "overlay"). Do NOT use "mediaType": "video".
-3. Multi-Track Layering: Use "track": 0 for fullscreen images and "track": 1 for overlapping PNG overlays at the same timestamp.
-${framingRule}
-5. Masks & Effects: "mask": "none"|"circle"|"rounded"|"pill"|"diamond"; "transition": "paper-roll"|"paper-cut"|"dissolve"|"fade"|"slide"|"slide-up"|"zoom"|"flash"|"cut".
-6. Typography: "font": "Inter"|"Impact"|"Georgia"|"Mono"; "anim": "pop"|"slide-up"|"typewriter"|"bounce"|"paper-roll"|"fade".
-7. Allowed sfx: "whoosh", "swoosh", "pop", "click", "boom", "rise", "ding", "glitch", "snap", "paper", "rip", "shutter", "bell", "subdrop", "sparkle", "custom", "none".
-8. Every timestamp must match STEP 1 spoken cues and stay within 0.0 to ${dur}s.`;
+          return `You are a Top Viral Retention Director & Creative Video Editor. Watch and listen to this entire A-Roll video (${ratio}, exact duration ${dur}s).
+${dnaNote}
+Here are ALL the creative tools available in my editor:
+- **Images**: Fullscreen high-res photos ("mediaType": "image", "layout": "fullscreen") with Ken Burns motion ("zoom-in", "zoom-out", "pan-left", "pan-right")
+- **Transparent PNG Illustrations**: Face-safe overlays ("mediaType": "png", "layout": "overlay") placed at "top-left", "top-right", or "bottom" with optional "mask" ("none", "circle", "rounded", "pill", "diamond")
+- **Split / PiP**: "layout": "pip" | "split-top" | "split-bottom"
+- **Transitions**: "paper-roll", "paper-cut", "dissolve", "fade", "slide", "slide-up", "zoom", "flash", "cut"
+- **Camera Motion**: "cameraZoom" ("push-in", "punch-in", "punch-out", "pull-out", intensity 1.06 to 1.20)
+- **Typography & Popups**: "style" ("hook", "badge", "callout", "cta"), "font" ("Inter", "Impact", "Georgia", "Mono"), "anim" ("pop", "slide-up", "typewriter", "bounce", "paper-roll", "fade"), custom "textColor" / "bgColor", "position" ("top" or "bottom")
+- **15 Studio SFX**: "whoosh", "swoosh", "pop", "click", "boom", "rise", "ding", "glitch", "snap", "paper", "rip", "shutter", "bell", "subdrop", "sparkle"
+
+YOUR MISSION:
+Do NOT hold back! Use your full creative judgment to make viewers STOP scrolling and watch till the very last second. Generate **${styleCnt}** ${styleCnt === 1 ? "best complete edit plan" : "COMPLETELY DIFFERENT editing styles"} for this video.
+
+${state.exactTranscript ? "EXACT WORD-LEVEL HINGLISH TIMESTAMPS (Use these exact times!):\n" + state.exactTranscript + "\n\n" : ""}STEP 1 — Exact Spoken Cue Anchors (Romanized Hinglish ONLY, no Urdu/Devanagari script):
+List key spoken words/phrases with exact [MM:SS.s] timestamps (0.0s to ${dur}s).
+
+STEP 2 — Visual Assets List (Images & Transparent PNGs ONLY — NO Video B-Rolls):
+Numbered list (#1, #2, #3...) of every Image and Transparent PNG needed in ${ratioShort} framing.
+
+${schemaPart}
+
+Strict Rules: Use ONLY "image" and "png" (never "video"), keep PNGs/popups off the speaker's face, and stay within 0.0 to ${dur}s.`;
         }
 
         async function copyTextReliable(text) {
@@ -1294,7 +1311,11 @@ ${framingRule}
             if (isImg) {
               const img = new Image();
               img.src = url;
-              state.brollFiles.push({ id: makeUid(), name: f.name, url, isImage: true, imgEl: img, videoEl: null });
+              const entry = { id: makeUid(), name: f.name, url, isImage: true, imgEl: img, bitmap: null, videoEl: null };
+              if (typeof createImageBitmap === "function") {
+                createImageBitmap(f).then((bmp) => { entry.bitmap = bmp; }).catch(() => {});
+              }
+              state.brollFiles.push(entry);
             } else {
               const v = document.createElement("video");
               v.muted = true; v.loop = true; v.playsInline = true; v.preload = "metadata"; v.src = url;
@@ -1358,40 +1379,66 @@ ${framingRule}
           try {
             const match = recipeInput.value.trim().match(/\{[\s\S]*\}/);
             if (!match) throw new Error("No JSON object found");
-            const data = JSON.parse(match[0]);
-            pushHistory();
-            state.brollCues = (Array.isArray(data.broll) ? data.broll : []).map((b) => {
-              const idx = Number(b.brollIndex) || 1;
-              const fMatch = state.brollFiles[idx - 1];
-              return {
-                ...b,
-                brollId: b.brollId || (fMatch ? fMatch.id : null),
-                start: Number(b.start) || 0,
-                end: Number(b.end) || ((Number(b.start) || 0) + (Number(b.duration) || 3)),
-              };
-            });
-            state.popupCues = (Array.isArray(data.popups) ? data.popups : []).map((p) => ({
-              ...p,
-              start: Number(p.start) || 0,
-              end: Number(p.end) || ((Number(p.start) || 0) + (Number(p.duration) || 2.5)),
-            }));
-            state.sfxCues = Array.isArray(data.sfx) ? data.sfx : [];
-            state.cameraCues = (Array.isArray(data.cameraZoom) ? data.cameraZoom : []).map((z) => ({
-              ...z,
-              start: Number(z.start) || 0,
-              end: Number(z.end) || ((Number(z.start) || 0) + 3),
-              intensity: Math.max(1.0, Math.min(1.35, Number(z.intensity) || 1.12)),
-            }));
-            if (typeof data.musicVolume === "number") musicVolSlider.value = String(data.musicVolume);
-            const snappedCnt = snapCuesToWhisperWords();
-            validateCues();
-            scheduleAutosave();
-            renderCueList();
-            renderTimeline();
-            resizeOverlay();
-            renderOverlayAt(mainVideo.currentTime || 0);
-            goToStep(3);
-            showToast(`Applied ${state.brollCues.length} Media, ${state.popupCues.length} Text, ${state.sfxCues.length} SFX, ${state.cameraCues.length} Zoom`);
+            const rawData = JSON.parse(match[0]);
+
+            const applyStyleObj = (data) => {
+              pushHistory();
+              state.brollCues = (Array.isArray(data.broll) ? data.broll : []).map((b) => {
+                const idx = Number(b.brollIndex) || 1;
+                const fMatch = state.brollFiles[idx - 1];
+                return {
+                  ...b,
+                  brollId: b.brollId || (fMatch ? fMatch.id : null),
+                  start: Number(b.start) || 0,
+                  end: Number(b.end) || ((Number(b.start) || 0) + (Number(b.duration) || 3)),
+                };
+              });
+              state.popupCues = (Array.isArray(data.popups) ? data.popups : []).map((p) => ({
+                ...p,
+                start: Number(p.start) || 0,
+                end: Number(p.end) || ((Number(p.start) || 0) + (Number(p.duration) || 2.5)),
+              }));
+              state.sfxCues = Array.isArray(data.sfx) ? data.sfx : [];
+              state.cameraCues = (Array.isArray(data.cameraZoom) ? data.cameraZoom : []).map((z) => ({
+                ...z,
+                start: Number(z.start) || 0,
+                end: Number(z.end) || ((Number(z.start) || 0) + 3),
+                intensity: Math.max(1.0, Math.min(1.35, Number(z.intensity) || 1.12)),
+              }));
+              if (typeof data.musicVolume === "number") musicVolSlider.value = String(data.musicVolume);
+              const snappedCnt = snapCuesToWhisperWords();
+              validateCues();
+              scheduleAutosave();
+              renderCueList();
+              renderTimeline();
+              resizeOverlay();
+              renderOverlayAt(mainVideo.currentTime || 0);
+              showToast(`Applied ${state.brollCues.length} Media, ${state.popupCues.length} Text, ${state.sfxCues.length} SFX${snappedCnt ? " · " + snappedCnt + " Whisper-snapped" : ""}`);
+            };
+
+            if (Array.isArray(rawData.styles) && rawData.styles.length > 0) {
+              state.generatedStyles = rawData.styles;
+              const listEl = $("stylePickerList");
+              listEl.replaceChildren();
+              rawData.styles.forEach((st, idx) => {
+                const btn = document.createElement("button");
+                btn.className = "menu-tile";
+                btn.type = "button";
+                btn.style.width = "100%";
+                const bCnt = (st.broll || []).length, pCnt = (st.popups || []).length, zCnt = (st.cameraZoom || []).length;
+                btn.innerHTML = `<span class="menu-tile-title">${escapeHtml(st.styleName || ("Style " + (idx + 1)))}</span><span class="menu-tile-sub">${escapeHtml(st.vibe || "")} (${bCnt} Media · ${pCnt} Text · ${zCnt} Zoom)</span>`;
+                btn.onclick = () => {
+                  applyStyleObj(st);
+                  $("winStylePicker").classList.remove("open");
+                };
+                listEl.appendChild(btn);
+              });
+              closeAllStudioWindows();
+              $("winStylePicker").classList.add("open");
+            } else {
+              applyStyleObj(rawData);
+              goToStep(3);
+            }
           } catch (e) {
             showToast("Invalid JSON: " + e.message);
           }
@@ -1719,6 +1766,7 @@ ${framingRule}
             del.style.color = "#f87171";
             del.textContent = "×";
             del.onclick = () => {
+              if (f.bitmap && typeof f.bitmap.close === "function") f.bitmap.close();
               if (f.url) URL.revokeObjectURL(f.url);
               state.brollFiles.splice(idx, 1);
               brollCountLabel.textContent = `Media (#1, #2...): ${state.brollFiles.length} loaded`;
@@ -1967,7 +2015,168 @@ ${framingRule}
         }
 
         openCaptionsTile.addEventListener("click", () => { closeAllStudioWindows(); $("winCaptions").classList.add("open"); });
-        presetMenuTile.addEventListener("click", () => { closeAllStudioWindows(); $("drawerMedia").classList.add("open"); });
+        
+        // === Copy Style from Video + Long-Term Named Style Library (Local + Cloudflare KV) ===
+        function saveStyleLibLocal() {
+          localStorage.setItem("executorStyleLibrary", JSON.stringify(state.styleLibrary));
+        }
+        function applyStyleDna(dna) {
+          if (!dna) return;
+          state.activeStyleDna = dna;
+          if (dna.colorGrade) { state.colorGrade = dna.colorGrade; colorGradeSelect.value = dna.colorGrade; }
+          if (typeof dna.vignette === "number") { state.vignette = dna.vignette; vignetteSlider.value = dna.vignette; }
+          if (state.popupCues.length) {
+            pushHistory();
+            state.popupCues.forEach((p) => {
+              if (dna.textColor) p.textColor = dna.textColor;
+              if (dna.bgColor) p.bgColor = dna.bgColor;
+              if (dna.font) p.font = dna.font;
+              if (dna.anim) p.anim = dna.anim;
+              if (dna.popupPosition) p.position = dna.popupPosition;
+            });
+          }
+          renderTimeline();
+          renderOverlayAt(mainVideo.currentTime || 0);
+          showToast(`Applied Style: ${dna.name || "Style DNA"}`);
+        }
+        function renderStyleLibList() {
+          if (!styleLibList) return;
+          styleLibList.replaceChildren();
+          if (!state.styleLibrary.length) {
+            styleLibList.innerHTML = '<div class="row-sub">No saved styles yet. Pick a reference video or save your current look!</div>';
+            return;
+          }
+          state.styleLibrary.forEach((st) => {
+            const row = document.createElement("div");
+            row.className = "cue-item";
+            const activeMark = state.activeStyleDna && state.activeStyleDna.id === st.id ? " ✓" : "";
+            row.innerHTML = `<div style="min-width:0;overflow:hidden;"><div class="row-title">${escapeHtml(st.name || "Style")}${activeMark}</div><div class="row-sub">${escapeHtml(st.colorGrade || "none")} · ${escapeHtml(st.font || "Inter")} · ${escapeHtml(st.anim || "pop")}</div></div>`;
+            const btns = document.createElement("div");
+            btns.style.display = "flex"; btns.style.gap = "4px";
+            const useBtn = document.createElement("button");
+            useBtn.className = "btn btn-accent"; useBtn.style.height = "24px"; useBtn.textContent = "Apply";
+            useBtn.onclick = () => { applyStyleDna(st); renderStyleLibList(); };
+            const delBtn = document.createElement("button");
+            delBtn.className = "btn btn-danger-soft"; delBtn.style.height = "24px"; delBtn.textContent = "×";
+            delBtn.onclick = async () => {
+              state.styleLibrary = state.styleLibrary.filter((x) => x.id !== st.id);
+              saveStyleLibLocal();
+              renderStyleLibList();
+              const wUrl = (state.workerUrl || "").trim();
+              if (wUrl) {
+                fetch(`${wUrl}/styles`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "delete", id: st.id }) }).catch(() => {});
+              }
+            };
+            btns.append(useBtn, delBtn);
+            row.appendChild(btns);
+            styleLibList.appendChild(row);
+          });
+        }
+        presetMenuTile.addEventListener("click", () => {
+          closeAllStudioWindows();
+          renderStyleLibList();
+          $("winStyleLib").classList.add("open");
+        });
+        if (saveCurrentStyleLibBtn) {
+          saveCurrentStyleLibBtn.addEventListener("click", async () => {
+            const nm = (newStyleNameInp.value || "").trim() || `Style ${state.styleLibrary.length + 1}`;
+            const firstPop = state.popupCues[0] || {};
+            const st = {
+              id: makeUid(),
+              name: nm,
+              colorGrade: state.colorGrade || "none",
+              vignette: state.vignette || 0,
+              textColor: firstPop.textColor || "#ffffff",
+              bgColor: firstPop.bgColor || "#0f1016",
+              font: firstPop.font || "Inter",
+              anim: firstPop.anim || "pop",
+              popupPosition: firstPop.position || "bottom",
+            };
+            state.styleLibrary.unshift(st);
+            saveStyleLibLocal();
+            renderStyleLibList();
+            newStyleNameInp.value = "";
+            const wUrl = (state.workerUrl || "").trim();
+            if (wUrl) {
+              fetch(`${wUrl}/styles`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ style: st }) }).catch(() => {});
+            }
+            showToast(`Saved "${nm}" (Local + KV)!`);
+          });
+        }
+        if (syncStylesKvBtn) {
+          syncStylesKvBtn.addEventListener("click", async () => {
+            const wUrl = (state.workerUrl || "").trim();
+            if (!wUrl) { showToast("Enter Worker URL in 1. Prompt first"); return; }
+            try {
+              const res = await fetch(`${wUrl}/styles`);
+              const data = await res.json();
+              if (data.ok && Array.isArray(data.styles)) {
+                const merged = [...data.styles];
+                state.styleLibrary.forEach((loc) => { if (!merged.some((m) => m.id === loc.id)) merged.push(loc); });
+                state.styleLibrary = merged;
+                saveStyleLibLocal();
+                renderStyleLibList();
+                showToast(`Synced ${merged.length} styles from KV!`);
+              }
+            } catch (e) { showToast("KV Sync failed: " + (e.message || e)); }
+          });
+        }
+        if (refStyleVideoInput) {
+          refStyleVideoInput.addEventListener("change", async () => {
+            const file = refStyleVideoInput.files && refStyleVideoInput.files[0];
+            refStyleVideoInput.value = "";
+            if (!file) return;
+            const wUrl = (state.workerUrl || "").trim();
+            if (!wUrl) { showToast("Enter Worker URL in 1. Prompt first"); return; }
+            copyVidStyleLbl.textContent = "Sampling...";
+            let v = null, u = null;
+            try {
+              u = URL.createObjectURL(file);
+              v = document.createElement("video");
+              v.muted = true; v.playsInline = true; v.preload = "auto"; v.src = u;
+              v.load();
+              await new Promise((res, rej) => {
+                v.addEventListener("loadeddata", res, { once: true });
+                v.addEventListener("error", rej, { once: true });
+                setTimeout(res, 3000);
+              });
+              const d = v.duration || 10;
+              const c = document.createElement("canvas");
+              c.width = 240; c.height = Math.round(240 * ((v.videoHeight || 16) / (v.videoWidth || 9)));
+              const cx = c.getContext("2d");
+              const images = [];
+              for (const frac of [0.08, 0.25, 0.45, 0.68, 0.88]) {
+                await seekVideoElement(v, d * frac);
+                cx.drawImage(v, 0, 0, c.width, c.height);
+                images.push(c.toDataURL("image/jpeg", 0.62));
+              }
+              copyVidStyleLbl.textContent = "Analyzing AI...";
+              const res = await fetch(`${wUrl}/analyze-style`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ images }),
+              });
+              const data = await res.json();
+              if (!data.ok || !data.dna) throw new Error(data.error || "Style analysis failed");
+              const nm = (newStyleNameInp.value || "").trim() || file.name.replace(/\.[^.]+$/, "").slice(0, 22);
+              const saved = { id: makeUid(), name: nm, ...data.dna };
+              state.styleLibrary.unshift(saved);
+              saveStyleLibLocal();
+              applyStyleDna(saved);
+              renderStyleLibList();
+              newStyleNameInp.value = "";
+              fetch(`${wUrl}/styles`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ style: saved }) }).catch(() => {});
+              showToast(`Copied & Saved "${nm}"!`);
+            } catch (e) {
+              showToast("Copy style failed: " + (e.message || e));
+            } finally {
+              copyVidStyleLbl.textContent = "Pick Reference Video";
+              if (v) { try { v.pause(); v.removeAttribute("src"); v.load(); } catch {} }
+              if (u) URL.revokeObjectURL(u);
+            }
+          });
+        }
+
         voiceEqSel.addEventListener("change", () => { state.voiceEq = voiceEqSel.value; scheduleAutosave(); });
         vignetteSlider.addEventListener("input", () => { state.vignette = parseFloat(vignetteSlider.value) || 0; renderOverlayAt(mainVideo.currentTime || 0); });
         progBarSel.addEventListener("change", () => { state.topProgBar = progBarSel.value === "1"; renderOverlayAt(mainVideo.currentTime || 0); });
@@ -3037,9 +3246,9 @@ ${framingRule}
         }
 
         function drawMediaElement(ctx2d, fileObj, bCue, vx, vy, vw, vh, t) {
-          const el = fileObj.isImage ? fileObj.imgEl : fileObj.videoEl;
+          const el = fileObj.isImage ? (fileObj.bitmap || fileObj.imgEl) : fileObj.videoEl;
           if (!el) return;
-          if (fileObj.isImage && !el.complete) return;
+          if (fileObj.isImage && !fileObj.bitmap && !el.complete) return;
           if (!fileObj.isImage && el.readyState < 2) return;
 
           const elapsed = Math.max(0, t - bCue.start);
@@ -3064,8 +3273,8 @@ ${framingRule}
           }
 
           if (isOverlayGraphic) {
-            const iw = (fileObj.isImage ? el.naturalWidth : el.videoWidth) || 400;
-            const ih = (fileObj.isImage ? el.naturalHeight : el.videoHeight) || 400;
+            const iw = (fileObj.isImage ? (el.naturalWidth || el.width) : el.videoWidth) || 400;
+            const ih = (fileObj.isImage ? (el.naturalHeight || el.height) : el.videoHeight) || 400;
             const ratio = Math.min((vw * 0.36) / iw, (vh * 0.24) / ih);
             const userScale = Number(bCue.overlayScale) || 1;
             const easeScale = (tr === "zoom" ? (0.78 + 0.22 * ease) : 1) * userScale;
@@ -3101,8 +3310,8 @@ ${framingRule}
           } else {
             const motion = bCue.motion || (fileObj.isImage ? "zoom-in" : "none");
             const drawSrc = (dx, dy, dw, dh) => {
-              const iw = fileObj.isImage ? el.naturalWidth || dw : el.videoWidth || dw;
-              const ih = fileObj.isImage ? el.naturalHeight || dh : el.videoHeight || dh;
+              const iw = fileObj.isImage ? (el.naturalWidth || el.width || dw) : el.videoWidth || dw;
+              const ih = fileObj.isImage ? (el.naturalHeight || el.height || dh) : el.videoHeight || dh;
               const vRatio = iw / ih, dRatio = dw / dh;
               let sx = 0, sy = 0, sw = iw, sh = ih;
               if (vRatio > dRatio) { sw = ih * dRatio; sx = (iw - sw) * 0.5; }
@@ -3434,7 +3643,8 @@ ${framingRule}
           ctx2d.globalAlpha = 1;
           ctx2d.imageSmoothingEnabled = true;
           ctx2d.imageSmoothingQuality = "high";
-          ctx2d.filter = getColorFilterCss(state.colorGrade);
+          const fCss = getColorFilterCss(state.colorGrade);
+          if (fCss !== "none") ctx2d.filter = fCss;
           const camSc = getCameraScaleAt(t);
           if (camSc > 1.001) {
             const sw = vidEl.videoWidth / camSc, sh = vidEl.videoHeight / camSc;
@@ -3449,7 +3659,7 @@ ${framingRule}
             const fo = resolveMediaForCue(bc);
             if (fo) drawMediaElement(ctx2d, fo, bc, 0, 0, w, h, t);
           });
-          ctx2d.filter = "none";
+          if (fCss !== "none") ctx2d.filter = "none";
           if (hasPip) drawPipSpeaker(ctx2d, vidEl, 0, 0, w, h);
           drawPopups(ctx2d, 0, 0, w, h, t);
           drawBrandAndFinish(ctx2d, 0, 0, w, h, t);
@@ -4161,7 +4371,7 @@ ${framingRule}
             const h = Math.max(2, (Math.round(rawH * scaleCap)) & ~1);
             const canvas = document.createElement("canvas");
             canvas.width = w; canvas.height = h;
-            const ctx = canvas.getContext("2d", { alpha: false });
+            const ctx = canvas.getContext("2d", { alpha: false, desynchronized: true });
 
             let mixedAudioBuf = null;
             if (state.decodedVoice) {
