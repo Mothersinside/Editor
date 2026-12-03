@@ -546,6 +546,8 @@
               <button class="desk-tool-btn" data-go="1" type="button">✨ Prompt</button>
               <button class="desk-tool-btn" data-go="2" type="button">⚡ Recipe</button>
               <button class="desk-tool-btn" id="deskOpenPlanBtn" type="button">📋 Plan Review</button>
+              <button class="desk-tool-btn" id="deskOpenMatBtn" type="button">📦 Materials</button>
+              <button class="desk-tool-btn" onclick="document.getElementById('pickKitFolderBtn').click()" type="button">📁 Asset Folder</button>
               <button class="desk-tool-btn" data-go="3" type="button">🎨 Media/Color</button>
               <button class="desk-tool-btn" data-go="4" type="button">🎬 Cues/Audio</button>
               <button class="desk-tool-btn" onclick="document.getElementById('openCaptionsTile').click()" type="button">💬 Captions</button>
@@ -675,6 +677,10 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
             <span>Plan</span>
           </button>
+          <button class="dock-tool" id="dockMatBtn" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+            <span>Materials</span>
+          </button>
           <button class="dock-tool" data-go="3" type="button">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
             <span>Media</span>
@@ -739,6 +745,7 @@
           <div class="win-title">1. Gemini Master Prompt <span class="win-tag">AI</span></div>
           <button class="btn" data-close-win="winPrompt" type="button">✕</button>
         </div>
+        <div id="promptPartsBar" class="win-actions-grp" style="display:none;padding:4px 0;"></div>
         <div class="step-desc" id="step1Desc">
           Pehle A-Roll video load karein. Phir "Copy Prompt" dabakar Gemini app mein video ke saath paste karein.
         </div>
@@ -750,10 +757,6 @@
           <button class="btn btn-accent" id="copyPromptBtn" type="button">Copy Prompt</button>
         </div>
         <div class="form-grid">
-          <div class="form-field">
-            <label>Cloudflare Worker URL</label>
-            <input class="form-inp" id="workerUrlInp" placeholder="https://your-worker.workers.dev" />
-          </div>
           <div class="form-field full">
             <label>Video Script (Optional — Corrects Whisper/AI word spellings)</label>
             <textarea id="userScriptInp" style="min-height:56px;max-height:90px;font-size:11px;" placeholder="Agar script ready hai to yahan paste karein..."></textarea>
@@ -766,20 +769,6 @@
               <option value="3">3 Styles</option>
             </select>
           </div>
-          <div class="form-field">
-            <label>Use Pixabay B-Roll?</label>
-            <select class="form-sel" id="promptUsePixabaySel">
-              <option value="1" selected>Yes (Search Pixabay + External)</option>
-              <option value="0">No (External Images &amp; PNGs Only)</option>
-            </select>
-          </div>
-        </div>
-        <div class="row-card">
-          <div>
-            <div class="row-title">Exact Whisper Timestamps</div>
-            <div class="row-sub">Audio se exact word/phrase time nikaal kar prompt me daalega</div>
-          </div>
-          <button class="btn" id="whisperAnchorBtn" type="button">Auto-Anchor</button>
         </div>
         <div class="win-actions-bar">
           <button class="btn" data-close-win="winPrompt" type="button">Close</button>
@@ -804,13 +793,12 @@
             <button class="btn" id="copyBrollListBtn" type="button" style="color:var(--accent);">Copy B-Rolls</button>
           </div>
           <div class="win-actions-grp">
-            <button class="btn" id="cloudSaveBtn" type="button" title="Save to KV">KV ↑</button>
-            <button class="btn" id="cloudLoadBtn" type="button" title="Load from KV">KV ↓</button>
             <button class="btn" id="saveProjBtn" type="button">Save</button>
             <label class="btn" for="loadProjInput">Open</label>
             <input type="file" id="loadProjInput" accept=".exproj,.json" hidden />
             <button class="btn" id="clearStorageBtn" type="button" style="color:var(--danger);" title="Clear Autosave Cache">Clear Cache</button>
             <button class="btn" id="loadSampleBtn" type="button">Sample</button>
+            <button class="btn" id="openMatCardBtn" type="button">📦 Materials</button>
             <button class="btn" id="reviewRecipePlanBtn" type="button">Review Plan</button>
             <button class="btn btn-accent" id="applyRecipeBtn" type="button">Apply →</button>
           </div>
@@ -828,18 +816,6 @@
         <div class="row-sub" id="planAnalysisMeta">Review proposed B-roll slots, search Pixabay or match local files, then execute approved edits.</div>
         <div id="planAudioBox" class="row-card" style="display:none;flex-direction:column;align-items:stretch;gap:6px;"></div>
         <div id="planSlotsList" style="display:flex;flex-direction:column;gap:8px;max-height:36vh;overflow-y:auto;"></div>
-        <div id="pixabaySearchBox" style="display:none;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:8px;">
-          <div class="cue-editor-row" style="justify-content:space-between;">
-            <span class="pro-section-lbl" id="pxTargetLabel">Pixabay Video Search</span>
-            <button class="btn" id="pxCloseBtn" type="button" style="height:24px;">Hide</button>
-          </div>
-          <div class="cue-editor-row">
-            <input class="form-inp" id="pxQueryInp" placeholder="Search Pixabay videos..." style="flex:1;min-width:140px;" />
-            <button class="btn btn-accent" id="pxSearchBtn" type="button">Search</button>
-          </div>
-          <div class="row-sub" id="pxStatusMsg"></div>
-          <div class="px-grid" id="pxResultsGrid"></div>
-        </div>
         <div class="win-actions-bar">
           <span class="row-sub" id="planSummaryLbl">0 slots</span>
           <div class="win-actions-grp">
@@ -847,6 +823,30 @@
             <button class="btn" id="planApproveAllBtn" type="button">Approve All</button>
             <button class="btn btn-accent" id="executePlanBtn" type="button">Execute Approved Plan →</button>
           </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- POPUP WINDOW 2C: Row-by-Row Material Upload Card -->
+    <div class="win-backdrop" id="winMaterialCard">
+      <div class="win-card" style="max-width:640px;max-height:84vh;overflow-y:auto;">
+        <div class="win-head">
+          <div class="win-title">Upload Needed Materials <span class="win-tag" id="matCardCountTag">0 items</span></div>
+          <button class="btn" data-close-win="winMaterialCard" type="button">✕</button>
+        </div>
+        <div class="row-sub" id="matCardSub">Har row par likha hai kya upload karna hai. Upload karte hi exact time aur size par timeline me lag jayega.</div>
+        <div id="matCardRows" style="display:flex;flex-direction:column;gap:8px;max-height:46vh;overflow-y:auto;"></div>
+        <div id="kitPickerBox" style="display:none;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:8px;">
+          <div class="cue-editor-row" style="justify-content:space-between;">
+            <span class="pro-section-lbl" id="kitPickerTitle">Pick from Local Asset Folder</span>
+            <button class="btn" id="kitPickerCloseBtn" type="button" style="height:24px;">Hide</button>
+          </div>
+          <input class="form-inp" id="kitPickerFilter" placeholder="Filter folder files..." />
+          <div class="px-grid" id="kitPickerGrid" style="max-height:200px;"></div>
+        </div>
+        <div class="win-actions-bar">
+          <button class="btn" id="matCopyAllBtn" type="button">Copy All Needed</button>
+          <button class="btn btn-accent" data-close-win="winMaterialCard" type="button">Done → Timeline</button>
         </div>
       </div>
     </div>
@@ -919,11 +919,9 @@
         </div>
         <div class="form-grid">
           <div class="form-field"><label>Style Name</label><input class="form-inp" id="newStyleNameInp" placeholder="e.g. Viral Reels Look" /></div>
-          <div class="form-field"><label>Copy from Video</label><label class="btn btn-accent" for="refStyleVideoInput" id="copyVidStyleLbl">Pick Reference Video</label><input type="file" id="refStyleVideoInput" accept="video/*" hidden /></div>
         </div>
         <div class="win-actions-bar">
           <button class="btn" id="saveCurrentStyleLibBtn" type="button">+ Save Current Look</button>
-          <button class="btn" id="syncStylesKvBtn" type="button">KV Sync ↓</button>
         </div>
         <div id="styleLibList" style="display:flex;flex-direction:column;gap:6px;max-height:36vh;overflow-y:auto;"></div>
       </div>
@@ -937,12 +935,22 @@
           <div class="win-title">3. Media, Audio &amp; Color <span class="win-tag">Studio</span></div>
           <button class="btn" data-close-win="drawerMedia" type="button">✕</button>
         </div>
+        <div class="row-card" style="border-color:var(--accent-line);">
+          <div style="min-width:0;">
+            <div class="row-title" id="kitStatusTitle">Local Asset Folder (Optional)</div>
+            <div class="row-sub" id="kitStatusSub">Subfolders: sound effects, background music, fonts, graphics</div>
+          </div>
+          <div class="win-actions-grp">
+            <button class="btn btn-accent" id="pickKitFolderBtn" type="button">📁 Select Folder</button>
+            <input type="file" id="kitFolderInput" webkitdirectory directory multiple hidden />
+          </div>
+        </div>
         <div class="row-card">
           <div>
             <div class="row-title" id="brollCountLabel">Media (#1, #2...): 0 loaded</div>
             <div class="row-sub">Videos, Images, Transparent PNG Graphics</div>
           </div>
-          <div style="display:flex;gap:5px;"><button class="btn" id="aiMatchMediaBtn" type="button" style="color:var(--accent);">AI Match</button><label class="btn btn-accent" for="brollInput">+ Add Media</label></div>
+          <div style="display:flex;gap:5px;"><label class="btn btn-accent" for="brollInput">+ Add Media</label></div>
           <input type="file" id="brollInput" accept="video/*,image/*" multiple hidden />
         </div>
         <div class="media-chip-list" id="mediaChipList"></div>
@@ -1017,7 +1025,6 @@
           <button class="btn" id="addPopupCueBtn" disabled type="button">+ Text</button>
           <button class="btn" id="addSfxCueBtn" disabled type="button">+ SFX</button>
           <button class="btn" id="addCamCueBtn" disabled type="button">+ Zoom</button>
-          <button class="btn" id="aiVerifyPosBtn" disabled type="button" style="color:var(--accent);">AI Verify Pos</button>
           <label class="btn" for="customSfxInput" style="margin-left:auto;">Custom SFX</label>
           <input type="file" id="customSfxInput" accept="audio/*" hidden />
         </div>
@@ -1111,21 +1118,14 @@
         const vignetteSlider = $("vignetteSlider");
         const progBarSel = $("progBarSel");
         const watermarkInp = $("watermarkInp");
-        const workerUrlInp = $("workerUrlInp");
         const promptStyleCountSel = $("promptStyleCountSel");
         const userScriptInp = $("userScriptInp");
         const newStyleNameInp = $("newStyleNameInp");
-        const refStyleVideoInput = $("refStyleVideoInput");
-        const copyVidStyleLbl = $("copyVidStyleLbl");
         const saveCurrentStyleLibBtn = $("saveCurrentStyleLibBtn");
-        const syncStylesKvBtn = $("syncStylesKvBtn");
         const styleLibList = $("styleLibList");
-        const whisperAnchorBtn = $("whisperAnchorBtn");
-        const whisperStatusSub = $("whisperStatusSub");
         const socialIgInp = $("socialIgInp");
         const socialFbInp = $("socialFbInp");
         const socialYtInp = $("socialYtInp");
-        const aiVerifyPosBtn = $("aiVerifyPosBtn");
         const savePresetBtn = $("savePresetBtn");
         const applyPresetBtn = $("applyPresetBtn");
         const openCaptionsTile = $("openCaptionsTile");
@@ -1170,7 +1170,6 @@
         const saveProjBtn = $("saveProjBtn");
         const loadProjInput = $("loadProjInput");
         const mediaChipList = $("mediaChipList");
-        const aiMatchMediaBtn = $("aiMatchMediaBtn");
         const addCamCueBtn = $("addCamCueBtn");
         const addCueFormBody = $("addCueFormBody");
         const addCueWinTitle = $("addCueWinTitle");
@@ -1204,8 +1203,11 @@
           dragThreshold: 14,
           trackFlags: {},
           editPlan: null,
-          cloudProjectId: localStorage.getItem("executor_cloud_proj_id") || (() => { const id = "proj_" + Math.random().toString(36).slice(2, 14); try { localStorage.setItem("executor_cloud_proj_id", id); } catch {} return id; })(),
-          cloudProjectToken: localStorage.getItem("executor_cloud_proj_tok") || (() => { const tok = "tok_" + Math.random().toString(36).slice(2, 14); try { localStorage.setItem("executor_cloud_proj_tok", tok); } catch {} return tok; })(),
+          activePartIdx: 0,
+          partStyleLock: null,
+          assetKit: { sfx: [], music: [], fonts: [], graphics: [] },
+          decodedSfxMap: {},
+          loadedFontNames: [],
           showSafeZone: false,
           voiceVol: 1.0,
           sfxVol: 1.0,
@@ -1221,7 +1223,6 @@
           vignette: 0,
           topProgBar: false,
           watermark: "",
-          workerUrl: localStorage.getItem("executorWorkerUrl") || "",
           exactTranscript: "",
           whisperWords: [],
           activeStyleDna: null,
@@ -1289,7 +1290,7 @@
 
         const WIN_MAP = { "1": "winPrompt", "2": "winRecipe", "3": "drawerMedia", "4": "drawerCues" };
         function closeAllStudioWindows() {
-          ["winPrompt", "winRecipe", "winPlanReview", "winCueEditor", "winAddCue", "winCaptions", "winStylePicker", "winStyleLib", "drawerMedia", "drawerCues", "drawerMenu"].forEach((id) => {
+          ["winPrompt", "winRecipe", "winPlanReview", "winMaterialCard", "winCueEditor", "winAddCue", "winCaptions", "winStylePicker", "winStyleLib", "drawerMedia", "drawerCues", "drawerMenu"].forEach((id) => {
             const el = $(id);
             if (el) el.classList.remove("open");
           });
@@ -1307,7 +1308,7 @@
             if (el) el.classList.remove("open");
             });
         });
-        ["winPrompt", "winRecipe", "winPlanReview", "winCueEditor", "winAddCue", "winCaptions", "winStylePicker", "winStyleLib", "drawerMedia", "drawerCues", "drawerMenu"].forEach((id) => {
+        ["winPrompt", "winRecipe", "winPlanReview", "winMaterialCard", "winCueEditor", "winAddCue", "winCaptions", "winStylePicker", "winStyleLib", "drawerMedia", "drawerCues", "drawerMenu"].forEach((id) => {
           const el = $(id);
           if (el) el.addEventListener("click", (e) => { if (e.target === el) closeAllStudioWindows(); });
         });
@@ -1320,80 +1321,98 @@
           return `1:1 Square (${vw}x${vh})`;
         }
 
+        function getPromptParts() {
+          const total = state.duration > 0 ? state.duration : 60;
+          const maxPart = 295; // Safe < 5-minute chunks for Gemini App free tier
+          const count = Math.max(1, Math.ceil(total / maxPart));
+          const parts = [];
+          for (let i = 0; i < count; i++) {
+            const start = i * maxPart;
+            const end = Math.min(total, (i + 1) * maxPart);
+            parts.push({ idx: i, start, end, totalParts: count });
+          }
+          return parts;
+        }
+
+        function renderPromptPartsBar() {
+          const bar = $("promptPartsBar");
+          if (!bar) return;
+          const parts = getPromptParts();
+          if (parts.length <= 1) { bar.style.display = "none"; return; }
+          if (state.activePartIdx >= parts.length) state.activePartIdx = 0;
+          bar.style.display = "flex";
+          bar.replaceChildren();
+          const lbl = document.createElement("span");
+          lbl.className = "row-sub";
+          lbl.textContent = `>5m Video (${parts.length} Parts):`;
+          bar.appendChild(lbl);
+          parts.forEach((pt) => {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = "btn" + (pt.idx === state.activePartIdx ? " btn-accent" : "");
+            b.style.height = "24px";
+            b.textContent = `Part ${pt.idx + 1} (${fmt(pt.start)}-${fmt(pt.end)})`;
+            b.onclick = () => { state.activePartIdx = pt.idx; renderPromptPartsBar(); };
+            bar.appendChild(b);
+          });
+        }
+
         function getGeminiMasterPrompt() {
           const ratio = getVideoAspectLabel();
           const ratioShort = ratio.split(" ")[0];
-          const dur = state.duration ? state.duration.toFixed(1) : "60.0";
+          const totalDur = state.duration ? state.duration : 60;
+          const parts = getPromptParts();
+          const pt = parts[state.activePartIdx] || parts[0];
+          const pStart = pt.start.toFixed(1);
+          const pEnd = pt.end.toFixed(1);
+          const isMultiPart = parts.length > 1;
           const styleCnt = parseInt(promptStyleCountSel && promptStyleCountSel.value, 10) || 1;
-          const usePixabay = !($("promptUsePixabaySel") && $("promptUsePixabaySel").value === "0");
-          const dnaNote = state.activeStyleDna
-            ? `\nREFERENCE STYLE DNA TO FOLLOW ("${state.activeStyleDna.name || "Saved Style"}"):\n${JSON.stringify(state.activeStyleDna)}\n`
+
+          const consistencyLock = (isMultiPart && pt.idx > 0 && state.partStyleLock)
+            ? `\nCONSISTENCY LOCK FROM PART 1 (MUST MATCH THIS EXACT STYLE, COLORS, FONT & PACING):
+${JSON.stringify(state.partStyleLock)}\n`
             : "";
 
-          const schemaPart = styleCnt === 1
-            ? `STEP 3 — Pro Multi-Track JSON Edit Recipe:
-Output ONE valid JSON object:
+          const dnaNote = consistencyLock + (state.activeStyleDna
+            ? `\nREFERENCE STYLE DNA TO FOLLOW ("${state.activeStyleDna.name || "Saved Style"}"):\n${JSON.stringify(state.activeStyleDna)}\n`
+            : "");
+
+          const partHeader = isMultiPart
+            ? `MULTI-PART VIDEO MODE: Full video is ${totalDur.toFixed(1)}s. You are editing **Part ${pt.idx + 1} of ${pt.totalParts}** covering **${pStart}s to ${pEnd}s** (output timestamps in absolute seconds ${pStart}s–${pEnd}s so all parts merge seamlessly!).\n`
+            : `Full A-Roll duration: **0.0s to ${totalDur.toFixed(1)}s**.\n`;
+
+          return `You are a Top Viral Retention Director & Creative Video Editor. Watch and listen to this A-Roll video (${ratio}).
+${partHeader}${dnaNote}
+CREATIVE FREEDOM (NO LIMITS):
+You have 100% creative freedom to design the ENTIRE edit from start to finish using word-level timestamps! Decide every single movement, cut, pacing, zoom, overlay size, exact X/Y position, typography, color vibe, music, and SFX:
+- **Word-Level Precision**: Anchor every cue's exact "start" and "end" to the exact spoken word timestamp.
+- **B-Rolls / Images / Transparent PNGs**: Specify "mediaType" ("image" | "png"), "layout" ("fullscreen" | "overlay" | "pip" | "split-top" | "split-bottom"), exact normalized "xPct" (0.08-0.92), "yPct" (0.08-0.92), "overlayScale" (0.5-1.6), "mask" ("none" | "circle" | "rounded" | "pill" | "diamond"), "motion" ("zoom-in" | "zoom-out" | "pan-left" | "pan-right"), "transition" ("paper-roll" | "paper-cut" | "dissolve" | "fade" | "slide" | "slide-up" | "zoom" | "flash" | "cut"), "description", "purpose", and "sfx".
+- **Camera Movements**: "cameraZoom" ("push-in", "punch-in", "punch-out", "pull-out", intensity 1.04 to 1.25).
+- **Typography & Popups**: "style" ("hook", "badge", "callout", "cta"), "font", "anim", "fontSize" (0.7-1.5), "textColor", "bgColor", "xPct", "yPct", "position" ("top" | "bottom" | "center"), "sfx".
+- **15 Built-in SFX** (plus any local SFX above): "whoosh", "swoosh", "pop", "click", "boom", "rise", "ding", "glitch", "snap", "paper", "rip", "shutter", "bell", "subdrop", "sparkle".
+
+${(userScriptInp && userScriptInp.value.trim()) ? "USER SCRIPT (Use for exact word alignment & spellings):\n" + userScriptInp.value.trim() + "\n\n" : ""}STEP 1 — Word-Level Spoken Anchors (Romanized Hinglish):
+List key spoken words/phrases with exact timestamps (${pStart}s to ${pEnd}s).
+
+STEP 2 — Extra Materials Needed (Images & Transparent PNGs ONLY):
+Numbered list (#1, #2, #3...) telling me clearly what to upload/create for each slot in ${ratioShort} framing.
+
+STEP 3 — Output ONE valid JSON object${styleCnt > 1 ? ` with "styles" array (${styleCnt} styles)` : ""}:
 {
+  "partIndex": ${pt.idx + 1},
   "aspectRatio": "${ratioShort}",
-  "musicMood": "energetic / warm lofi",
+  "styleLock": { "colorGrade": "cinematic", "font": "Impact", "textColor": "#ffffff", "bgColor": "#0f1016", "musicMood": "upbeat", "pacing": "fast" },
+  "musicMood": "upbeat modern underscore",
   "musicVolume": 0.10,
-  "cameraZoom": [{ "start": 0.0, "end": 2.5, "effect": "punch-in", "intensity": 1.14 }],
+  "cameraZoom": [{ "start": ${pStart}, "end": ${(pt.start + 2.5).toFixed(1)}, "effect": "punch-in", "intensity": 1.14 }],
   "broll": [
-    { "cueId": "br_1", "start": 2.5, "end": 5.5, "brollIndex": 1, "track": 0, "mediaType": "image", "layout": "fullscreen", "mask": "none", "motion": "zoom-in", "description": "vivid ${ratioShort} photo", "searchQuery": "concise stock search keywords", "purpose": "why this shot supports the spoken line", "transition": "paper-roll", "sfx": "paper" },
-    { "start": 3.0, "end": 5.2, "brollIndex": 2, "track": 1, "mediaType": "png", "layout": "overlay", "mask": "rounded", "position": "top-right", "description": "transparent PNG icon", "transition": "paper-cut", "sfx": "rip" }
+    { "cueId": "br_1", "start": ${(pt.start + 2.5).toFixed(1)}, "end": ${(pt.start + 5.5).toFixed(1)}, "brollIndex": 1, "track": 0, "mediaType": "image", "layout": "fullscreen", "overlayScale": 1.0, "mask": "none", "motion": "zoom-in", "description": "Exact visual description of what to upload here", "purpose": "Why it fits the spoken word", "transition": "paper-roll", "sfx": "paper" }
   ],
   "popups": [
-    { "start": 0.3, "end": 2.8, "track": 0, "style": "hook", "font": "Impact", "anim": "pop", "title": "WAIT FOR THIS", "subtitle": "Must watch tip", "position": "bottom", "sfx": "subdrop" }
+    { "start": ${(pt.start + 0.3).toFixed(1)}, "end": ${(pt.start + 2.8).toFixed(1)}, "track": 0, "style": "hook", "font": "Impact", "anim": "pop", "fontSize": 1.1, "title": "WAIT FOR THIS", "subtitle": "Must watch", "position": "bottom", "sfx": "subdrop" }
   ],
-  "sfx": [{ "time": 0.3, "type": "subdrop" }]
-}`
-            : `STEP 3 — JSON with ${styleCnt} Distinct Edit Styles:
-Output ONE valid JSON object containing a "styles" array with ${styleCnt} contrasting creative directions:
-{
-  "aspectRatio": "${ratioShort}",
-  "styles": [
-    {
-      "styleName": "1. High-Energy Viral Hook",
-      "vibe": "Fast cuts, punchy zooms, bold contrast hooks & subdrop impacts",
-      "musicMood": "upbeat energetic modern",
-      "musicVolume": 0.10,
-      "cameraZoom": [{ "start": 0.0, "end": 2.5, "effect": "punch-in", "intensity": 1.15 }],
-      "broll": [
-        { "start": 2.5, "end": 5.5, "brollIndex": 1, "track": 0, "mediaType": "image", "layout": "fullscreen", "mask": "none", "motion": "zoom-in", "description": "vivid ${ratioShort} photo", "transition": "zoom", "sfx": "whoosh" },
-        { "start": 3.0, "end": 5.2, "brollIndex": 2, "track": 1, "mediaType": "png", "layout": "overlay", "mask": "rounded", "position": "top-right", "description": "transparent PNG icon", "transition": "paper-cut", "sfx": "rip" }
-      ],
-      "popups": [
-        { "start": 0.3, "end": 2.8, "track": 0, "style": "hook", "font": "Impact", "anim": "pop", "title": "WAIT FOR THIS", "subtitle": "Must watch tip", "position": "bottom", "sfx": "subdrop" }
-      ],
-      "sfx": [{ "time": 0.3, "type": "subdrop" }]
-    }
-  ]
-}
-IMPORTANT: Fill ALL ${styleCnt} styles completely across the full ${dur}s video!`;
-
-          return `You are a Top Viral Retention Director & Creative Video Editor. Watch and listen to this entire A-Roll video (${ratio}, exact duration ${dur}s).
-${dnaNote}
-Here are ALL the creative tools available in my editor:
-- **Images**: Fullscreen high-res photos ("mediaType": "image", "layout": "fullscreen") with Ken Burns motion ("zoom-in", "zoom-out", "pan-left", "pan-right")
-- **Transparent PNG Illustrations**: Face-safe overlays ("mediaType": "png", "layout": "overlay") placed at "top-left", "top-right", or "bottom" with optional "mask" ("none", "circle", "rounded", "pill", "diamond")
-- **Split / PiP**: "layout": "pip" | "split-top" | "split-bottom"
-- **Transitions**: "paper-roll", "paper-cut", "dissolve", "fade", "slide", "slide-up", "zoom", "flash", "cut"
-- **Camera Motion**: "cameraZoom" ("push-in", "punch-in", "punch-out", "pull-out", intensity 1.06 to 1.20)
-- **Typography & Popups**: "style" ("hook", "badge", "callout", "cta"), "font" ("Inter", "Impact", "Georgia", "Mono"), "anim" ("pop", "slide-up", "typewriter", "bounce", "paper-roll", "fade"), custom "textColor" / "bgColor", "position" ("top" or "bottom")
-- **15 Studio SFX**: "whoosh", "swoosh", "pop", "click", "boom", "rise", "ding", "glitch", "snap", "paper", "rip", "shutter", "bell", "subdrop", "sparkle"
-
-YOUR MISSION:
-Do NOT hold back! Use your full creative judgment to make viewers STOP scrolling and watch till the very last second. Generate **${styleCnt}** ${styleCnt === 1 ? "best complete edit plan" : "COMPLETELY DIFFERENT editing styles"} for this video.
-
-${(userScriptInp && userScriptInp.value.trim()) ? "REFERENCE SCRIPT:\n" + userScriptInp.value.trim() + "\n\n" : ""}${state.exactTranscript ? "EXACT WORD-LEVEL HINGLISH TIMESTAMPS (Use these exact times!):\n" + state.exactTranscript + "\n\n" : ""}STEP 1 — Exact Spoken Cue Anchors (Romanized Hinglish ONLY, no Urdu/Devanagari script):
-List key spoken words/phrases with exact [MM:SS.s] timestamps (0.0s to ${dur}s).
-
-STEP 2 — Visual Assets List (${usePixabay ? "Pixabay Stock Clips + Images/Transparent PNGs" : "Images & Transparent PNGs ONLY — NO Video B-Rolls"}):
-Numbered list (#1, #2, #3...) of every visual asset needed in ${ratioShort} framing.
-
-${schemaPart}
-
-Strict Rules: Anchor every broll and popup "start" to the exact [t] word timestamp where that topic is spoken, ${usePixabay ? 'include concise English "searchQuery" on each broll slot for Pixabay' : 'use ONLY "image" and "png" (never "video")'}, keep PNGs/popups off the speaker's face, and stay within 0.0 to ${dur}s.`;
+  "sfx": [{ "time": ${(pt.start + 0.3).toFixed(1)}, "type": "subdrop" }]
+}`;
         }
 
         async function copyTextReliable(text) {
@@ -1447,7 +1466,6 @@ Strict Rules: Anchor every broll and popup "start" to the exact [t] word timesta
           addPopupCueBtn.disabled = false;
           addSfxCueBtn.disabled = false;
           addCamCueBtn.disabled = false;
-          if (aiVerifyPosBtn) aiVerifyPosBtn.disabled = false;
           tlCutBtn.disabled = false;
           if (!state.arollClips.length && state.duration > 0) state.arollClips = [{ start: 0, end: state.duration }];
           const ratio = getVideoAspectLabel();
@@ -1457,6 +1475,7 @@ Strict Rules: Anchor every broll and popup "start" to the exact [t] word timesta
           resizeOverlay();
           renderTimeline();
           generateArollThumbs();
+          renderPromptPartsBar();
           keepScreenAwake();
         }
 
@@ -1610,22 +1629,25 @@ Strict Rules: Anchor every broll and popup "start" to the exact [t] word timesta
               if (!data || typeof data !== "object") throw new Error("Recipe must be a JSON object");
               const hasAnyArray = Array.isArray(data.broll) || Array.isArray(data.popups) || Array.isArray(data.sfx) || Array.isArray(data.cameraZoom);
               if (!hasAnyArray) throw new Error("Recipe missing broll, popups, sfx, or cameraZoom arrays");
-              const warnings = [];
+              const partNum = Number(data.partIndex) || 1;
+              if (partNum === 1 && data.styleLock && typeof data.styleLock === "object") {
+                state.partStyleLock = data.styleLock;
+              }
+              const isAppendPart = partNum > 1 && state.brollCues.length > 0 && confirm(`Merge Part ${partNum} into existing timeline? (Cancel replaces timeline)`);
               const validLayouts = new Set(["fullscreen", "overlay", "pip", "split-top", "split-bottom"]);
               pushHistory();
-              state.brollCues = (Array.isArray(data.broll) ? data.broll : []).map((b, i) => {
+              const newBrolls = (Array.isArray(data.broll) ? data.broll : []).map((b, i) => {
                 const st = Number(b.start);
                 const en = Number(b.end);
                 const dur = Number(b.duration);
                 const safeStart = Number.isFinite(st) && st >= 0 ? st : 0;
                 const safeEnd = Number.isFinite(en) && en > safeStart ? en : (safeStart + (Number.isFinite(dur) && dur > 0 ? dur : 3));
-                if (!Number.isFinite(st) || st < 0 || (Number.isFinite(en) && en <= safeStart)) warnings.push(`Media cue #${i + 1} time adjusted`);
                 const lay = validLayouts.has(b.layout) ? b.layout : "fullscreen";
-                if (b.layout && !validLayouts.has(b.layout)) warnings.push(`Unknown layout "${b.layout}" -> fullscreen`);
-                const idx = Number(b.brollIndex) || 1;
-                const fMatch = state.brollFiles[idx - 1];
+                const idx = Number(b.brollIndex) || (i + 1);
+                const fMatch = (!isAppendPart && !b.assetName) ? state.brollFiles[idx - 1] : null;
                 return {
                   ...b,
+                  cueId: b.cueId || makeUid(),
                   layout: lay,
                   brollIndex: idx,
                   brollId: b.brollId || (fMatch ? fMatch.id : null),
@@ -1633,45 +1655,53 @@ Strict Rules: Anchor every broll and popup "start" to the exact [t] word timesta
                   end: safeEnd,
                 };
               });
-              state.popupCues = (Array.isArray(data.popups) ? data.popups : []).map((p, i) => {
+              const newPopups = (Array.isArray(data.popups) ? data.popups : []).map((p) => {
                 const st = Number(p.start);
                 const en = Number(p.end);
                 const dur = Number(p.duration);
                 const safeStart = Number.isFinite(st) && st >= 0 ? st : 0;
                 const safeEnd = Number.isFinite(en) && en > safeStart ? en : (safeStart + (Number.isFinite(dur) && dur > 0 ? dur : 2.5));
-                if (!Number.isFinite(st) || st < 0 || (Number.isFinite(en) && en <= safeStart)) warnings.push(`Text cue #${i + 1} time adjusted`);
                 return { ...p, start: safeStart, end: safeEnd };
               });
-              state.sfxCues = (Array.isArray(data.sfx) ? data.sfx : []).map((sx) => ({
+              const newSfx = (Array.isArray(data.sfx) ? data.sfx : []).map((sx) => ({
                 ...sx,
                 time: Math.max(0, Number(sx.time) || 0),
                 type: String(sx.type || "pop"),
               }));
-              state.cameraCues = (Array.isArray(data.cameraZoom) ? data.cameraZoom : []).map((z) => {
+              const newCams = (Array.isArray(data.cameraZoom) ? data.cameraZoom : []).map((z) => {
                 const st = Math.max(0, Number(z.start) || 0);
                 const en = Number(z.end) > st ? Number(z.end) : (st + 3);
-                return {
-                  ...z,
-                  start: st,
-                  end: en,
-                  intensity: Math.max(1.0, Math.min(1.35, Number(z.intensity) || 1.12)),
-                };
+                return { ...z, start: st, end: en, intensity: Math.max(1.0, Math.min(1.35, Number(z.intensity) || 1.12)) };
               });
+              if (isAppendPart) {
+                state.brollCues.push(...newBrolls);
+                state.popupCues.push(...newPopups);
+                state.sfxCues.push(...newSfx);
+                state.cameraCues.push(...newCams);
+              } else {
+                state.brollCues = newBrolls;
+                state.popupCues = newPopups;
+                state.sfxCues = newSfx;
+                state.cameraCues = newCams;
+              }
               if (Array.isArray(data.arollClips) && data.arollClips.length) {
                 state.arollClips = data.arollClips.filter((c) => Number(c.end) > Number(c.start));
               }
               if (Array.isArray(data.captions)) state.captionCues = data.captions;
-              if (data.colorGrade) { state.colorGrade = data.colorGrade; colorGradeSelect.value = data.colorGrade; }
+              const cg = data.colorGrade || (data.styleLock && data.styleLock.colorGrade);
+              if (cg) { state.colorGrade = cg; colorGradeSelect.value = cg; }
               if (typeof data.musicVolume === "number") musicVolSlider.value = String(data.musicVolume);
-              if (warnings.length) console.warn("Recipe validation warnings:", warnings);
-              const snappedCnt = snapCuesToWhisperWords();
+              bindKitAssetsForRecipe(data);
               validateCues();
               scheduleAutosave();
               renderCueList();
               renderTimeline();
               resizeOverlay();
               renderOverlayAt(mainVideo.currentTime || 0);
-              showToast(`Applied ${state.brollCues.length} Media, ${state.popupCues.length} Text, ${state.sfxCues.length} SFX${snappedCnt ? " · " + snappedCnt + " Whisper-snapped" : ""}`);
+              showToast(`${isAppendPart ? "Merged Part " + partNum + ": " : "Applied "} ${newBrolls.length} Media, ${newPopups.length} Text, ${newSfx.length} SFX`);
+              if (state.brollCues.some((b) => !resolveMediaForCue(b))) {
+                setTimeout(() => openMaterialUploadCard(), 150);
+              }
             };
 
             if (Array.isArray(rawData.styles) && rawData.styles.length > 0) {
@@ -2059,6 +2089,31 @@ Strict Rules: Anchor every broll and popup "start" to the exact [t] word timesta
               } catch (e) { console.warn("Restored music decode:", e); }
             }
 
+            const savedDirHandle = await getMediaFromDB("kit_dir_handle");
+            if (savedDirHandle && typeof savedDirHandle.queryPermission === "function") {
+              try {
+                const perm = await savedDirHandle.queryPermission({ mode: "read" });
+                if (perm === "granted") {
+                  const collected = [];
+                  const walk = async (handle, prefix) => {
+                    for await (const [name, child] of handle.entries()) {
+                      if (child.kind === "file") {
+                        const f = await child.getFile();
+                        Object.defineProperty(f, "webkitRelativePath", { value: `${prefix}/${name}`, configurable: true });
+                        collected.push(f);
+                      } else if (child.kind === "directory") {
+                        await walk(child, `${prefix}/${name}`);
+                      }
+                    }
+                  };
+                  await walk(savedDirHandle, savedDirHandle.name);
+                  await indexLocalAssetFiles(collected);
+                } else {
+                  if ($("kitStatusSub")) $("kitStatusSub").textContent = "Tap Select Folder to reconnect saved asset folder";
+                }
+              } catch (e) { console.warn("DirectoryHandle reconnect:", e); }
+            }
+
             if (savedAroll || state.brollCues.length || state.popupCues.length || state.editPlan) {
               renderCueList();
               renderTimeline();
@@ -2128,50 +2183,6 @@ Strict Rules: Anchor every broll and popup "start" to the exact [t] word timesta
             const lines = cues.map((b, i) => `#${b.brollIndex || (i + 1)} [${(b.mediaType || "image").toUpperCase()} - ${b.layout || "fullscreen"}] (${Number(b.start || 0).toFixed(1)}s-${Number(b.end || 0).toFixed(1)}s): ${b.description || "Visual"}`);
             const ok = await copyTextReliable(lines.join("\n"));
             showToast(ok ? `Copied ${lines.length} B-Roll prompts!` : "Copy failed");
-          });
-        }
-
-        const cloudSaveBtn = $("cloudSaveBtn");
-        const cloudLoadBtn = $("cloudLoadBtn");
-        if (cloudSaveBtn) {
-          cloudSaveBtn.addEventListener("click", async () => {
-            const wUrl = (state.workerUrl || "").trim();
-            if (!wUrl) { showToast("Enter Worker URL in 1. Prompt first"); return; }
-            try {
-              const res = await fetch(`${wUrl}/project`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                  id: state.cloudProjectId,
-                  token: state.cloudProjectToken,
-                  project: {
-                    broll: state.brollCues,
-                    popups: state.popupCues,
-                    sfx: state.sfxCues,
-                    cameraZoom: state.cameraCues,
-                    musicVolume: parseFloat(musicVolSlider.value) || 0.1,
-                    recipeText: recipeInput.value,
-                  },
-                }),
-              });
-              const d = await res.json();
-              if (!d.ok) throw new Error(d.error || "KV save failed");
-              showToast("Saved to Cloudflare KV!");
-            } catch (e) { showToast("Cloud save error: " + (e.message || e)); }
-          });
-        }
-        if (cloudLoadBtn) {
-          cloudLoadBtn.addEventListener("click", async () => {
-            const wUrl = (state.workerUrl || "").trim();
-            if (!wUrl) { showToast("Enter Worker URL in 1. Prompt first"); return; }
-            try {
-              const res = await fetch(`${wUrl}/project?id=${encodeURIComponent(state.cloudProjectId)}&token=${encodeURIComponent(state.cloudProjectToken)}`);
-              const d = await res.json();
-              if (!d.ok || !d.project) throw new Error(d.error || "No cloud project found");
-              recipeInput.value = JSON.stringify(d.project);
-              applyRecipeBtn.click();
-              showToast("Loaded from Cloudflare KV!");
-            } catch (e) { showToast("Cloud load error: " + (e.message || e)); }
           });
         }
 
@@ -2293,89 +2304,261 @@ Strict Rules: Anchor every broll and popup "start" to the exact [t] word timesta
         }
 
         
-        if (aiMatchMediaBtn) {
-          aiMatchMediaBtn.addEventListener("click", async () => {
-            const wUrl = (state.workerUrl || "").trim();
-            if (!wUrl) { showToast("Enter Worker URL in 1. Prompt first"); return; }
-            if (!state.brollFiles.length || !state.brollCues.length) {
-              showToast("Load both Media files & Recipe cues first");
-              return;
-            }
-            aiMatchMediaBtn.disabled = true;
-            aiMatchMediaBtn.textContent = "Matching...";
-            try {
-              const c = document.createElement("canvas");
-              c.width = 144; c.height = 144;
-              const cx = c.getContext("2d");
-              const images = [];
-              state.brollFiles.slice(0, 40).forEach((f, idx) => {
-                cx.fillStyle = "#f3f4f6";
-                cx.fillRect(0, 0, 144, 144);
-                const el = f.isImage ? (f.bitmap || f.imgEl) : f.videoEl;
-                if (el) {
-                  try {
-                    const iw = f.isImage ? (el.naturalWidth || el.width || 144) : (el.videoWidth || 144);
-                    const ih = f.isImage ? (el.naturalHeight || el.height || 144) : (el.videoHeight || 144);
-                    const sc = Math.min(136 / iw, 136 / ih);
-                    const dw = iw * sc, dh = ih * sc;
-                    cx.drawImage(el, (144 - dw) * 0.5, (144 - dh) * 0.5, dw, dh);
-                  } catch {}
-                }
-                cx.fillStyle = "#facc15";
-                cx.fillRect(2, 2, 34, 20);
-                cx.fillStyle = "#000000";
-                cx.font = "900 13px sans-serif";
-                cx.textAlign = "left"; cx.textBaseline = "middle";
-                cx.fillText(`#${idx}`, 6, 13);
-                images.push(c.toDataURL("image/jpeg", 0.62));
-              });
-              const cues = state.brollCues.map((b, i) => {
-                const spoken = (state.whisperWords || [])
-                  .filter((w) => w.end >= b.start - 0.6 && w.start <= b.end + 0.6)
-                  .map((w) => w.word)
-                  .join(" ");
-                return {
-                  cueIdx: i,
-                  start: b.start,
-                  end: b.end,
-                  mediaType: b.mediaType || "image",
-                  description: b.description || "",
-                  spoken,
-                };
-              });
-              const res = await fetch(`${wUrl}/match-media`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ images, cues }),
-              });
-              const data = await res.json();
-              if (!data.ok || !data.matches) throw new Error(data.error || "Match failed");
-              pushHistory();
-              let updated = 0;
-              Object.entries(data.matches).forEach(([cIdxStr, mIdxRaw]) => {
-                const cIdx = parseInt(cIdxStr, 10);
-                const mIdx = parseInt(mIdxRaw, 10);
-                const cue = state.brollCues[cIdx];
-                const fileObj = state.brollFiles[mIdx];
-                if (cue && fileObj) {
-                  cue.brollId = fileObj.id;
-                  cue.brollIndex = mIdx + 1;
-                  updated++;
-                }
-              });
-              validateCues();
-              renderTimeline();
-              renderCueList();
-              renderOverlayAt(mainVideo.currentTime || 0);
-              scheduleAutosave();
-              showToast(`AI matched ${updated} media cues!`);
-            } catch (e) {
-              showToast("AI Match error: " + (e.message || e));
-            } finally {
-              aiMatchMediaBtn.disabled = false;
-              aiMatchMediaBtn.textContent = "AI Match";
-            }
+        function categorizeKitPath(relPath) {
+          const pLow = String(relPath || "").toLowerCase();
+          const parts = pLow.split("/");
+          const folder = parts.length > 1 ? parts.slice(0, -1).join("/") : "";
+          const name = parts[parts.length - 1] || "";
+          if (/\.(ttf|otf|woff2?)$/i.test(name) || folder.includes("font")) return "fonts";
+          if (folder.includes("sfx") || folder.includes("sound")) return "sfx";
+          if (folder.includes("music") || folder.includes("bgm") || folder.includes("track")) return "music";
+          if (folder.includes("graphic") || folder.includes("overlay") || folder.includes("sticker") || folder.includes("broll") || folder.includes("image") || /\.(png|jpe?g|webp|gif|mp4|mov|webm)$/i.test(name)) return "graphics";
+          if (/\.(mp3|wav|ogg|m4a)$/i.test(name)) return "music";
+          return null;
+        }
+
+        const KIT_ALIAS_KEY = "executorKitAliasesV1";
+        let kitAliases = {};
+        try { kitAliases = JSON.parse(localStorage.getItem(KIT_ALIAS_KEY) || "{}") || {}; } catch { kitAliases = {}; }
+        function saveKitAlias(queryStr, fileName) {
+          const k = tokenizeAssetWords(queryStr).slice(0, 4).join(" ");
+          if (!k || !fileName) return;
+          kitAliases[k] = fileName;
+          try { localStorage.setItem(KIT_ALIAS_KEY, JSON.stringify(kitAliases)); } catch {}
+        }
+
+        const KIT_SYN_GROUPS = [
+          ["gajar", "carrot", "carrots"],
+          ["chukunder", "beet", "beetroot"],
+          ["khun", "khoon", "blood", "hemoglobin"],
+          ["baal", "hair", "hairs"],
+          ["aankh", "aankhen", "eye", "eyes", "vision"],
+          ["dil", "heart", "heartbeat"],
+          ["paise", "paisa", "money", "cash", "rupee", "dollar", "wealth"],
+          ["dimaag", "brain", "mind", "think"],
+          ["swasth", "health", "healthy", "fitness", "gym", "workout"],
+          ["khana", "food", "diet", "meal", "fruit", "vegetable"],
+          ["pani", "water", "juice", "drink"],
+          ["chai", "tea", "coffee"],
+          ["mobile", "phone", "smartphone"],
+          ["teer", "arrow", "pointer"],
+          ["aag", "fire", "flame"],
+          ["tala", "lock", "security"],
+          ["ghadi", "clock", "watch", "time", "timer"],
+          ["dawai", "medicine", "pill", "doctor", "hospital"],
+          ["baby", "baccha", "child", "kid"],
+          ["sooraj", "sun", "sunlight"],
+          ["chaand", "moon", "night"],
+          ["kitaab", "book", "study", "notes"],
+          ["ghar", "home", "house"],
+          ["gaadi", "car", "vehicle"],
+          ["hawa", "wind", "whoosh", "swoosh"],
+          ["dhamaka", "boom", "explosion", "impact", "subdrop"],
+          ["kagaz", "paper", "rip", "tear"],
+          ["bell", "ding", "sparkle", "magic", "shutter", "camera"],
+        ];
+        const KIT_SYN_MAP = new Map();
+        KIT_SYN_GROUPS.forEach((grp) => grp.forEach((w) => KIT_SYN_MAP.set(w, grp)));
+
+        function tokenizeAssetWords(str) {
+          return String(str || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").split(/\s+/).filter((w) => w.length >= 3);
+        }
+
+        function findBestKitMatch(items, queryStr) {
+          if (!Array.isArray(items) || !items.length || !queryStr) return null;
+          const qLow = String(queryStr).trim().toLowerCase();
+          const exact = items.find((x) => x.name.toLowerCase() === qLow || x.name.replace(/\.[^.]+$/, "").toLowerCase() === qLow);
+          if (exact) return exact;
+
+          const qWords = tokenizeAssetWords(qLow);
+          const aliasKey = qWords.slice(0, 4).join(" ");
+          if (aliasKey && kitAliases[aliasKey]) {
+            const aliased = items.find((x) => x.name === kitAliases[aliasKey]);
+            if (aliased) return aliased;
+          }
+          if (!qWords.length) return null;
+
+          // Expand query words with Hinglish <-> English synonyms
+          const expandedQ = new Set(qWords);
+          qWords.forEach((qw) => {
+            const syns = KIT_SYN_MAP.get(qw);
+            if (syns) syns.forEach((sw) => expandedQ.add(sw));
           });
+
+          let best = null, bestScore = 0;
+          for (const item of items) {
+            const fWords = item.keywords || tokenizeAssetWords(item.relPath || item.name);
+            let score = 0;
+            for (const qw of expandedQ) {
+              if (fWords.some((fw) => fw === qw || fw.includes(qw) || qw.includes(fw))) {
+                score += qWords.includes(qw) ? 2 : 1; // Exact language hit scores 2, synonym hit scores 1
+              }
+            }
+            if (score > bestScore) { bestScore = score; best = item; }
+          }
+          return bestScore >= 1 ? best : null;
+        }
+
+        async function indexLocalAssetFiles(fileList) {
+          const kit = { sfx: [], music: [], fonts: [], graphics: [] };
+          for (const f of Array.from(fileList || [])) {
+            const rel = f.webkitRelativePath || f.name;
+            const cat = categorizeKitPath(rel);
+            if (!cat) continue;
+            kit[cat].push({ name: f.name, relPath: rel, keywords: tokenizeAssetWords(rel), file: f });
+          }
+          state.assetKit = kit;
+          const summary = `${kit.sfx.length} SFX · ${kit.music.length} Music · ${kit.fonts.length} Fonts · ${kit.graphics.length} Graphics`;
+          if ($("kitStatusTitle")) $("kitStatusTitle").textContent = "Local Asset Folder Ready ✓";
+          if ($("kitStatusSub")) $("kitStatusSub").textContent = `${summary} (Unlimited on-demand)`;
+          showToast(`Indexed ${kit.sfx.length + kit.music.length + kit.fonts.length + kit.graphics.length} local assets ✓`);
+        }
+
+        if ($("pickKitFolderBtn")) {
+          $("pickKitFolderBtn").onclick = async () => {
+            if (typeof window.showDirectoryPicker === "function") {
+              try {
+                const dirHandle = await window.showDirectoryPicker({ mode: "read" });
+                saveMediaToDB("kit_dir_handle", dirHandle);
+                const collected = [];
+                const walk = async (handle, prefix) => {
+                  for await (const [name, child] of handle.entries()) {
+                    if (child.kind === "file") {
+                      const f = await child.getFile();
+                      Object.defineProperty(f, "webkitRelativePath", { value: `${prefix}/${name}`, configurable: true });
+                      collected.push(f);
+                    } else if (child.kind === "directory") {
+                      await walk(child, `${prefix}/${name}`);
+                    }
+                  }
+                };
+                await walk(dirHandle, dirHandle.name);
+                await indexLocalAssetFiles(collected);
+                return;
+              } catch (err) {
+                if (err && err.name === "AbortError") return;
+                console.warn("showDirectoryPicker fallback to webkitdirectory:", err);
+              }
+            }
+            if ($("kitFolderInput")) $("kitFolderInput").click();
+          };
+        }
+        if ($("kitFolderInput")) {
+          $("kitFolderInput").addEventListener("change", async () => {
+            const files = $("kitFolderInput").files;
+            if (files && files.length) await indexLocalAssetFiles(files);
+            $("kitFolderInput").value = "";
+          });
+        }
+
+        // Post-Paste Smart Matcher: matches Gemini's unrestricted plan against local folder on demand
+        async function bindKitAssetsForRecipe(data) {
+          const kit = state.assetKit || { sfx: [], music: [], fonts: [], graphics: [] };
+          const AC = window.AudioContext || window.webkitAudioContext;
+
+          // 1. On-demand FontFace loading ONLY for fonts used in popups
+          if (kit.fonts.length && Array.isArray(state.popupCues) && typeof FontFace !== "undefined") {
+            for (const p of state.popupCues) {
+              const fMatch = findBestKitMatch(kit.fonts, p.font);
+              if (fMatch && fMatch.file) {
+                const fam = fMatch.name.replace(/\.[^.]+$/, "").replace(/[^a-zA-Z0-9_-]/g, "_");
+                if (!state.loadedFontNames.includes(fam)) {
+                  try {
+                    const face = new FontFace(fam, await fMatch.file.arrayBuffer());
+                    await face.load();
+                    document.fonts.add(face);
+                    state.loadedFontNames.push(fam);
+                  } catch (e) { console.warn("On-demand font load skipped:", fMatch.name, e); }
+                }
+                p.font = fam;
+              }
+            }
+          }
+
+          // 2. On-demand Background Music matching (by musicTrack or musicMood)
+          const mQuery = String(data.musicTrack || data.musicFile || data.musicMood || "").trim();
+          if (mQuery && kit.music.length) {
+            const matchM = findBestKitMatch(kit.music, mQuery);
+            if (matchM && matchM.file && AC) {
+              try {
+                const ctx = new AC();
+                state.decodedMusic = await ctx.decodeAudioData(await matchM.file.arrayBuffer());
+                musicLabel.textContent = `Music (Folder): ${matchM.name}`;
+                detectMusicBeats();
+                saveMediaToDB("music", { file: matchM.file, name: matchM.name });
+                if (ctx.close) await ctx.close().catch(() => {});
+              } catch (e) { console.warn("Kit music decode error:", e); }
+            }
+          }
+
+          // 3. On-demand SFX decoding ONLY for SFX referenced in cues
+          if (kit.sfx.length && AC) {
+            const neededSfx = new Set([
+              ...(state.sfxCues || []).map((x) => x.type),
+              ...(state.brollCues || []).map((x) => x.sfx),
+              ...(state.popupCues || []).map((x) => x.sfx),
+            ].filter((x) => x && x !== "none"));
+            let sfxCtx = null;
+            for (const sName of neededSfx) {
+              const key = String(sName).toLowerCase();
+              if (state.decodedSfxMap[key]) continue;
+              const matchS = findBestKitMatch(kit.sfx, sName);
+              if (matchS && matchS.file && matchS.file.size <= 8 * 1024 * 1024) {
+                try {
+                  if (!sfxCtx) sfxCtx = new AC();
+                  const buf = await sfxCtx.decodeAudioData(await matchS.file.arrayBuffer());
+                  state.decodedSfxMap[key] = buf;
+                } catch (e) { console.warn("On-demand SFX decode skipped:", matchS.name, e); }
+              }
+            }
+            if (sfxCtx && sfxCtx.close) await sfxCtx.close().catch(() => {});
+          }
+
+          // 4. On-demand Graphics/B-Roll keyword matching against folder
+          if (kit.graphics.length && Array.isArray(state.brollCues)) {
+            let kitBound = 0;
+            state.brollCues.forEach((cue) => {
+              if (cue.brollId) return;
+              const matchG = findBestKitMatch(kit.graphics, cue.assetName || cue.description || cue.searchQuery);
+              if (!matchG || !matchG.file) return;
+              let existing = state.brollFiles.find((bf) => bf.name === matchG.name);
+              if (!existing) {
+                const f = matchG.file;
+                const url = URL.createObjectURL(f);
+                const isImg = f.type.startsWith("image/") || /\.(png|jpe?g|webp|gif)$/i.test(f.name);
+                const id = makeUid();
+                if (isImg) {
+                  const img = new Image();
+                  existing = { id, name: f.name, url, blob: f, isImage: true, imgEl: img, bitmap: null, videoEl: null, hasAlpha: false };
+                  img.onload = () => {
+                    try {
+                      const ac = document.createElement("canvas"); ac.width = 48; ac.height = 48;
+                      const ax = ac.getContext("2d"); ax.drawImage(img, 0, 0, 48, 48);
+                      const d = ax.getImageData(0, 0, 48, 48).data;
+                      for (let i = 3; i < d.length; i += 4) { if (d[i] < 240) { existing.hasAlpha = true; break; } }
+                    } catch {}
+                  };
+                  img.src = url;
+                  if (typeof createImageBitmap === "function") createImageBitmap(f).then((bmp) => { existing.bitmap = bmp; }).catch(() => {});
+                } else {
+                  const v = document.createElement("video");
+                  v.muted = true; v.loop = true; v.playsInline = true; v.preload = "metadata"; v.src = url;
+                  existing = { id, name: f.name, url, blob: f, isImage: false, videoEl: v, imgEl: null };
+                }
+                state.brollFiles.push(existing);
+              }
+              cue.brollId = existing.id;
+              cue.brollIndex = state.brollFiles.indexOf(existing) + 1;
+              cue.matchedFromKit = true;
+              cue.status = "confirmed";
+              kitBound++;
+            });
+            if (kitBound) {
+              brollCountLabel.textContent = `Media (#1, #2...): ${state.brollFiles.length} loaded`;
+              renderMediaChipList();
+              saveBrollFilesToDB();
+            }
+          }
         }
 
         function renderMediaChipList() {
@@ -2506,136 +2689,6 @@ Strict Rules: Anchor every broll and popup "start" to the exact [t] word timesta
         // === Captions (.srt), Voice EQ, Vignette, Watermark, Progress Bar & 1-Tap Style Presets ===
         
         // === Cloudflare Worker Client (Exact Whisper Timestamps + Vision Layout Verify) ===
-        if (workerUrlInp) {
-          workerUrlInp.value = state.workerUrl || "";
-          workerUrlInp.addEventListener("input", () => {
-            state.workerUrl = workerUrlInp.value.trim().replace(/\/+$/, "");
-            localStorage.setItem("executorWorkerUrl", state.workerUrl);
-          });
-        }
-        [socialIgInp, socialFbInp, socialYtInp].forEach((el) => {
-          if (!el) return;
-          el.addEventListener("input", () => {
-            state.socialIg = socialIgInp.value.trim();
-            state.socialFb = socialFbInp.value.trim();
-            state.socialYt = socialYtInp.value.trim();
-            renderOverlayAt(mainVideo.currentTime || 0);
-            scheduleAutosave();
-          });
-        });
-
-        function encodeWav16kChunk(audioBuf, startSec, endSec) {
-          const targetSr = 16000;
-          const srcData = audioBuf.getChannelData(0);
-          const sr = audioBuf.sampleRate;
-          const sIdx = Math.max(0, Math.floor(startSec * sr));
-          const eIdx = Math.min(srcData.length, Math.floor(endSec * sr));
-          const ratio = sr / targetSr;
-          const outLen = Math.max(1, Math.floor((eIdx - sIdx) / ratio));
-          const buf = new ArrayBuffer(44 + outLen * 2);
-          const view = new DataView(buf);
-          const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
-          writeStr(0, "RIFF"); view.setUint32(4, 36 + outLen * 2, true);
-          writeStr(8, "WAVE"); writeStr(12, "fmt "); view.setUint32(16, 16, true);
-          view.setUint16(20, 1, true); view.setUint16(22, 1, true);
-          view.setUint32(24, targetSr, true); view.setUint32(28, targetSr * 2, true);
-          view.setUint16(32, 2, true); view.setUint16(34, 16, true);
-          writeStr(36, "data"); view.setUint32(40, outLen * 2, true);
-          let off = 44;
-          for (let i = 0; i < outLen; i++) {
-            const s = Math.max(-1, Math.min(1, srcData[sIdx + Math.floor(i * ratio)] || 0));
-            view.setInt16(off, s < 0 ? s * 0x8000 : s * 0x7fff, true);
-            off += 2;
-          }
-          return new Blob([buf], { type: "audio/wav" });
-        }
-
-        if (whisperAnchorBtn) {
-          whisperAnchorBtn.addEventListener("click", async () => {
-            const wUrl = (state.workerUrl || "").trim();
-            if (!wUrl) { showToast("Enter Cloudflare Worker URL first"); return; }
-            if (!state.decodedVoice) { showToast("Load A-Roll video first"); return; }
-            whisperAnchorBtn.disabled = true;
-            try {
-              const totalSec = state.decodedVoice.duration || state.duration || 60;
-              const chunkDur = 25;
-              const totalChunks = Math.ceil(totalSec / chunkDur);
-              const allLines = [];
-              state.whisperWords = [];
-              const fileSig = `${(state.arollName || "v").replace(/[^a-z0-9]/gi, "")}_${Math.round(totalSec)}`;
-
-              for (let cIdx = 0; cIdx < totalChunks; cIdx++) {
-                const st = cIdx * chunkDur;
-                const en = Math.min(totalSec, (cIdx + 1) * chunkDur);
-                whisperAnchorBtn.textContent = `${cIdx + 1}/${totalChunks}...`;
-                const wavBlob = encodeWav16kChunk(state.decodedVoice, st, en);
-                const scriptTxt = (userScriptInp && userScriptInp.value ? userScriptInp.value.trim() : "");
-                const fd = new FormData();
-                fd.append("audio", wavBlob, "chunk.wav");
-                fd.append("chunkDur", String((en - st).toFixed(2)));
-                if (scriptTxt) fd.append("script", scriptTxt);
-                const scTag = scriptTxt ? "_sc" : "";
-                const res = await fetch(`${wUrl}/transcribe?cacheKey=${encodeURIComponent(fileSig + "_v3" + scTag + "_" + cIdx)}`, {
-                  method: "POST",
-                  body: fd,
-                });
-                const data = await res.json();
-                if (!data.ok) throw new Error(data.error || "Transcribe failed");
-                if (Array.isArray(data.words) && data.words.length) {
-                  data.words.forEach((w) => {
-                    const ws = Number((st + Number(w.start || 0)).toFixed(2));
-                    const we = Number((st + Number(w.end || w.start || 0)).toFixed(2));
-                    const txt = String(w.word || "").trim();
-                    if (txt) {
-                      state.whisperWords.push({ start: ws, end: we, word: txt.toLowerCase() });
-                      allLines.push(`[${ws.toFixed(1)}s] ${txt}`);
-                    }
-                  });
-                } else if (data.text) {
-                  allLines.push(`[${st.toFixed(1)}s - ${en.toFixed(1)}s] ${data.text.trim()}`);
-                }
-              }
-              state.exactTranscript = allLines.join("\n");
-              if (whisperStatusSub) whisperStatusSub.textContent = `Anchored ${allLines.length} cues (${totalChunks} chunks) ✓`;
-              showToast("Exact Whisper timestamps ready!");
-            } catch (e) {
-              showToast("Worker error: " + (e.message || e));
-            } finally {
-              whisperAnchorBtn.disabled = false;
-              whisperAnchorBtn.textContent = "Auto-Anchor";
-            }
-          });
-        }
-
-        async function sampleArollFrames(maxFrames = 4) {
-          if (!state.videoUrl || !state.duration) return [];
-          const out = [];
-          let v = null;
-          try {
-            v = document.createElement("video");
-            v.muted = true; v.playsInline = true; v.preload = "auto"; v.src = state.videoUrl;
-            await new Promise((res, rej) => {
-              const t = setTimeout(res, 2500);
-              v.onloadeddata = () => { clearTimeout(t); res(); };
-              v.onerror = () => { clearTimeout(t); rej(new Error("Frame sample load error")); };
-            });
-            const c = document.createElement("canvas");
-            c.width = 240; c.height = Math.max(135, Math.round(240 * ((v.videoHeight || 16) / (v.videoWidth || 9))));
-            const cx = c.getContext("2d");
-            for (let i = 0; i < maxFrames; i++) {
-              const frac = (i + 0.5) / maxFrames;
-              await seekVideoElement(v, state.duration * frac);
-              cx.drawImage(v, 0, 0, c.width, c.height);
-              out.push(c.toDataURL("image/jpeg", 0.6));
-            }
-          } catch (err) {
-            console.warn("A-roll frame sampling partial/failed:", err);
-          } finally {
-            if (v) { try { v.pause(); v.removeAttribute("src"); v.load(); } catch {} }
-          }
-          return out;
-        }
-
         const isSafeHttpsUrl = (u) => {
           try { const x = new URL(String(u || "")); return x.protocol === "https:"; } catch { return false; }
         };
@@ -2659,9 +2712,7 @@ Strict Rules: Anchor every broll and popup "start" to the exact [t] word timesta
             const en = Number.isFinite(rawEnd) && rawEnd > st + 0.1 ? Math.min(maxD, rawEnd) : Math.min(maxD, st + fallbackDur);
             const safeLocal = (!fromAI && b.brollId) ? state.brollFiles.find((f) => f.id === b.brollId) : null;
             const safeCueId = (!fromAI && typeof b.cueId === "string" && /^[a-zA-Z0-9_-]{3,40}$/.test(b.cueId)) ? b.cueId : makeUid();
-            const safePxAsset = (!fromAI && b.selectedAsset && b.selectedAsset.source === "pixabay" && /^[0-9]{1,12}$/.test(String(b.selectedAsset.id || "").replace(/^px_/, "")))
-              ? { ...b.selectedAsset, pageURL: isSafeHttpsUrl(b.selectedAsset.pageURL) ? b.selectedAsset.pageURL : "" }
-              : null;
+            const safePxAsset = null;
             const selectedAsset = safeLocal ? { source: "local", id: safeLocal.id, name: safeLocal.name } : safePxAsset;
             const desc = String(b.description || "Visual shot").slice(0, 180);
             const sq = String(b.searchQuery || desc).trim().slice(0, 100);
@@ -2796,12 +2847,12 @@ Strict Rules: Anchor every broll and popup "start" to the exact [t] word timesta
               <div class="row-sub">Purpose: ${escapeHtml(slot.purpose)}${slot.selectedAsset ? ` · Asset: <b>${escapeHtml(slot.selectedAsset.name || "Pixabay #" + slot.selectedAsset.id)}</b>` : ""}</div>
               <div class="cue-editor-row">
                 <input class="form-inp slot-q" value="${escapeHtml(slot.searchQuery)}" placeholder="Pixabay search query" style="flex:1;min-width:120px;height:28px;" />
-                ${($("promptUsePixabaySel") && $("promptUsePixabaySel").value === "0") ? "" : `<button class="btn slot-px-btn" type="button" style="height:28px;">${slot.selectedAsset && slot.selectedAsset.source === "pixabay" ? "Replace B-Roll" : "Search Pixabay"}</button>`}
+                
                 <select class="form-sel slot-loc" style="width:120px;height:28px;"><option value="">Local Media...</option>${localOpts}</select>
               </div>`;
             card.querySelector(".slot-app").onchange = (e) => { slot.approved = e.target.checked; };
             card.querySelector(".slot-q").oninput = (e) => { slot.searchQuery = e.target.value; };
-            const pxBtn = card.querySelector(".slot-px-btn"); if (pxBtn) pxBtn.onclick = () => openPixabayForSlot(slot);
+            
             card.querySelector(".slot-loc").onchange = (e) => {
               const fid = e.target.value;
               const fObj = state.brollFiles.find((f) => f.id === fid);
@@ -2820,110 +2871,23 @@ Strict Rules: Anchor every broll and popup "start" to the exact [t] word timesta
           if ($("planSummaryLbl")) $("planSummaryLbl").textContent = `${plan.broll.length} slots (${confCnt} matched, ${plan.broll.length - confCnt} unresolved)`;
         }
 
-        function openPixabayForSlot(slot) {
-          activePxCueId = slot.cueId;
-          const box = $("pixabaySearchBox");
-          if (!box) return;
-          box.style.display = "flex";
-          $("pxTargetLabel").textContent = `Pixabay for ${fmt(slot.start)}–${fmt(slot.end)}`;
-          $("pxQueryInp").value = slot.searchQuery || slot.description || "";
-          runPixabaySearch($("pxQueryInp").value);
-        }
-
-        async function runPixabaySearch(q) {
-          const wUrl = (state.workerUrl || "").trim();
-          const msg = $("pxStatusMsg");
-          const grid = $("pxResultsGrid");
-          grid.replaceChildren();
-          if (!wUrl) { msg.textContent = "Enter Cloudflare Worker URL in 1. Prompt first (or use Local Media)."; return; }
-          if (!q.trim()) { msg.textContent = "Enter search keywords."; return; }
-          msg.textContent = "Searching Pixabay videos...";
-          try {
-            const res = await fetch(`${wUrl}/pixabay-search`, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ query: q.trim(), perPage: 8 }),
+        const openPlanSafe = () => {
+          if (!state.editPlan && (state.brollCues.length || state.popupCues.length || state.sfxCues.length || state.cameraCues.length)) {
+            state.editPlan = validateEditPlan({
+              broll: state.brollCues,
+              popups: state.popupCues,
+              sfx: state.sfxCues,
+              cameraZoom: state.cameraCues,
+              musicVolume: parseFloat(musicVolSlider.value) || 0.10,
             });
-            const data = await res.json();
-            if (!res.ok || !data.ok) {
-              msg.textContent = data.missingKey
-                ? "PIXABAY_API_KEY secret not set on Worker yet. Configure it in Cloudflare Dashboard or import local media."
-                : (data.error || `Search failed (HTTP ${res.status})`);
-              return;
-            }
-            if (!data.hits || !data.hits.length) {
-              const slot = state.editPlan && state.editPlan.broll.find((x) => x.cueId === activePxCueId);
-              msg.textContent = `No results found for this search.${slot ? ` Needed: ${slot.description}` : ""}`;
-              const emptyBox = document.createElement("div");
-              emptyBox.className = "row-card";
-              emptyBox.style.gridColumn = "1 / -1";
-              emptyBox.innerHTML = `
-                <div style="min-width:0;">
-                  <div class="row-title">No results found for "${escapeHtml(q)}"</div>
-                  <div class="row-sub">Edit your search keywords above, or import your own B-roll file manually.</div>
-                </div>
-                <div class="win-actions-grp">
-                  <button class="btn" id="pxTryAnotherBtn" type="button">Try Another Search</button>
-                  <button class="btn btn-accent" id="pxManualImportBtn" type="button">Import Media</button>
-                </div>`;
-              grid.appendChild(emptyBox);
-              emptyBox.querySelector("#pxTryAnotherBtn").onclick = () => {
-                $("pxQueryInp").focus();
-                $("pxQueryInp").select();
-              };
-              emptyBox.querySelector("#pxManualImportBtn").onclick = () => brollInput.click();
-              return;
-            }
-            msg.textContent = `${data.hits.length} results · ${data.attribution || "Pixabay"} (Preview & click Select)`;
-            data.hits.forEach((h) => {
-              const card = document.createElement("div");
-              card.className = "px-card";
-              const safePrev = isSafeHttpsUrl(h.previewUrl) ? h.previewUrl : "";
-              const safeThumb = isSafeHttpsUrl(h.thumbnail) ? h.thumbnail : "";
-              const safePage = isSafeHttpsUrl(h.pageURL) ? h.pageURL : "https://pixabay.com/";
-              card.innerHTML = `
-                <video controls muted playsinline preload="none" poster="${escapeHtml(safeThumb)}" src="${escapeHtml(safePrev)}"></video>
-                <div class="row-sub px-err" style="font-size:10px;color:var(--danger);display:none;">Preview unavailable in browser</div>
-                <div class="row-sub" style="font-size:10px;">${Number(h.duration) || 0}s · by <a href="${escapeHtml(safePage)}" target="_blank" rel="noopener noreferrer" style="color:var(--accent-2);">${escapeHtml(h.user || "Pixabay")}</a></div>
-                <button class="btn btn-accent px-sel-btn" type="button" style="height:26px;">Select Clip</button>`;
-              const pvVid = card.querySelector("video");
-              pvVid.onerror = () => { const pe = card.querySelector(".px-err"); if (pe) pe.style.display = "block"; };
-              card.querySelector(".px-sel-btn").onclick = () => {
-                const slot = state.editPlan && state.editPlan.broll.find((s) => s.cueId === activePxCueId);
-                if (!slot) return;
-                // Preserve cueId, start, end, description, purpose; update ONLY selectedAsset
-                slot.selectedAsset = {
-                  source: "pixabay",
-                  id: `px_${h.id}`,
-                  name: `Pixabay #${h.id} (${h.user})`,
-                  previewUrl: h.previewUrl,
-                  downloadUrl: h.downloadUrl,
-                  pageURL: h.pageURL,
-                  user: h.user,
-                  duration: h.duration,
-                  thumbnail: h.thumbnail,
-                };
-                slot.status = "confirmed";
-                renderPlanReview();
-                showToast(`Selected Pixabay #${h.id} for ${fmt(slot.start)}`);
-              };
-              grid.appendChild(card);
-            });
-          } catch (err) {
-            msg.textContent = "Network error searching Pixabay: " + (err.message || err);
           }
-        }
-
-        if ($("pxSearchBtn")) $("pxSearchBtn").onclick = () => runPixabaySearch($("pxQueryInp").value);
-        if ($("pxCloseBtn")) $("pxCloseBtn").onclick = () => { $("pixabaySearchBox").style.display = "none"; };
-        if ($("dockPlanBtn")) $("dockPlanBtn").onclick = () => {
-          if (!state.editPlan) { showToast("Generate or paste a JSON recipe first"); return; }
+          if (!state.editPlan) { showToast("Paste & Apply a JSON recipe first"); return; }
           closeAllStudioWindows(); $("winPlanReview").classList.add("open"); renderPlanReview();
         };
-        if ($("deskOpenPlanBtn")) $("deskOpenPlanBtn").onclick = () => {
-          if (!state.editPlan) { showToast("Generate or paste a JSON recipe first"); return; }
-          closeAllStudioWindows(); $("winPlanReview").classList.add("open"); renderPlanReview();
-        };
+        if ($("dockPlanBtn")) $("dockPlanBtn").onclick = openPlanSafe;
+        if ($("deskOpenPlanBtn")) $("deskOpenPlanBtn").onclick = openPlanSafe;
+        if ($("dockMatBtn")) $("dockMatBtn").onclick = openMaterialUploadCard;
+        if ($("deskOpenMatBtn")) $("deskOpenMatBtn").onclick = openMaterialUploadCard;
         if ($("planCopyMissingBtn")) $("planCopyMissingBtn").onclick = async () => {
           const plan = state.editPlan;
           if (!plan || !plan.broll.length) { showToast("No B-roll slots in plan"); return; }
@@ -2940,36 +2904,7 @@ Strict Rules: Anchor every broll and popup "start" to the exact [t] word timesta
           state.editPlan.sfx.forEach((sx) => { sx.approved = true; });
           renderPlanReview();
         };
-        async function fetchPixabayVideoBlob(slot) {
-          const pxNumId = String(slot.selectedAsset.id || "").replace(/^px_/, "");
-          const wUrl = (state.workerUrl || "").trim();
-          const candidates = [];
-          if (wUrl && /^[0-9]{1,12}$/.test(pxNumId)) {
-            candidates.push(`${wUrl}/pixabay-video?id=${encodeURIComponent(pxNumId)}`);
-          }
-          if (isSafeHttpsUrl(slot.selectedAsset.downloadUrl)) {
-            candidates.push(slot.selectedAsset.downloadUrl);
-          }
-          let lastErr = "No valid video URL";
-          for (const url of candidates) {
-            try {
-              const r = await fetch(url);
-              if (!r.ok) { lastErr = `HTTP ${r.status}`; continue; }
-              const blob = await r.blob();
-              if (!blob || blob.size === 0) { lastErr = "Empty video response"; continue; }
-              if (blob.type && !blob.type.startsWith("video/") && !blob.type.includes("octet-stream")) {
-                lastErr = `Unsupported media type (${blob.type})`;
-                continue;
-              }
-              return { ok: true, blob };
-            } catch (e) {
-              lastErr = e && e.message ? e.message : "Network/CORS error";
-            }
-          }
-          return { ok: false, error: lastErr };
-        }
-
-        if ($("executePlanBtn")) $("executePlanBtn").onclick = async () => {
+        if ($("executePlanBtn")) $("executePlanBtn").onclick = () => {
           const plan = state.editPlan;
           if (!plan) return;
           const approvedHash = computePlanExecutionHash(plan);
@@ -2977,83 +2912,28 @@ Strict Rules: Anchor every broll and popup "start" to the exact [t] word timesta
             showToast("This approved plan is already applied on the timeline");
             return;
           }
-          const btn = $("executePlanBtn");
-          btn.disabled = true; btn.textContent = "Downloading & Applying...";
-          try {
-            const approvedBrolls = plan.broll.filter((b) => b.approved);
-            const pendingMedia = [];
-            const failedSlots = [];
-
-            for (const slot of approvedBrolls) {
-              if (slot.selectedAsset && slot.selectedAsset.source === "pixabay" && !state.brollFiles.some((f) => f.id === slot.selectedAsset.id)) {
-                const dl = await fetchPixabayVideoBlob(slot);
-                if (dl.ok) {
-                  const u = URL.createObjectURL(dl.blob);
-                  const v = document.createElement("video");
-                  v.muted = true; v.loop = true; v.playsInline = true; v.preload = "metadata"; v.src = u;
-                  pendingMedia.push({
-                    slotCueId: slot.cueId,
-                    fileEntry: {
-                      id: slot.selectedAsset.id,
-                      name: slot.selectedAsset.name,
-                      url: u,
-                      blob: dl.blob,
-                      isImage: false,
-                      videoEl: v,
-                      imgEl: null,
-                    },
-                  });
-                } else {
-                  failedSlots.push({ slot, error: dl.error });
-                }
-              }
-            }
-
-            pushHistory();
-            pendingMedia.forEach(({ fileEntry }) => {
-              if (!state.brollFiles.some((f) => f.id === fileEntry.id)) {
-                state.brollFiles.push(fileEntry);
-              }
-            });
-            const failedIds = new Set(failedSlots.map((x) => x.slot.cueId));
-            state.brollCues = approvedBrolls.map((b, i) => {
-              const didFail = failedIds.has(b.cueId);
-              if (didFail) b.status = "missing";
-              return {
-                ...b,
-                brollId: (!didFail && b.selectedAsset) ? b.selectedAsset.id : null,
-                brollIndex: b.brollIndex || (i + 1),
-              };
-            });
-            state.popupCues = plan.popups.filter((p) => p.approved);
-            state.sfxCues = plan.musicSuggestion.approved ? plan.sfx.filter((sx) => sx.approved) : [];
-            state.cameraCues = plan.cameraZoom || [];
-            if (plan.musicSuggestion.approved) musicVolSlider.value = String(plan.musicSuggestion.volume);
-
-            plan.executedHash = failedSlots.length === 0 ? approvedHash : null;
-
-            validateCues();
-            renderMediaChipList();
-            renderCueList();
-            renderTimeline();
-            resizeOverlay();
-            renderOverlayAt(mainVideo.currentTime || 0);
-            scheduleAutosave();
-
-            if (failedSlots.length) {
-              renderPlanReview();
-              showToast(`Applied with ${failedSlots.length} failed download(s): ${failedSlots[0].error}`);
-            } else {
-              $("winPlanReview").classList.remove("open");
-              const unresolved = approvedBrolls.filter((b) => !resolveMediaForCue(b)).length;
-              showToast(`Executed ${state.brollCues.length} Media, ${state.popupCues.length} Text${unresolved ? ` (${unresolved} unresolved)` : ""}`);
-            }
-          } catch (err) {
-            console.error("Plan execution error:", err);
-            showToast("Plan execution failed: " + (err && err.message ? err.message : err));
-          } finally {
-            btn.disabled = false; btn.textContent = "Execute Approved Plan →";
-          }
+          pushHistory();
+          const approvedBrolls = plan.broll.filter((b) => b.approved);
+          state.brollCues = approvedBrolls.map((b, i) => ({
+            ...b,
+            brollId: b.selectedAsset ? b.selectedAsset.id : null,
+            brollIndex: b.brollIndex || (i + 1),
+          }));
+          state.popupCues = plan.popups.filter((p) => p.approved);
+          state.sfxCues = plan.musicSuggestion.approved ? plan.sfx.filter((sx) => sx.approved) : [];
+          state.cameraCues = plan.cameraZoom || [];
+          if (plan.musicSuggestion.approved) musicVolSlider.value = String(plan.musicSuggestion.volume);
+          plan.executedHash = approvedHash;
+          validateCues();
+          renderMediaChipList();
+          renderCueList();
+          renderTimeline();
+          resizeOverlay();
+          renderOverlayAt(mainVideo.currentTime || 0);
+          scheduleAutosave();
+          $("winPlanReview").classList.remove("open");
+          const unresolved = approvedBrolls.filter((b) => !resolveMediaForCue(b)).length;
+          showToast(`Executed ${state.brollCues.length} Media, ${state.popupCues.length} Text${unresolved ? ` (${unresolved} slots ready for upload)` : ""}`);
         };
 
         if ($("reviewRecipePlanBtn")) {
@@ -3073,62 +2953,6 @@ Strict Rules: Anchor every broll and popup "start" to the exact [t] word timesta
           });
         }
 
-        if (aiVerifyPosBtn) {
-          aiVerifyPosBtn.addEventListener("click", async () => {
-            const wUrl = (state.workerUrl || "").trim();
-            if (!wUrl) { showToast("Enter Worker URL in 1. Prompt first"); return; }
-            if (!state.videoUrl) { showToast("Load A-Roll video first"); return; }
-            const targets = [
-              ...state.brollCues.filter((b) => b.layout === "overlay" || b.mediaType === "png").map((c) => ({ kind: "overlay", cue: c })),
-              ...state.popupCues.map((c) => ({ kind: "popup", cue: c })),
-            ];
-            if (!targets.length) { showToast("No overlay/text cues to verify"); return; }
-            aiVerifyPosBtn.disabled = true;
-            aiVerifyPosBtn.textContent = "Verifying...";
-            try {
-              const c = document.createElement("canvas");
-              c.width = 270; c.height = Math.round(270 * ((mainVideo.videoHeight || 16) / (mainVideo.videoWidth || 9)));
-              const cx = c.getContext("2d");
-              pushHistory();
-              let fixed = 0;
-              for (const item of targets.slice(0, 8)) {
-                await seekVideoElement(mainVideo, Math.min(state.duration - 0.1, item.cue.start + 0.25));
-                cx.drawImage(mainVideo, 0, 0, c.width, c.height);
-                const imgData = c.toDataURL("image/jpeg", 0.65);
-                const res = await fetch(`${wUrl}/verify-layout`, {
-                  method: "POST",
-                  headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({ image: imgData, cueType: item.kind }),
-                });
-                const data = await res.json();
-                if (data && data.ok && data.layout) {
-                  if (item.kind === "overlay") {
-                    item.cue.xPct = Math.max(0.16, Math.min(0.84, Number(data.layout.safeX) || 0.78));
-                    item.cue.yPct = Math.max(0.14, Math.min(0.84, Number(data.layout.safeY) || 0.20));
-                  } else if (data.layout.safePopupPos) {
-                    item.cue.position = data.layout.safePopupPos === "top" ? "top" : "bottom";
-                    delete item.cue.xPct; delete item.cue.yPct;
-                  }
-                  fixed++;
-                }
-                await new Promise((r) => setTimeout(r, 350));
-              }
-              renderTimeline();
-              renderOverlayAt(mainVideo.currentTime || 0);
-              scheduleAutosave();
-              showToast(`AI verified ${fixed} cue positions!`);
-            } catch (e) {
-              showToast("Verify failed: " + (e.message || e));
-            } finally {
-              aiVerifyPosBtn.disabled = false;
-              aiVerifyPosBtn.textContent = "AI Verify Pos";
-            }
-          });
-        }
-
-        openCaptionsTile.addEventListener("click", () => { closeAllStudioWindows(); $("winCaptions").classList.add("open"); });
-        
-        // === Copy Style from Video + Long-Term Named Style Library (Local + Cloudflare KV) ===
         function saveStyleLibLocal() {
           localStorage.setItem("executorStyleLibrary", JSON.stringify(state.styleLibrary));
         }
@@ -3174,10 +2998,6 @@ Strict Rules: Anchor every broll and popup "start" to the exact [t] word timesta
               state.styleLibrary = state.styleLibrary.filter((x) => x.id !== st.id);
               saveStyleLibLocal();
               renderStyleLibList();
-              const wUrl = (state.workerUrl || "").trim();
-              if (wUrl) {
-                fetch(`${wUrl}/styles`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "delete", id: st.id, token: state.cloudProjectToken }) }).catch(() => {});
-              }
             };
             btns.append(useBtn, delBtn);
             row.appendChild(btns);
@@ -3208,87 +3028,9 @@ Strict Rules: Anchor every broll and popup "start" to the exact [t] word timesta
             saveStyleLibLocal();
             renderStyleLibList();
             newStyleNameInp.value = "";
-            const wUrl = (state.workerUrl || "").trim();
-            if (wUrl) {
-              fetch(`${wUrl}/styles`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ style: st, token: state.cloudProjectToken }) }).catch(() => {});
-            }
             showToast(`Saved "${nm}" (Local + KV)!`);
           });
         }
-        if (syncStylesKvBtn) {
-          syncStylesKvBtn.addEventListener("click", async () => {
-            const wUrl = (state.workerUrl || "").trim();
-            if (!wUrl) { showToast("Enter Worker URL in 1. Prompt first"); return; }
-            try {
-              const res = await fetch(`${wUrl}/styles?token=${encodeURIComponent(state.cloudProjectToken)}`);
-              const data = await res.json();
-              if (data.ok && Array.isArray(data.styles)) {
-                const merged = [...data.styles];
-                state.styleLibrary.forEach((loc) => { if (!merged.some((m) => m.id === loc.id)) merged.push(loc); });
-                state.styleLibrary = merged;
-                saveStyleLibLocal();
-                renderStyleLibList();
-                showToast(`Synced ${merged.length} styles from KV!`);
-              }
-            } catch (e) { showToast("KV Sync failed: " + (e.message || e)); }
-          });
-        }
-        if (refStyleVideoInput) {
-          refStyleVideoInput.addEventListener("change", async () => {
-            const file = refStyleVideoInput.files && refStyleVideoInput.files[0];
-            refStyleVideoInput.value = "";
-            if (!file) return;
-            const wUrl = (state.workerUrl || "").trim();
-            if (!wUrl) { showToast("Enter Worker URL in 1. Prompt first"); return; }
-            copyVidStyleLbl.textContent = "Sampling...";
-            let v = null, u = null;
-            try {
-              u = URL.createObjectURL(file);
-              v = document.createElement("video");
-              v.muted = true; v.playsInline = true; v.preload = "auto"; v.src = u;
-              v.load();
-              await new Promise((res, rej) => {
-                v.addEventListener("loadeddata", res, { once: true });
-                v.addEventListener("error", rej, { once: true });
-                setTimeout(res, 3000);
-              });
-              const d = v.duration || 10;
-              const c = document.createElement("canvas");
-              c.width = 240; c.height = Math.round(240 * ((v.videoHeight || 16) / (v.videoWidth || 9)));
-              const cx = c.getContext("2d");
-              const images = [];
-              for (const frac of [0.08, 0.25, 0.45, 0.68, 0.88]) {
-                await seekVideoElement(v, d * frac);
-                cx.drawImage(v, 0, 0, c.width, c.height);
-                images.push(c.toDataURL("image/jpeg", 0.62));
-              }
-              copyVidStyleLbl.textContent = "Analyzing AI...";
-              const res = await fetch(`${wUrl}/analyze-style`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ images }),
-              });
-              const data = await res.json();
-              if (!data.ok || !data.dna) throw new Error(data.error || "Style analysis failed");
-              const nm = (newStyleNameInp.value || "").trim() || file.name.replace(/\.[^.]+$/, "").slice(0, 22);
-              const saved = { id: makeUid(), name: nm, ...data.dna };
-              state.styleLibrary.unshift(saved);
-              saveStyleLibLocal();
-              applyStyleDna(saved);
-              renderStyleLibList();
-              newStyleNameInp.value = "";
-              fetch(`${wUrl}/styles`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ style: saved, token: state.cloudProjectToken }) }).catch(() => {});
-              showToast(`Copied & Saved "${nm}"!`);
-            } catch (e) {
-              showToast("Copy style failed: " + (e.message || e));
-            } finally {
-              copyVidStyleLbl.textContent = "Pick Reference Video";
-              if (v) { try { v.pause(); v.removeAttribute("src"); v.load(); } catch {} }
-              if (u) URL.revokeObjectURL(u);
-            }
-          });
-        }
-
         voiceEqSel.addEventListener("change", () => { state.voiceEq = voiceEqSel.value; scheduleAutosave(); });
         vignetteSlider.addEventListener("input", () => { state.vignette = parseFloat(vignetteSlider.value) || 0; renderOverlayAt(mainVideo.currentTime || 0); });
         progBarSel.addEventListener("change", () => { state.topProgBar = progBarSel.value === "1"; renderOverlayAt(mainVideo.currentTime || 0); });
@@ -3792,6 +3534,141 @@ Strict Rules: Anchor every broll and popup "start" to the exact [t] word timesta
             $("slotReplaceInput").click();
           });
         }
+        function openMaterialUploadCard() {
+          const rowsEl = $("matCardRows");
+          if (!rowsEl) return;
+          closeAllStudioWindows();
+          $("winMaterialCard").classList.add("open");
+          rowsEl.replaceChildren();
+          if ($("matCardCountTag")) $("matCardCountTag").textContent = `${state.brollCues.length} items`;
+          if (!state.brollCues.length) {
+            rowsEl.innerHTML = '<div class="row-sub">No material slots in timeline yet. Apply a JSON recipe first.</div>';
+            return;
+          }
+          state.brollCues.forEach((cue, idx) => {
+            const resolved = resolveMediaForCue(cue);
+            const row = document.createElement("div");
+            row.className = "plan-slot";
+            row.innerHTML = `
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+                <span style="font-family:var(--mono);font-size:10px;color:var(--accent-2);">#${idx + 1} · ${fmt(cue.start)} → ${fmt(cue.end)} (${(cue.end - cue.start).toFixed(1)}s) · ${escapeHtml((cue.mediaType || "image").toUpperCase())} / ${escapeHtml(cue.layout || "fullscreen")}</span>
+                <span class="plan-badge ${resolved ? "confirmed" : "missing"}">${resolved ? "Uploaded ✓" : "Upload Needed"}</span>
+              </div>
+              <div class="row-title">Upload: ${escapeHtml(cue.description || cue.purpose || "Visual Asset")}</div>
+              <div class="row-sub">${resolved ? `Current file: <b>${escapeHtml(resolved.name)}</b>` : (cue.purpose ? `Purpose: ${escapeHtml(cue.purpose)}` : "Click Upload to attach file for this exact time slot")}</div>
+              <div class="cue-editor-row" style="justify-content:flex-end;">
+                <button class="btn mat-copy-one" type="button" style="height:26px;">Copy Prompt</button>
+                <button class="btn mat-kit-one" type="button" style="height:26px;">📂 Folder</button>
+                <button class="btn btn-accent mat-up-one" type="button" style="height:26px;">${resolved ? "🔄 Replace" : "📁 Upload"}</button>
+              </div>`;
+            row.querySelector(".mat-copy-one").onclick = async () => {
+              const ok = await copyTextReliable(`${cue.description || "Visual"} (${cue.mediaType || "image"}, ${getVideoAspectLabel().split(" ")[0]})`);
+              showToast(ok ? `Copied prompt for #${idx + 1}` : "Copy failed");
+            };
+            row.querySelector(".mat-kit-one").onclick = () => openKitVisualPicker(idx);
+            row.querySelector(".mat-up-one").onclick = () => {
+              window._replaceTargetCue = { kind: "broll", idx };
+              $("slotReplaceInput").click();
+            };
+            rowsEl.appendChild(row);
+          });
+        }
+        let activeKitPickIdx = -1;
+        function renderKitVisualGrid(filterStr = "") {
+          const grid = $("kitPickerGrid");
+          if (!grid) return;
+          grid.replaceChildren();
+          const graphics = (state.assetKit && state.assetKit.graphics) || [];
+          if (!graphics.length) {
+            grid.innerHTML = '<div class="row-sub">No Local Asset Folder selected yet. Go to 3. Media → Select Folder.</div>';
+            return;
+          }
+          const q = String(filterStr || "").trim().toLowerCase();
+          const matched = q ? graphics.filter((g) => (g.relPath || g.name).toLowerCase().includes(q)) : graphics;
+          if (!matched.length) {
+            grid.innerHTML = '<div class="row-sub">No matching files in folder for this filter.</div>';
+            return;
+          }
+          matched.slice(0, 48).forEach((g) => {
+            const card = document.createElement("div");
+            card.className = "px-card";
+            const isImg = g.file && (g.file.type.startsWith("image/") || /\.(png|jpe?g|webp|gif)$/i.test(g.name));
+            const thumbUrl = g.thumbUrl || (g.file ? (g.thumbUrl = URL.createObjectURL(g.file)) : "");
+            card.innerHTML = `
+              ${isImg ? `<img src="${escapeHtml(thumbUrl)}" alt="${escapeHtml(g.name)}" style="width:100%;height:84px;object-fit:contain;background:#111;border-radius:6px;" />` : `<video src="${escapeHtml(thumbUrl)}" muted playsinline preload="metadata" style="width:100%;height:84px;object-fit:cover;border-radius:6px;background:#000;"></video>`}
+              <div class="row-sub" style="font-size:9.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(g.name)}</div>
+              <button class="btn btn-accent kit-use-btn" type="button" style="height:24px;">Use</button>`;
+            card.querySelector(".kit-use-btn").onclick = () => {
+              const cue = state.brollCues[activeKitPickIdx];
+              if (!cue || !g.file) return;
+              pushHistory();
+              let entry = state.brollFiles.find((bf) => bf.name === g.name);
+              if (!entry) {
+                const f = g.file;
+                const u = URL.createObjectURL(f);
+                const id = makeUid();
+                if (isImg) {
+                  const img = new Image();
+                  entry = { id, name: f.name, url: u, blob: f, isImage: true, imgEl: img, bitmap: null, videoEl: null, hasAlpha: false };
+                  img.onload = () => {
+                    try {
+                      const ac = document.createElement("canvas"); ac.width = 48; ac.height = 48;
+                      const ax = ac.getContext("2d"); ax.drawImage(img, 0, 0, 48, 48);
+                      const px = ax.getImageData(0, 0, 48, 48).data;
+                      for (let i = 3; i < px.length; i += 4) { if (px[i] < 240) { entry.hasAlpha = true; break; } }
+                    } catch {}
+                    renderOverlayAt(mainVideo.currentTime || 0);
+                  };
+                  img.src = u;
+                  if (typeof createImageBitmap === "function") createImageBitmap(f).then((bmp) => { entry.bitmap = bmp; }).catch(() => {});
+                } else {
+                  const v = document.createElement("video");
+                  v.muted = true; v.loop = true; v.playsInline = true; v.preload = "metadata"; v.src = u;
+                  entry = { id, name: f.name, url: u, blob: f, isImage: false, videoEl: v, imgEl: null };
+                }
+                state.brollFiles.push(entry);
+              }
+              cue.brollId = entry.id;
+              cue.brollIndex = state.brollFiles.indexOf(entry) + 1;
+              cue.matchedFromKit = true;
+              cue.status = "confirmed";
+              saveKitAlias(cue.description || cue.searchQuery || "", g.name);
+              brollCountLabel.textContent = `Media (#1, #2...): ${state.brollFiles.length} loaded`;
+              renderMediaChipList();
+              saveBrollFilesToDB();
+              renderCueList();
+              renderTimeline();
+              renderOverlayAt(mainVideo.currentTime || 0);
+              scheduleAutosave();
+              $("kitPickerBox").style.display = "none";
+              openMaterialUploadCard();
+              showToast(`Attached & learned "${g.name}" ✓`);
+            };
+            grid.appendChild(card);
+          });
+        }
+        function openKitVisualPicker(cueIdx) {
+          activeKitPickIdx = cueIdx;
+          const box = $("kitPickerBox");
+          if (!box) return;
+          box.style.display = "flex";
+          const cue = state.brollCues[cueIdx];
+          if ($("kitPickerTitle")) $("kitPickerTitle").textContent = `Pick from Folder for #${cueIdx + 1}`;
+          if ($("kitPickerFilter")) $("kitPickerFilter").value = "";
+          renderKitVisualGrid("");
+        }
+        if ($("kitPickerFilter")) $("kitPickerFilter").addEventListener("input", (e) => renderKitVisualGrid(e.target.value));
+        if ($("kitPickerCloseBtn")) $("kitPickerCloseBtn").onclick = () => { $("kitPickerBox").style.display = "none"; };
+        if ($("openMatCardBtn")) $("openMatCardBtn").onclick = openMaterialUploadCard;
+        if ($("matCopyAllBtn")) $("matCopyAllBtn").onclick = async () => {
+          const missing = state.brollCues.filter((b) => !resolveMediaForCue(b));
+          const list = missing.length ? missing : state.brollCues;
+          if (!list.length) { showToast("No items to copy"); return; }
+          const txt = list.map((b, i) => `#${i + 1} [${(b.mediaType || "image").toUpperCase()}] (${fmt(b.start)}-${fmt(b.end)}): ${b.description || "Visual"}`).join("\n");
+          const ok = await copyTextReliable(txt);
+          showToast(ok ? `Copied ${list.length} material prompts!` : "Copy failed");
+        };
+
         if ($("slotReplaceInput")) {
           $("slotReplaceInput").addEventListener("change", () => {
             const f = $("slotReplaceInput").files && $("slotReplaceInput").files[0];
@@ -3834,6 +3711,7 @@ Strict Rules: Anchor every broll and popup "start" to the exact [t] word timesta
             renderCueList();
             renderTimeline();
             if ($("winCueEditor").classList.contains("open") || (window.innerWidth >= 960 && state.selectedCue)) openCueEditor();
+            if ($("winMaterialCard") && $("winMaterialCard").classList.contains("open")) openMaterialUploadCard();
             renderOverlayAt(mainVideo.currentTime || 0);
             scheduleAutosave();
             showToast(`Updated slot (${fmt(cue.start)}–${fmt(cue.end)}) with ${f.name}`);
@@ -4290,6 +4168,17 @@ Strict Rules: Anchor every broll and popup "start" to the exact [t] word timesta
 
         // 9 Built-in Studio SFX Synthesizer
         function scheduleSynthSfx(audioCtx, destNode, type, atTime) {
+          const tKey = String(type || "").toLowerCase();
+          const customBuf = state.decodedSfxMap && (state.decodedSfxMap[tKey] || state.decodedSfxMap[tKey.replace(/\.[^.]+$/, "")]);
+          if (customBuf) {
+            try {
+              const src = audioCtx.createBufferSource();
+              src.buffer = customBuf;
+              src.connect(destNode);
+              src.start(Math.max(0, atTime));
+              return;
+            } catch (e) { console.warn("Custom SFX playback fallback:", e); }
+          }
           if (!type || type === "none") return;
           if (type === "custom" && state.decodedCustomSfx) {
             const s = audioCtx.createBufferSource();
@@ -4770,7 +4659,7 @@ Strict Rules: Anchor every broll and popup "start" to the exact [t] word timesta
           }
 
           const fontMap = { Inter: "Inter, sans-serif", Impact: "Impact, 'Arial Black', sans-serif", Georgia: "Georgia, serif", Mono: "'JetBrains Mono', monospace" };
-          const fam = fontMap[p.font] || fontMap.Inter;
+          const fam = (state.loadedFontNames && state.loadedFontNames.includes(p.font)) ? `"${p.font}", sans-serif` : (fontMap[p.font] || fontMap.Inter);
           const titleFont = `800 ${pSize}px ${fam}`;
           const subFont = `600 ${subSize}px ${fam}`;
           const titleLines = wrapText(titleStr, titleFont);
