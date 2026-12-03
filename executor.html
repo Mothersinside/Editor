@@ -9,7 +9,7 @@
     <title>Executor Pro — Video Studio</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo+Black&family=Bangers&family=Bebas+Neue&family=Black+Ops+One&family=Caveat:wght@700&family=Cinzel:wght@700;800&family=Cormorant+Garamond:wght@700&family=DM+Sans:wght@600;800&family=DM+Serif+Display&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Lora:wght@700&family=Manrope:wght@600;800&family=Montserrat:wght@600;800&family=Oswald:wght@600;700&family=Outfit:wght@600;800&family=Pacifico&family=Permanent+Marker&family=Playfair+Display:wght@700;800&family=Plus+Jakarta+Sans:wght@600;800&family=Poppins:wght@600;800&family=Righteous&family=Roboto+Condensed:wght@700&family=Rubik:wght@600;800&family=Russo+One&family=Sora:wght@600;800&family=Space+Grotesk:wght@600;700&family=Space+Mono:wght@700&family=Syne:wght@700;800&family=Teko:wght@600;700&display=swap" rel="stylesheet" />
     <style>
       /* ============ TOKENS ============ */
       :root{
@@ -77,11 +77,14 @@
       .btn-export:disabled{opacity:.28;cursor:not-allowed}
 
       /* ============ PREVIEW STAGE ============ */
+      .stage-wrap.is-fs{position:fixed !important;inset:0 !important;z-index:90 !important;width:100vw !important;height:100dvh !important;background:#000 !important}
+      .fs-overlay-ctrls{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);z-index:25;display:none;align-items:center;gap:10px;background:rgba(10,10,12,.82);border:1px solid var(--line-2);padding:6px 14px;border-radius:99px;backdrop-filter:blur(8px)}
+      .stage-wrap.is-fs .fs-overlay-ctrls,.stage-wrap:fullscreen .fs-overlay-ctrls{display:flex}
       .stage-wrap{
         position:relative;flex:1 1 auto;min-height:150px;
         background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden;
       }
-      .stage-inner{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center;overflow:hidden}
+      .stage-inner{position:relative;width:100%;height:100%;max-width:100%;max-height:100%;display:flex;align-items:center;justify-content:center;overflow:hidden;border:1px solid rgba(255,255,255,.14);border-radius:6px;background:#000}
       #mainVideo{
         max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain;display:block;
       }
@@ -111,11 +114,12 @@
         padding:0 14px;background:var(--bg);border-bottom:1px solid var(--line);
         font-family:var(--mono);font-size:11px;font-weight:600;
       }
-      #timeLabel{color:var(--txt)}
+      #timeLabel{color:var(--txt);white-space:nowrap;flex-shrink:0}
       #ratioLabel{
-        color:var(--txt-3);font-size:10px;letter-spacing:.04em;
+        color:var(--txt-3);font-size:10px;letter-spacing:.04em;white-space:nowrap;flex-shrink:0;
         padding:2px 7px;border-radius:5px;border:1px solid var(--line);
       }
+      .hdr-ratio-sel{width:auto;max-width:108px;height:28px;font-size:10.5px;padding:0 8px;border-radius:14px;flex-shrink:0;background:rgba(255,255,255,.06);border:1px solid var(--line);color:var(--txt)}
       .play-btn{
         margin-left:auto;width:42px;height:28px;border-radius:8px;
         border:1px solid var(--line-2);background:var(--panel);color:#fff;
@@ -534,6 +538,13 @@
           <button class="cue-ed-btn" id="deskHelpBtn" type="button" title="Keyboard Shortcuts">?</button>
         </div>
         <button class="cue-ed-btn desk-only" id="deskToggleRightBtn" type="button" title="Toggle Inspector Panel">◨</button>
+        <select class="cue-ed-inp hdr-ratio-sel" id="previewRatioSel" title="Preview &amp; Export Frame Ratio">
+          <option value="auto">Ratio: Auto</option>
+          <option value="9:16">9:16 Reels</option>
+          <option value="16:9">16:9 YouTube</option>
+          <option value="1:1">1:1 Square</option>
+          <option value="4:5">4:5 Feed</option>
+        </select>
         <button class="btn-export" id="exportBtn" disabled type="button">Export</button>
       </header>
 
@@ -565,6 +576,10 @@
         <div class="stage-inner">
           <video id="mainVideo" playsinline preload="auto"></video>
           <canvas id="overlayCanvas"></canvas>
+        </div>
+        <div class="fs-overlay-ctrls" id="fsOverlayCtrls">
+          <button class="btn btn-accent" id="fsPlayBtn" type="button">▶ / ❚❚ Play</button>
+          <button class="btn" id="fsExitBtn" type="button">✕ Exit Fullscreen</button>
         </div>
         <div class="empty-state" id="emptyState">
           <div class="empty-icon">
@@ -605,7 +620,8 @@
         <span id="timeLabel">00:00.0 / 00:00.0</span>
         <span id="ratioLabel">No video</span>
         <span class="tl-hud" id="tlHud"></span>
-        <button class="play-btn" id="playBtn" disabled type="button" title="Play / Pause (Space)">
+        <button class="cue-ed-btn" id="fsPreviewBtn" type="button" title="Fullscreen Preview (F)" style="margin-left:auto;border:1px solid var(--line-2);background:var(--panel);border-radius:8px;height:28px;">⛶</button>
+        <button class="play-btn" id="playBtn" disabled type="button" title="Play / Pause (Space)" style="margin-left:4px;">
           <svg class="icon-play" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 20 12 6 21 6 3"/></svg>
           <svg class="icon-pause" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
         </button>
@@ -1383,13 +1399,27 @@ ${JSON.stringify(state.partStyleLock)}\n`
 
           return `You are a Top Viral Retention Director & Creative Video Editor. Watch and listen to this A-Roll video (${ratio}).
 ${partHeader}${dnaNote}
-CREATIVE FREEDOM (NO LIMITS):
-You have 100% creative freedom to design the ENTIRE edit from start to finish using word-level timestamps! Decide every single movement, cut, pacing, zoom, overlay size, exact X/Y position, typography, color vibe, music, and SFX:
-- **Word-Level Precision**: Anchor every cue's exact "start" and "end" to the exact spoken word timestamp.
-- **B-Rolls / Images / Transparent PNGs**: Specify "mediaType" ("image" | "png"), "layout" ("fullscreen" | "overlay" | "pip" | "split-top" | "split-bottom"), exact normalized "xPct" (0.08-0.92), "yPct" (0.08-0.92), "overlayScale" (0.5-1.6), "mask" ("none" | "circle" | "rounded" | "pill" | "diamond"), "motion" ("zoom-in" | "zoom-out" | "pan-left" | "pan-right"), "transition" ("paper-roll" | "paper-cut" | "dissolve" | "fade" | "slide" | "slide-up" | "zoom" | "flash" | "cut"), "description", "purpose", and "sfx".
-- **Camera Movements**: "cameraZoom" ("push-in", "punch-in", "punch-out", "pull-out", intensity 1.04 to 1.25).
-- **Typography & Popups**: "style" ("hook", "badge", "callout", "cta"), "font", "anim", "fontSize" (0.7-1.5), "textColor", "bgColor", "xPct", "yPct", "position" ("top" | "bottom" | "center"), "sfx".
-- **15 Built-in SFX** (plus any local SFX above): "whoosh", "swoosh", "pop", "click", "boom", "rise", "ding", "glitch", "snap", "paper", "rip", "shutter", "bell", "subdrop", "sparkle".
+CREATIVE FREEDOM & TALKING-HEAD RULES:
+1. **Pro Editor References & Fresh Style Every Video:** Study & channel elite retention editors — blend or pick the best direction for this specific topic instead of repeating one template:
+   - **Iman Gadzhi / MagnatesMedia:** Dark moody contrast, tactile paper-cut/paper-roll transitions, high-stakes subdrops, clean Serif/Condensed headlines.
+   - **Ali Abdaal / Devin Jatho:** Warm approachable look, smooth floating PNGs/icons in corners, snappy whoosh-fast/pop-bubble micro-movements, kinetic multi-font callouts.
+   - **Vox / Johnny Harris:** Editorial split-screen comparisons ("split-top"/"split-bottom"), crisp documentary typography ("Playfair Display" + "Roboto Condensed"), timeline/data visual storytelling.
+   - **Alex Hormozi:** Rapid punch-ins, bold "Impact"/"Anton"/"Bebas Neue" hook badges, tight 1.5s–2.5s pacing.
+2. **Talking-Head Face Safety (${ratioShort}):** This is a talking-head video. NEVER cover the speaker's face or slice off their head! Place PNGs/badges in safe top/bottom/corner zones, and when using "split-top" or "split-bottom", keep the speaker clearly visible in the other half.
+3. **B-Roll Framing (Shrink to Fit, Do NOT Crop):** Use "fit": "contain" (or "layout": "split-top" / "split-bottom" / "overlay") so B-roll subjects shrink cleanly inside the frame without cropping important edges.
+4. **Word-Level Precision:** Anchor every single cut, zoom, B-roll, popup, and SFX to exact spoken word timestamps.
+5. **Typography, Highlights, Cards, Graphics & Social Handles:**
+   - Mix 60%+ cardless typography ("style": "kinetic" with bgOpacity: 0, "editorial" with gold underline, "minimal") with boxed "badge" / "hook" / "cta" / "stat" / "quote" / "checklist" cards.
+   - **Text Color & Highlighted Words:** Set "textColor" & "highlightColor" (e.g. "#fde047", "#38bdf8", "#4ade80"), OR wrap key words in *word* (colored text) or ==word== (marker highlight box) directly inside "title" (e.g. "STOP making ==THIS== *mistake*").
+   - **Social Icons + Handle:** Use "style": "social", "socialPlatform": "instagram"|"youtube"|"tiktok"|"x"|"linkedin"|"whatsapp"|"telegram", "title": "@yourhandle", "subtitle": "Follow for more".
+   - **Graphics & Icons:** Add "socialPlatform": "check"|"star"|"fire"|"arrow-up" on any popup/card, and use transparent PNG graphics in "broll" ("mediaType": "png").
+6. **33 Built-in Pro Fonts:**
+   - *Viral Bold:* "Impact", "Anton", "Bebas Neue", "Oswald", "Archivo Black", "Teko", "Russo One", "Righteous", "Bangers", "Black Ops One"
+   - *Modern Kinetic Sans:* "Inter", "Montserrat", "Poppins", "Space Grotesk", "Syne", "Outfit", "DM Sans", "Plus Jakarta Sans", "Sora", "Rubik", "Manrope"
+   - *Editorial / Documentary Serif:* "Playfair Display", "Cinzel", "Cormorant Garamond", "DM Serif Display", "Lora", "Georgia"
+   - *Condensed & Tech:* "Roboto Condensed", "Mono", "Space Mono"
+   - *Handwritten / Script:* "Caveat", "Permanent Marker", "Pacifico" 
+7. **100+ Built-in SFX:** Use any rich SFX name (e.g. "whoosh-fast", "swoosh-up", "whip-pan", "pop-bubble", "click-ui", "snap", "boom-deep", "subdrop", "trailer-boom", "riser-short", "glitch-short", "ding-bright", "sparkle", "bell-soft", "paper-flip", "paper-tear", "camera-snap", "shutter", etc.).
 
 ${(userScriptInp && userScriptInp.value.trim()) ? "USER SCRIPT (Use for exact word alignment & spellings):\n" + userScriptInp.value.trim() + "\n\n" : ""}STEP 1 — Word-Level Spoken Anchors (Romanized Hinglish):
 List key spoken words/phrases with exact timestamps (${pStart}s to ${pEnd}s).
@@ -1797,6 +1827,7 @@ STEP 3 — Output ONE valid JSON object${styleCnt > 1 ? ` with "styles" array ($
           if ((e.ctrlKey || e.metaKey) && k === "z" && !e.shiftKey) { e.preventDefault(); undoBtn.click(); }
           else if ((e.ctrlKey || e.metaKey) && (k === "y" || (e.shiftKey && k === "z"))) { e.preventDefault(); redoBtn.click(); }
           else if (e.code === "Space") { e.preventDefault(); if (!playBtn.disabled) playBtn.click(); }
+          else if (k === "f" && !e.ctrlKey && !e.metaKey) { e.preventDefault(); togglePreviewFullscreen(); }
           else if ((k === "s" || k === "c") && !e.ctrlKey && !e.metaKey) { if (!tlCutBtn.disabled) tlCutBtn.click(); }
           else if (k === "d" && !e.ctrlKey && !e.metaKey && state.selectedCue) { e.preventDefault(); ctxDupBtn.click(); }
           else if ((e.key === "Delete" || e.key === "Backspace") && state.selectedCue) { e.preventDefault(); tlDelBtn.click(); }
@@ -3864,16 +3895,33 @@ STEP 3 — Output ONE valid JSON object${styleCnt > 1 ? ` with "styles" array ($
               <div class="form-grid">
                 <div class="form-field"><label>Title</label><input class="form-inp" id="edTitle" value="${escapeHtml(item.title || "")}" /></div>
                 <div class="form-field"><label>Subtitle</label><input class="form-inp" id="edSub" value="${escapeHtml(item.subtitle || "")}" /></div>
-                <div class="form-field"><label>Style</label><select class="form-sel" id="edStyle"><option value="badge" ${item.style==="badge"?"selected":""}>badge</option><option value="hook" ${item.style==="hook"?"selected":""}>hook</option><option value="callout" ${item.style==="callout"?"selected":""}>callout</option><option value="cta" ${item.style==="cta"?"selected":""}>cta</option></select></div>
+                <div class="form-field"><label>Style</label><select class="form-sel" id="edStyle"><option value="kinetic" ${item.style==="kinetic"?"selected":""}>kinetic (no card)</option><option value="editorial" ${item.style==="editorial"?"selected":""}>editorial (underline)</option><option value="minimal" ${item.style==="minimal"?"selected":""}>minimal (floating)</option><option value="badge" ${item.style==="badge"?"selected":""}>badge (card)</option><option value="hook" ${item.style==="hook"?"selected":""}>hook (card)</option><option value="callout" ${item.style==="callout"?"selected":""}>callout (card)</option><option value="cta" ${item.style==="cta"?"selected":""}>cta (card)</option><option value="social" ${item.style==="social"?"selected":""}>social (icon + @handle)</option><option value="stat" ${item.style==="stat"?"selected":""}>stat (metric card)</option><option value="quote" ${item.style==="quote"?"selected":""}>quote (editorial)</option><option value="checklist" ${item.style==="checklist"?"selected":""}>checklist (✓ card)</option></select></div>
                 <div class="form-field"><label>Position</label><select class="form-sel" id="edPos"><option value="top" ${item.position==="top"?"selected":""}>top</option><option value="bottom" ${item.position==="bottom"?"selected":""}>bottom</option><option value="center" ${item.position==="center"?"selected":""}>center</option></select></div>
                 <div class="form-field"><label>Animation</label><select class="form-sel" id="edAnim"><option value="pop" ${item.anim==="pop"?"selected":""}>pop</option><option value="slide-up" ${item.anim==="slide-up"?"selected":""}>slide-up</option><option value="typewriter" ${item.anim==="typewriter"?"selected":""}>typewriter</option><option value="bounce" ${item.anim==="bounce"?"selected":""}>bounce</option><option value="paper-roll" ${item.anim==="paper-roll"?"selected":""}>paper-roll</option><option value="paper-cut" ${item.anim==="paper-cut"?"selected":""}>paper-cut</option><option value="fade" ${item.anim==="fade"?"selected":""}>fade</option></select></div>
-                <div class="form-field"><label>Font</label><select class="form-sel" id="edFont"><option value="Inter" ${!item.font||item.font==="Inter"?"selected":""}>Inter Sans</option><option value="Impact" ${item.font==="Impact"?"selected":""}>Impact Bold</option><option value="Georgia" ${item.font==="Georgia"?"selected":""}>Editorial Serif</option><option value="Mono" ${item.font==="Mono"?"selected":""}>Tech Mono</option></select></div>
+                <div class="form-field"><label>Font</label><select class="form-sel" id="edFont"><option value="Inter" ${!item.font||item.font==="Inter"?"selected":""}>Inter Sans</option><option value="Impact" ${item.font==="Impact"?"selected":""}>Impact Bold</option><option value="Anton" ${item.font==="Anton"?"selected":""}>Anton</option><option value="Bebas Neue" ${item.font==="Bebas Neue"?"selected":""}>Bebas Neue</option><option value="Oswald" ${item.font==="Oswald"?"selected":""}>Oswald</option><option value="Archivo Black" ${item.font==="Archivo Black"?"selected":""}>Archivo Black</option><option value="Teko" ${item.font==="Teko"?"selected":""}>Teko</option><option value="Russo One" ${item.font==="Russo One"?"selected":""}>Russo One</option><option value="Righteous" ${item.font==="Righteous"?"selected":""}>Righteous</option><option value="Bangers" ${item.font==="Bangers"?"selected":""}>Bangers</option><option value="Black Ops One" ${item.font==="Black Ops One"?"selected":""}>Black Ops One</option><option value="Montserrat" ${item.font==="Montserrat"?"selected":""}>Montserrat</option><option value="Poppins" ${item.font==="Poppins"?"selected":""}>Poppins</option><option value="Space Grotesk" ${item.font==="Space Grotesk"?"selected":""}>Space Grotesk</option><option value="Syne" ${item.font==="Syne"?"selected":""}>Syne</option><option value="Outfit" ${item.font==="Outfit"?"selected":""}>Outfit</option><option value="DM Sans" ${item.font==="DM Sans"?"selected":""}>DM Sans</option><option value="Plus Jakarta Sans" ${item.font==="Plus Jakarta Sans"?"selected":""}>Plus Jakarta Sans</option><option value="Sora" ${item.font==="Sora"?"selected":""}>Sora</option><option value="Rubik" ${item.font==="Rubik"?"selected":""}>Rubik</option><option value="Manrope" ${item.font==="Manrope"?"selected":""}>Manrope</option><option value="Playfair Display" ${item.font==="Playfair Display"?"selected":""}>Playfair Display</option><option value="Cinzel" ${item.font==="Cinzel"?"selected":""}>Cinzel</option><option value="Cormorant Garamond" ${item.font==="Cormorant Garamond"?"selected":""}>Cormorant Garamond</option><option value="DM Serif Display" ${item.font==="DM Serif Display"?"selected":""}>DM Serif Display</option><option value="Lora" ${item.font==="Lora"?"selected":""}>Lora</option><option value="Georgia" ${item.font==="Georgia"?"selected":""}>Editorial Serif</option><option value="Roboto Condensed" ${item.font==="Roboto Condensed"?"selected":""}>Roboto Condensed</option><option value="Mono" ${item.font==="Mono"?"selected":""}>JetBrains Mono</option><option value="Space Mono" ${item.font==="Space Mono"?"selected":""}>Space Mono</option><option value="Caveat" ${item.font==="Caveat"?"selected":""}>Caveat (Script)</option><option value="Permanent Marker" ${item.font==="Permanent Marker"?"selected":""}>Permanent Marker</option><option value="Pacifico" ${item.font==="Pacifico"?"selected":""}>Pacifico</option></select></div>
                 <div class="form-field"><label>Track Layer</label><input class="form-inp" id="edTrack" type="number" min="0" max="5" value="${Number(item.track)||0}" /></div>
                 <div class="form-field"><label>Size (${(item.fontSize || 1).toFixed(1)}x)</label><input id="edFontSize" type="range" min="0.7" max="1.5" step="0.05" value="${item.fontSize || 1}" style="accent-color:var(--accent);" /></div>
                 <div class="form-field"><label>Text Color</label><input class="form-inp" id="edTxtClr" type="color" value="${item.textColor || defTxt}" style="padding:2px;" /></div>
                 <div class="form-field"><label>BG Color</label><input class="form-inp" id="edBgClr" type="color" value="${item.bgColor || defBg}" style="padding:2px;" /></div>
                 <div class="form-field"><label>BG Opacity</label><input id="edBgOp" type="range" min="0" max="1" step="0.05" value="${item.bgOpacity != null ? item.bgOpacity : 0.94}" style="accent-color:var(--accent);" /></div>
                 <div class="form-field"><label>Outline</label><select class="form-sel" id="edStroke"><option value="0" ${!item.textStroke?"selected":""}>Off</option><option value="1" ${item.textStroke?"selected":""}>On (Shadow/Stroke)</option></select></div>
+                <div class="form-field"><label>Highlight Word(s)</label><input class="form-inp" id="edHighlightWord" placeholder="e.g. THIS or *word*" value="${escapeHtml(item.highlight || "")}" /></div>
+                <div class="form-field"><label>Highlight Color</label><input class="form-inp" id="edHighlightClr" type="color" value="${item.highlightColor || "#fde047"}" style="padding:2px;" /></div>
+                <div class="form-field"><label>Icon / Social</label><select class="form-sel" id="edSocialPlatform">
+                  <option value="" ${!item.socialPlatform?"selected":""}>None</option>
+                  <option value="instagram" ${item.socialPlatform==="instagram"?"selected":""}>Instagram</option>
+                  <option value="youtube" ${item.socialPlatform==="youtube"?"selected":""}>YouTube</option>
+                  <option value="tiktok" ${item.socialPlatform==="tiktok"?"selected":""}>TikTok / Reels</option>
+                  <option value="x" ${item.socialPlatform==="x"?"selected":""}>X (Twitter)</option>
+                  <option value="linkedin" ${item.socialPlatform==="linkedin"?"selected":""}>LinkedIn</option>
+                  <option value="whatsapp" ${item.socialPlatform==="whatsapp"?"selected":""}>WhatsApp</option>
+                  <option value="telegram" ${item.socialPlatform==="telegram"?"selected":""}>Telegram</option>
+                  <option value="website" ${item.socialPlatform==="website"?"selected":""}>Website / Link</option>
+                  <option value="check" ${item.socialPlatform==="check"?"selected":""}>Check ✓</option>
+                  <option value="star" ${item.socialPlatform==="star"?"selected":""}>Star ★</option>
+                  <option value="fire" ${item.socialPlatform==="fire"?"selected":""}>Fire 🔥</option>
+                  <option value="arrow-up" ${item.socialPlatform==="arrow-up"?"selected":""}>Growth Arrow ↗</option>
+                </select></div>
               </div>
               <div class="cue-editor-row" style="justify-content:center;gap:4px;">
                 <span style="font-size:10px;color:var(--txt-3);margin-right:4px;">Position:</span>
@@ -3899,6 +3947,9 @@ STEP 3 — Output ONE valid JSON object${styleCnt > 1 ? ` with "styles" array ($
             $("edBgClr").oninput = (e) => { item.bgColor = e.target.value; refreshAll(); };
             $("edBgOp").oninput = (e) => { item.bgOpacity = parseFloat(e.target.value); refreshAll(); };
             $("edStroke").onchange = (e) => { pushHistory(); item.textStroke = e.target.value === "1"; refreshAll(); };
+            $("edHighlightWord").oninput = (e) => { item.highlight = e.target.value; refreshAll(); };
+            $("edHighlightClr").oninput = (e) => { item.highlightColor = e.target.value; refreshAll(); };
+            $("edSocialPlatform").onchange = (e) => { pushHistory(); item.socialPlatform = e.target.value; if (e.target.value && (!item.style || item.style === "kinetic")) item.style = "social"; refreshAll(); };
             $("edApplyAllText").onclick = () => {
               pushHistory();
               state.popupCues.forEach((p) => {
@@ -4180,6 +4231,30 @@ STEP 3 — Output ONE valid JSON object${styleCnt > 1 ? ` with "styles" array ($
             } catch (e) { console.warn("Custom SFX playback fallback:", e); }
           }
           if (!type || type === "none") return;
+          const SFX_105_ALIASES = {
+            "whoosh":"whoosh","whoosh-fast":"whoosh","whoosh-slow":"whoosh","whoosh-deep":"whoosh","whoosh-air":"whoosh",
+            "swoosh":"swoosh","swoosh-up":"swoosh","swoosh-down":"swoosh","swish":"swoosh","whip":"swoosh",
+            "whip-pan":"swoosh","air-pass":"whoosh","wind-swipe":"whoosh","slide-sfx":"swoosh","zoom-whoosh":"whoosh",
+            "transition-sweep":"whoosh","cinematic-whoosh":"whoosh","reverse-whoosh":"rise","glitch-whoosh":"glitch","fly-by":"whoosh",
+            "pop":"pop","pop-soft":"pop","pop-bubble":"pop","pop-double":"pop","bloop":"pop",
+            "click":"click","click-ui":"click","tap":"click","tick":"click","typewriter-key":"click",
+            "keyboard-tap":"click","mouse-click":"click","switch":"click","toggle":"click","blip":"pop",
+            "snap":"snap","finger-snap":"snap","clap-snap":"snap","plop":"pop","drop-pop":"pop",
+            "boom":"boom","boom-deep":"boom","hit":"boom","thud":"boom","punch":"boom",
+            "bass-drop":"subdrop","subdrop":"subdrop","sub-hit":"subdrop","slam":"boom","smash":"boom",
+            "kick-impact":"boom","cinematic-hit":"boom","trailer-boom":"boom","heartbeat":"subdrop","pulse-thump":"subdrop",
+            "stomp":"boom","low-impact":"subdrop","echo-boom":"boom","drop-heavy":"subdrop","thump":"subdrop",
+            "rise":"rise","riser-short":"rise","riser-long":"rise","swell":"rise","build-up":"rise",
+            "glitch":"glitch","glitch-short":"glitch","static":"glitch","zap":"glitch","cyber-buzz":"glitch",
+            "warp":"rise","rewind":"glitch","digital-blip":"glitch","error-buzz":"glitch","telemetry":"click",
+            "ding":"ding","ding-bright":"ding","bell":"bell","bell-soft":"bell","chime":"bell",
+            "sparkle":"sparkle","magic-chime":"sparkle","twinkle":"sparkle","success-ding":"ding","level-up":"sparkle",
+            "coin":"ding","correct":"ding","ping":"ding","marimba":"pop","glass-ting":"bell",
+            "paper":"paper","paper-roll":"paper","paper-flip":"paper","page-turn":"paper","card-slide":"paper",
+            "rip":"rip","paper-tear":"rip","crumple":"rip","cut-snip":"rip","scissors":"rip",
+            "shutter":"shutter","camera-snap":"shutter","flash-pop":"shutter","polaroid":"shutter","film-click":"click"
+          };
+          const resolvedType = SFX_105_ALIASES[tKey] || (tKey.includes("whoosh") || tKey.includes("swipe") ? "whoosh" : tKey.includes("boom") || tKey.includes("impact") ? "boom" : tKey.includes("ding") || tKey.includes("coin") ? "ding" : tKey.includes("paper") || tKey.includes("page") ? "paper" : tKey.includes("glitch") ? "glitch" : tKey.includes("click") || tKey.includes("tap") ? "click" : tKey);
           if (type === "custom" && state.decodedCustomSfx) {
             const s = audioCtx.createBufferSource();
             s.buffer = state.decodedCustomSfx;
@@ -4195,7 +4270,7 @@ STEP 3 — Output ONE valid JSON object${styleCnt > 1 ? ` with "styles" array ($
             for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
             const src = audioCtx.createBufferSource(); src.buffer = buf; return src;
           };
-          if (type === "whoosh" || type === "swoosh") {
+          if (resolvedType === "whoosh" || resolvedType === "swoosh") {
             const dur = type === "swoosh" ? 0.22 : 0.36;
             const n = makeNoise(dur);
             const f = audioCtx.createBiquadFilter(); f.type = "bandpass"; f.Q.value = type === "swoosh" ? 3.5 : 1.8;
@@ -4222,7 +4297,7 @@ STEP 3 — Output ONE valid JSON object${styleCnt > 1 ? ` with "styles" array ($
             const g = audioCtx.createGain();
             g.gain.setValueAtTime(0.45, atTime); g.gain.exponentialRampToValueAtTime(0.001, atTime + 0.22);
             n.connect(f); f.connect(g); g.connect(destNode); n.start(atTime); n.stop(atTime + 0.22);
-          } else if (type === "shutter") {
+          } else if (resolvedType === "shutter") {
             const n = makeNoise(0.06);
             const f = audioCtx.createBiquadFilter(); f.type = "highpass"; f.frequency.value = 2800;
             const g = audioCtx.createGain();
@@ -4259,7 +4334,7 @@ STEP 3 — Output ONE valid JSON object${styleCnt > 1 ? ` with "styles" array ($
             osc.type = "sine"; osc.frequency.setValueAtTime(115, atTime); osc.frequency.exponentialRampToValueAtTime(32, atTime + 0.55);
             g.gain.setValueAtTime(0.75, atTime); g.gain.exponentialRampToValueAtTime(0.001, atTime + 0.65);
             osc.connect(g); g.connect(destNode); osc.start(atTime); osc.stop(atTime + 0.66);
-          } else if (type === "rise") {
+          } else if (resolvedType === "rise") {
             const dur = 0.65, n = makeNoise(dur), f = audioCtx.createBiquadFilter(), g = audioCtx.createGain();
             f.type = "bandpass"; f.Q.value = 4; f.frequency.setValueAtTime(220, atTime); f.frequency.exponentialRampToValueAtTime(2600, atTime + dur);
             g.gain.setValueAtTime(0.01, atTime); g.gain.linearRampToValueAtTime(0.38, atTime + dur * 0.9); g.gain.exponentialRampToValueAtTime(0.001, atTime + dur);
@@ -4269,7 +4344,7 @@ STEP 3 — Output ONE valid JSON object${styleCnt > 1 ? ` with "styles" array ($
             osc.type = "sine"; osc.frequency.setValueAtTime(1046.5, atTime);
             g.gain.setValueAtTime(0.35, atTime); g.gain.exponentialRampToValueAtTime(0.001, atTime + 0.55);
             osc.connect(g); g.connect(destNode); osc.start(atTime); osc.stop(atTime + 0.56);
-          } else if (type === "glitch") {
+          } else if (resolvedType === "glitch") {
             const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
             osc.type = "sawtooth"; osc.frequency.setValueAtTime(880, atTime); osc.frequency.setValueAtTime(220, atTime + 0.04); osc.frequency.setValueAtTime(1320, atTime + 0.08);
             g.gain.setValueAtTime(0.28, atTime); g.gain.exponentialRampToValueAtTime(0.001, atTime + 0.14);
@@ -4277,16 +4352,75 @@ STEP 3 — Output ONE valid JSON object${styleCnt > 1 ? ` with "styles" array ($
           }
         }
 
+        function getTargetAspectRatio() {
+          const sel = $("previewRatioSel") ? $("previewRatioSel").value : "auto";
+          if (sel === "9:16") return 9 / 16;
+          if (sel === "16:9") return 16 / 9;
+          if (sel === "1:1") return 1 / 1;
+          if (sel === "4:5") return 4 / 5;
+          const vw = mainVideo.videoWidth || 9;
+          const vh = mainVideo.videoHeight || 16;
+          return vw / vh;
+        }
+        function updateStageAspectBox() {
+          const inner = overlayCanvas.parentElement;
+          const wrap = inner && inner.parentElement;
+          if (!wrap || !inner) return;
+          const wr = wrap.getBoundingClientRect();
+          if (wr.width < 20 || wr.height < 20) return;
+          const targetAr = getTargetAspectRatio();
+          let fw = wr.width;
+          let fh = fw / targetAr;
+          if (fh > wr.height) {
+            fh = wr.height;
+            fw = fh * targetAr;
+          }
+          inner.style.width = `${Math.max(40, Math.floor(fw))}px`;
+          inner.style.height = `${Math.max(40, Math.floor(fh))}px`;
+        }
         function resizeOverlay() {
+          updateStageAspectBox();
           const rect = overlayCanvas.getBoundingClientRect();
           const dpr = window.devicePixelRatio || 1;
           overlayCanvas.width = Math.max(1, Math.floor(rect.width * dpr));
           overlayCanvas.height = Math.max(1, Math.floor(rect.height * dpr));
           oCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
         }
+        const togglePreviewFullscreen = async () => {
+          const wrap = document.querySelector(".stage-wrap");
+          if (!wrap) return;
+          const isNativeFs = document.fullscreenElement === wrap || document.webkitFullscreenElement === wrap;
+          if (wrap.classList.contains("is-fs") || isNativeFs) {
+            wrap.classList.remove("is-fs");
+            if (isNativeFs) {
+              try { await (document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen()); } catch {}
+            }
+          } else {
+            wrap.classList.add("is-fs");
+            try {
+              if (wrap.requestFullscreen) await wrap.requestFullscreen();
+              else if (wrap.webkitRequestFullscreen) wrap.webkitRequestFullscreen();
+            } catch {}
+          }
+          setTimeout(() => { resizeOverlay(); renderOverlayAt(mainVideo.currentTime || 0); }, 80);
+        };
+        if ($("fsPreviewBtn")) $("fsPreviewBtn").onclick = togglePreviewFullscreen;
+        if ($("fsExitBtn")) $("fsExitBtn").onclick = togglePreviewFullscreen;
+        if ($("fsPlayBtn")) $("fsPlayBtn").onclick = () => { if (!playBtn.disabled) playBtn.click(); };
+        document.addEventListener("fullscreenchange", () => {
+          const wrap = document.querySelector(".stage-wrap");
+          if (wrap && !document.fullscreenElement) wrap.classList.remove("is-fs");
+          setTimeout(() => { resizeOverlay(); renderOverlayAt(mainVideo.currentTime || 0); }, 80);
+        });
+        if ($("previewRatioSel")) {
+          $("previewRatioSel").addEventListener("change", () => {
+            resizeOverlay();
+            renderOverlayAt(mainVideo.currentTime || 0);
+          });
+        }
         window.addEventListener("resize", () => { resizeOverlay(); drawWaveform(); renderOverlayAt(mainVideo.currentTime || 0); });
         if (typeof ResizeObserver !== "undefined") {
-          new ResizeObserver(() => { resizeOverlay(); renderOverlayAt(mainVideo.currentTime || 0); }).observe(document.querySelector(".stage-inner"));
+          new ResizeObserver(() => { resizeOverlay(); renderOverlayAt(mainVideo.currentTime || 0); }).observe(document.querySelector(".stage-wrap"));
         }
 
         
@@ -4560,6 +4694,19 @@ STEP 3 — Output ONE valid JSON object${styleCnt > 1 ? ` with "styles" array ($
             const drawSrc = (dx, dy, dw, dh) => {
               const iw = fileObj.isImage ? (el.naturalWidth || el.width || dw) : el.videoWidth || dw;
               const ih = fileObj.isImage ? (el.naturalHeight || el.height || dh) : el.videoHeight || dh;
+              const isSplitOrBox = lay === "split-top" || lay === "split-bottom" || bCue.fit === "contain";
+              if (isSplitOrBox) {
+                const pad = 6;
+                const availW = Math.max(10, dw - pad * 2), availH = Math.max(10, dh - pad * 2);
+                const sc = Math.min(availW / iw, availH / ih);
+                const rw2 = iw * sc, rh2 = ih * sc;
+                const rx2 = dx + (dw - rw2) * 0.5, ry2 = dy + (dh - rh2) * 0.5;
+                ctx2d.fillStyle = "#08080a";
+                ctx2d.fillRect(dx, dy, dw, dh);
+                applyCanvasMask(ctx2d, bCue.mask || "rounded", rx2, ry2, rw2, rh2);
+                ctx2d.drawImage(el, 0, 0, iw, ih, rx2, ry2, rw2, rh2);
+                return;
+              }
               const vRatio = iw / ih, dRatio = dw / dh;
               let sx = 0, sy = 0, sw = iw, sh = ih;
               if (vRatio > dRatio) { sw = ih * dRatio; sx = (iw - sw) * 0.5; }
@@ -4623,6 +4770,91 @@ STEP 3 — Output ONE valid JSON object${styleCnt > 1 ? ` with "styles" array ($
           return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
         }
 
+        function drawVectorBadgeIcon(ctx2d, kind, cx, cy, r) {
+          ctx2d.save();
+          ctx2d.translate(cx, cy);
+          const k = String(kind || "").toLowerCase();
+          if (k === "instagram" || k === "ig") {
+            const g = ctx2d.createLinearGradient(-r, r, r, -r);
+            g.addColorStop(0, "#f58529"); g.addColorStop(0.5, "#dd2a7b"); g.addColorStop(1, "#8134af");
+            ctx2d.fillStyle = g;
+            ctx2d.beginPath(); if (ctx2d.roundRect) ctx2d.roundRect(-r, -r, r * 2, r * 2, r * 0.45); else ctx2d.rect(-r, -r, r * 2, r * 2); ctx2d.fill();
+            ctx2d.strokeStyle = "#fff"; ctx2d.lineWidth = Math.max(1.5, r * 0.16);
+            ctx2d.strokeRect(-r * 0.56, -r * 0.56, r * 1.12, r * 1.12);
+            ctx2d.beginPath(); ctx2d.arc(0, 0, r * 0.28, 0, Math.PI * 2); ctx2d.stroke();
+            ctx2d.fillStyle = "#fff"; ctx2d.beginPath(); ctx2d.arc(r * 0.34, -r * 0.34, r * 0.09, 0, Math.PI * 2); ctx2d.fill();
+          } else if (k === "youtube" || k === "yt") {
+            ctx2d.fillStyle = "#ff0000";
+            ctx2d.beginPath(); if (ctx2d.roundRect) ctx2d.roundRect(-r * 1.1, -r * 0.78, r * 2.2, r * 1.56, r * 0.36); else ctx2d.rect(-r * 1.1, -r * 0.78, r * 2.2, r * 1.56); ctx2d.fill();
+            ctx2d.fillStyle = "#fff";
+            ctx2d.beginPath(); ctx2d.moveTo(-r * 0.26, -r * 0.38); ctx2d.lineTo(r * 0.44, 0); ctx2d.lineTo(-r * 0.26, r * 0.38); ctx2d.closePath(); ctx2d.fill();
+          } else if (k === "tiktok" || k === "reels") {
+            ctx2d.fillStyle = "#111"; ctx2d.beginPath(); ctx2d.arc(0, 0, r, 0, Math.PI * 2); ctx2d.fill();
+            ctx2d.strokeStyle = "#25f4ee"; ctx2d.lineWidth = Math.max(1.5, r * 0.2); ctx2d.beginPath(); ctx2d.arc(-r * 0.08, r * 0.14, r * 0.32, 0, Math.PI * 2); ctx2d.stroke();
+            ctx2d.strokeStyle = "#fe2c55"; ctx2d.beginPath(); ctx2d.moveTo(r * 0.22, r * 0.14); ctx2d.lineTo(r * 0.22, -r * 0.45); ctx2d.lineTo(r * 0.52, -r * 0.3); ctx2d.stroke();
+          } else if (k === "x" || k === "twitter") {
+            ctx2d.fillStyle = "#111"; ctx2d.beginPath(); ctx2d.arc(0, 0, r, 0, Math.PI * 2); ctx2d.fill();
+            ctx2d.strokeStyle = "#fff"; ctx2d.lineWidth = Math.max(1.5, r * 0.22);
+            ctx2d.beginPath(); ctx2d.moveTo(-r * 0.42, -r * 0.42); ctx2d.lineTo(r * 0.42, r * 0.42); ctx2d.moveTo(r * 0.42, -r * 0.42); ctx2d.lineTo(-r * 0.42, r * 0.42); ctx2d.stroke();
+          } else if (k === "linkedin") {
+            ctx2d.fillStyle = "#0a66c2";
+            ctx2d.beginPath(); if (ctx2d.roundRect) ctx2d.roundRect(-r, -r, r * 2, r * 2, r * 0.3); else ctx2d.rect(-r, -r, r * 2, r * 2); ctx2d.fill();
+            ctx2d.fillStyle = "#fff"; ctx2d.font = `800 ${Math.round(r * 1.15)}px Inter, sans-serif`; ctx2d.textAlign = "center"; ctx2d.textBaseline = "middle";
+            ctx2d.fillText("in", 0, 1);
+          } else if (k === "whatsapp" || k === "wa") {
+            ctx2d.fillStyle = "#25d366"; ctx2d.beginPath(); ctx2d.arc(0, 0, r, 0, Math.PI * 2); ctx2d.fill();
+            ctx2d.strokeStyle = "#fff"; ctx2d.lineWidth = Math.max(1.5, r * 0.2); ctx2d.beginPath(); ctx2d.arc(0, 0, r * 0.52, 0.2, Math.PI * 1.85); ctx2d.stroke();
+          } else if (k === "telegram" || k === "tg") {
+            ctx2d.fillStyle = "#229ed9"; ctx2d.beginPath(); ctx2d.arc(0, 0, r, 0, Math.PI * 2); ctx2d.fill();
+            ctx2d.fillStyle = "#fff"; ctx2d.beginPath(); ctx2d.moveTo(-r * 0.48, 0); ctx2d.lineTo(r * 0.48, -r * 0.42); ctx2d.lineTo(r * 0.22, r * 0.46); ctx2d.lineTo(-r * 0.06, r * 0.14); ctx2d.closePath(); ctx2d.fill();
+          } else if (k === "check" || k === "checklist") {
+            ctx2d.fillStyle = "#22c55e"; ctx2d.beginPath(); ctx2d.arc(0, 0, r, 0, Math.PI * 2); ctx2d.fill();
+            ctx2d.strokeStyle = "#fff"; ctx2d.lineWidth = Math.max(2, r * 0.24); ctx2d.lineCap = "round"; ctx2d.lineJoin = "round";
+            ctx2d.beginPath(); ctx2d.moveTo(-r * 0.42, 0); ctx2d.lineTo(-r * 0.12, r * 0.34); ctx2d.lineTo(r * 0.44, -r * 0.34); ctx2d.stroke();
+          } else if (k === "arrow-up") {
+            ctx2d.fillStyle = "#22c55e"; ctx2d.beginPath(); ctx2d.arc(0, 0, r, 0, Math.PI * 2); ctx2d.fill();
+            ctx2d.strokeStyle = "#fff"; ctx2d.lineWidth = Math.max(1.8, r * 0.22); ctx2d.lineCap = "round";
+            ctx2d.beginPath(); ctx2d.moveTo(-r * 0.35, r * 0.35); ctx2d.lineTo(r * 0.35, -r * 0.35); ctx2d.moveTo(0, -r * 0.35); ctx2d.lineTo(r * 0.35, -r * 0.35); ctx2d.lineTo(r * 0.35, 0); ctx2d.stroke();
+          } else if (k === "star") {
+            ctx2d.fillStyle = "#eab308"; ctx2d.beginPath(); ctx2d.arc(0, 0, r, 0, Math.PI * 2); ctx2d.fill();
+            ctx2d.fillStyle = "#fff"; ctx2d.font = `700 ${Math.round(r * 1.25)}px sans-serif`; ctx2d.textAlign = "center"; ctx2d.textBaseline = "middle"; ctx2d.fillText("★", 0, 1);
+          } else if (k === "fire") {
+            ctx2d.fillStyle = "#ef4444"; ctx2d.beginPath(); ctx2d.arc(0, 0, r, 0, Math.PI * 2); ctx2d.fill();
+            ctx2d.fillStyle = "#fde047"; ctx2d.beginPath(); ctx2d.moveTo(0, -r * 0.55); ctx2d.quadraticCurveTo(r * 0.52, r * 0.1, 0, r * 0.56); ctx2d.quadraticCurveTo(-r * 0.52, r * 0.1, 0, -r * 0.55); ctx2d.fill();
+          } else {
+            ctx2d.fillStyle = "#6366f1"; ctx2d.beginPath(); ctx2d.arc(0, 0, r, 0, Math.PI * 2); ctx2d.fill();
+            ctx2d.strokeStyle = "#fff"; ctx2d.lineWidth = Math.max(1.5, r * 0.18); ctx2d.beginPath(); ctx2d.arc(0, 0, r * 0.55, 0, Math.PI * 2); ctx2d.stroke();
+          }
+          ctx2d.restore();
+        }
+
+        function parseRichPopupTokens(line, hlStr) {
+          const tokens = [];
+          const hlWords = (hlStr || "").split(/[,;]+/).map((s) => s.trim().toLowerCase()).filter(Boolean);
+          const re = /(==[^=]+==|\*[^*]+\*)/g;
+          let last = 0, m;
+          const pushPlain = (seg) => {
+            if (!seg) return;
+            if (!hlWords.length) { tokens.push({ text: seg, mode: "plain" }); return; }
+            const parts = seg.split(/(\s+)/);
+            parts.forEach((pt) => {
+              if (!pt) return;
+              const clean = pt.replace(/^[^a-z0-9@]+|[^a-z0-9@]+$/gi, "").toLowerCase();
+              const hit = clean && hlWords.some((hw) => clean === hw || pt.toLowerCase().includes(hw));
+              tokens.push({ text: pt, mode: hit ? "mark" : "plain" });
+            });
+          };
+          while ((m = re.exec(line)) !== null) {
+            if (m.index > last) pushPlain(line.slice(last, m.index));
+            const raw = m[0];
+            if (raw.startsWith("==")) tokens.push({ text: raw.slice(2, -2), mode: "mark" });
+            else tokens.push({ text: raw.slice(1, -1), mode: "color" });
+            last = m.index + raw.length;
+          }
+          if (last < line.length) pushPlain(line.slice(last));
+          return tokens.length ? tokens : [{ text: line, mode: "plain" }];
+        }
+
         function drawPopups(ctx2d, vx, vy, vw, vh, t) {
           const activePopups = state.popupCues.filter((x) => t >= x.start && t <= x.end).sort((a, b) => (Number(a.track) || 0) - (Number(b.track) || 0));
           activePopups.forEach((p, stackIdx) => {
@@ -4632,11 +4864,13 @@ STEP 3 — Output ONE valid JSON object${styleCnt > 1 ? ` with "styles" array ($
           const styleType = p.style || "badge";
           const animType = p.anim || "pop";
           const sizeMul = Number(p.fontSize) || 1;
+          const iconKind = p.socialPlatform || (styleType === "checklist" ? "check" : styleType === "stat" ? "arrow-up" : "");
 
-          const pSize = Math.max(11, Math.min(44, Math.round(vw * (styleType === "hook" ? 0.052 : 0.044) * sizeMul)));
+          const pSize = Math.max(11, Math.min(44, Math.round(vw * (styleType === "hook" || styleType === "stat" ? 0.052 : 0.044) * sizeMul)));
           const subSize = Math.max(9, Math.round(pSize * 0.68));
-          const maxTextW = vw * 0.80;
+          const maxTextW = vw * (iconKind ? 0.68 : 0.80);
 
+          const stripMarkers = (s) => String(s || "").replace(/==([^=]+)==/g, "$1").replace(/\*([^*]+)\*/g, "$1");
           const wrapText = (txt, fontStr) => {
             if (!txt) return [];
             ctx2d.font = fontStr;
@@ -4645,7 +4879,7 @@ STEP 3 — Output ONE valid JSON object${styleCnt > 1 ? ` with "styles" array ($
             let cur = "";
             for (const wd of words) {
               const test = cur ? cur + " " + wd : wd;
-              if (ctx2d.measureText(test).width > maxTextW && cur) { out.push(cur); cur = wd; }
+              if (ctx2d.measureText(stripMarkers(test)).width > maxTextW && cur) { out.push(cur); cur = wd; }
               else { cur = test; }
             }
             if (cur) out.push(cur);
@@ -4658,7 +4892,41 @@ STEP 3 — Output ONE valid JSON object${styleCnt > 1 ? ` with "styles" array ($
             titleStr = titleStr.slice(0, chars);
           }
 
-          const fontMap = { Inter: "Inter, sans-serif", Impact: "Impact, 'Arial Black', sans-serif", Georgia: "Georgia, serif", Mono: "'JetBrains Mono', monospace" };
+          const fontMap = {
+            Inter: "Inter, sans-serif",
+            Impact: "Impact, 'Arial Black', sans-serif",
+            Georgia: "Georgia, serif",
+            Mono: "'JetBrains Mono', monospace",
+            "Space Mono": "'Space Mono', monospace",
+            "Bebas Neue": "'Bebas Neue', sans-serif",
+            Montserrat: "Montserrat, sans-serif",
+            Poppins: "Poppins, sans-serif",
+            Oswald: "Oswald, sans-serif",
+            "Archivo Black": "'Archivo Black', sans-serif",
+            Teko: "Teko, sans-serif",
+            "Russo One": "'Russo One', sans-serif",
+            Righteous: "Righteous, sans-serif",
+            Bangers: "Bangers, cursive",
+            "Black Ops One": "'Black Ops One', sans-serif",
+            "Space Grotesk": "'Space Grotesk', sans-serif",
+            Syne: "Syne, sans-serif",
+            Outfit: "Outfit, sans-serif",
+            "DM Sans": "'DM Sans', sans-serif",
+            "Plus Jakarta Sans": "'Plus Jakarta Sans', sans-serif",
+            Sora: "Sora, sans-serif",
+            Rubik: "Rubik, sans-serif",
+            Manrope: "Manrope, sans-serif",
+            "Playfair Display": "'Playfair Display', serif",
+            Cinzel: "Cinzel, serif",
+            "Cormorant Garamond": "'Cormorant Garamond', serif",
+            "DM Serif Display": "'DM Serif Display', serif",
+            Lora: "Lora, serif",
+            Anton: "Anton, sans-serif",
+            "Roboto Condensed": "'Roboto Condensed', sans-serif",
+            Caveat: "Caveat, cursive",
+            "Permanent Marker": "'Permanent Marker', cursive",
+            Pacifico: "Pacifico, cursive",
+          };
           const fam = (state.loadedFontNames && state.loadedFontNames.includes(p.font)) ? `"${p.font}", sans-serif` : (fontMap[p.font] || fontMap.Inter);
           const titleFont = `800 ${pSize}px ${fam}`;
           const subFont = `600 ${subSize}px ${fam}`;
@@ -4666,14 +4934,15 @@ STEP 3 — Output ONE valid JSON object${styleCnt > 1 ? ` with "styles" array ($
           const subLines = wrapText(p.subtitle || "", subFont);
 
           ctx2d.font = titleFont;
-          const maxTitleW = titleLines.length ? Math.max(...titleLines.map((l) => ctx2d.measureText(l).width)) : 0;
+          const maxTitleW = titleLines.length ? Math.max(...titleLines.map((l) => ctx2d.measureText(stripMarkers(l)).width)) : 0;
           ctx2d.font = subFont;
-          const maxSubW = subLines.length ? Math.max(...subLines.map((l) => ctx2d.measureText(l).width)) : 0;
+          const maxSubW = subLines.length ? Math.max(...subLines.map((l) => ctx2d.measureText(stripMarkers(l)).width)) : 0;
 
+          const iconPad = iconKind ? Math.round(pSize * 1.45) : 0;
           const lineH = pSize * 1.24;
           const subLineH = subSize * 1.25;
-          const bw = Math.min(vw * 0.92, Math.max(maxTitleW, maxSubW) + 28);
-          const bh = titleLines.length * lineH + subLines.length * subLineH + (subLines.length ? 18 : 14);
+          const bw = Math.min(vw * 0.92, Math.max(maxTitleW, maxSubW) + 28 + iconPad);
+          const bh = Math.max(iconKind ? pSize * 1.55 : 0, titleLines.length * lineH + subLines.length * subLineH + (subLines.length ? 18 : 14));
           let bx = vx + vw * 0.5 - bw * 0.5;
           let by = p.position === "bottom" ? vy + vh * 0.84 - bh * 0.5 : p.position === "center" ? vy + vh * 0.48 - bh * 0.5 : vy + vh * 0.10;
           if (typeof p.xPct === "number" && typeof p.yPct === "number") {
@@ -4699,45 +4968,90 @@ STEP 3 — Output ONE valid JSON object${styleCnt > 1 ? ` with "styles" array ($
           ctx2d.scale(popScale, popScale);
           ctx2d.translate(-cx, -cy);
 
-          const isDarkDefault = styleType === "hook" || styleType === "callout";
+          const isCardless = styleType === "kinetic" || styleType === "editorial" || styleType === "minimal" || styleType === "quote";
+          const isDarkDefault = styleType === "hook" || styleType === "callout" || styleType === "social" || styleType === "stat" || styleType === "checklist" || isCardless;
           const bgHex = p.bgColor || (isDarkDefault ? "#0f1016" : "#e5c17b");
-          const bgOp = p.bgOpacity != null ? Number(p.bgOpacity) : 0.94;
+          const bgOp = p.bgOpacity != null ? Number(p.bgOpacity) : (isCardless ? 0 : 0.94);
           if (bgOp > 0.01) {
             ctx2d.fillStyle = hexToRgba(bgHex, bgOp);
-            if (typeof ctx2d.roundRect === "function") { ctx2d.beginPath(); ctx2d.roundRect(bx, by, bw, bh, 10); ctx2d.fill(); }
+            const rad = styleType === "social" ? Math.min(26, bh * 0.45) : 10;
+            if (typeof ctx2d.roundRect === "function") { ctx2d.beginPath(); ctx2d.roundRect(bx, by, bw, bh, rad); ctx2d.fill(); }
             else { ctx2d.fillRect(bx, by, bw, bh); }
             if (isDarkDefault) {
-              ctx2d.strokeStyle = styleType === "hook" ? "#e5c17b" : "rgba(229,193,123,0.75)";
+              ctx2d.strokeStyle = styleType === "hook" ? "#e5c17b" : styleType === "social" ? "rgba(255,255,255,0.28)" : "rgba(229,193,123,0.75)";
               ctx2d.lineWidth = styleType === "hook" ? 2.2 : 1.5;
-              if (typeof ctx2d.roundRect === "function") { ctx2d.beginPath(); ctx2d.roundRect(bx, by, bw, bh, 10); ctx2d.stroke(); }
+              if (typeof ctx2d.roundRect === "function") { ctx2d.beginPath(); ctx2d.roundRect(bx, by, bw, bh, rad); ctx2d.stroke(); }
             }
           }
 
-          ctx2d.textAlign = "center";
+          if (iconKind) {
+            const iconR = Math.max(10, pSize * 0.52);
+            drawVectorBadgeIcon(ctx2d, iconKind, bx + 14 + iconR, by + bh * 0.5, iconR);
+          }
+
           ctx2d.textBaseline = "middle";
-          const txtClr = p.textColor || (isDarkDefault ? "#ffffff" : "#141008");
-          ctx2d.font = titleFont;
-          if (p.textStroke) {
-            ctx2d.shadowColor = "rgba(0,0,0,0.85)";
-            ctx2d.shadowBlur = 6;
+          const txtClr = p.textColor || ((isDarkDefault || bgOp <= 0.01) ? "#ffffff" : "#141008");
+          const hlClr = p.highlightColor || "#fde047";
+          const useStroke = p.textStroke || (isCardless && styleType === "kinetic");
+          if (useStroke || bgOp <= 0.01) {
+            ctx2d.shadowColor = "rgba(0,0,0,0.82)";
+            ctx2d.shadowBlur = bgOp <= 0.01 ? 10 : 6;
+            ctx2d.shadowOffsetY = 2;
+          }
+          if (useStroke) {
             ctx2d.lineWidth = Math.max(2, pSize * 0.12);
             ctx2d.strokeStyle = "#000000";
           }
+          const textCx = bx + iconPad + (bw - iconPad) * 0.5;
+          const drawRichLine = (line, yc, fStr, fSize, baseClr) => {
+            ctx2d.font = fStr;
+            const toks = parseRichPopupTokens(line, p.highlight);
+            if (toks.length === 1 && toks[0].mode === "plain") {
+              ctx2d.textAlign = "center";
+              if (useStroke) ctx2d.strokeText(toks[0].text, textCx, yc);
+              ctx2d.fillStyle = baseClr;
+              ctx2d.fillText(toks[0].text, textCx, yc);
+              return;
+            }
+            const widths = toks.map((tk) => ctx2d.measureText(tk.text).width);
+            const totalW = widths.reduce((a, b) => a + b, 0);
+            let xCur = textCx - totalW * 0.5;
+            ctx2d.textAlign = "left";
+            toks.forEach((tk, ti) => {
+              const w = widths[ti];
+              if (tk.mode === "mark") {
+                ctx2d.save();
+                ctx2d.shadowBlur = 0; ctx2d.shadowOffsetY = 0;
+                ctx2d.fillStyle = hlClr;
+                if (ctx2d.roundRect) { ctx2d.beginPath(); ctx2d.roundRect(xCur - 3, yc - fSize * 0.56, w + 6, fSize * 1.12, 4); ctx2d.fill(); }
+                else { ctx2d.fillRect(xCur - 3, yc - fSize * 0.56, w + 6, fSize * 1.12); }
+                ctx2d.restore();
+                ctx2d.fillStyle = "#111111";
+                ctx2d.fillText(tk.text, xCur, yc);
+              } else {
+                if (useStroke) ctx2d.strokeText(tk.text, xCur, yc);
+                ctx2d.fillStyle = tk.mode === "color" ? hlClr : baseClr;
+                ctx2d.fillText(tk.text, xCur, yc);
+              }
+              xCur += w;
+            });
+          };
+
           let yCursor = by + 7;
           titleLines.forEach((line, idx) => {
-            const textCx = bx + bw * 0.5;
-            if (p.textStroke) ctx2d.strokeText(line, textCx, yCursor + (idx + 0.5) * lineH);
-            ctx2d.fillStyle = txtClr;
-            ctx2d.fillText(line, textCx, yCursor + (idx + 0.5) * lineH);
+            drawRichLine(line, yCursor + (idx + 0.5) * lineH, titleFont, pSize, txtClr);
           });
+          if (styleType === "editorial" && titleLines.length) {
+            const barW = Math.min((bw - iconPad) * 0.55, Math.max(40, maxTitleW * 0.7)) * ease;
+            const barY = yCursor + titleLines.length * lineH + 1;
+            ctx2d.fillStyle = hlClr;
+            ctx2d.fillRect(textCx - barW * 0.5, barY, barW, 2.5);
+          }
           if (subLines.length) {
-            yCursor += titleLines.length * lineH + 2;
-            ctx2d.font = subFont;
-            ctx2d.fillStyle = p.textColor || (isDarkDefault ? "#e5c17b" : "#3a2b10");
+            yCursor += titleLines.length * lineH + (styleType === "editorial" ? 6 : 2);
+            const subClr = p.textColor || ((isDarkDefault || bgOp <= 0.01) ? "#e5c17b" : "#3a2b10");
             subLines.forEach((line, idx) => {
-              const textCx = bx + bw * 0.5;
-              if (p.textStroke) ctx2d.strokeText(line, textCx, yCursor + (idx + 0.5) * subLineH);
-              ctx2d.fillText(line, textCx, yCursor + (idx + 0.5) * subLineH);
+              drawRichLine(line, yCursor + (idx + 0.5) * subLineH, subFont, subSize, subClr);
             });
           }
           ctx2d.restore();
@@ -4902,7 +5216,7 @@ STEP 3 — Output ONE valid JSON object${styleCnt > 1 ? ` with "styles" array ($
             const dRatio = w / dh, vRatio = vw0 / vh0;
             let sx = 0, sy = 0, sw = vw0, sh = vh0;
             if (vRatio > dRatio) { sw = vh0 * dRatio; sx = (vw0 - sw) * 0.5; }
-            else { sh = vw0 / dRatio; sy = (vh0 - sh) * 0.22; }
+            else { sh = vw0 / dRatio; sy = Math.min(vh0 - sh, vh0 * 0.04); }
             if (camSc > 1.001) { sx += sw * (1 - 1 / camSc) * 0.5; sy += sh * (1 - 1 / camSc) * 0.5; sw /= camSc; sh /= camSc; }
             ctx2d.drawImage(vidEl, sx, sy, sw, sh, 0, dy, w, dh);
           } else if (camSc > 1.001) {
@@ -4933,9 +5247,9 @@ STEP 3 — Output ONE valid JSON object${styleCnt > 1 ? ` with "styles" array ($
           const prevSplit = (state.brollCues.find((x) => t >= x.start && t <= x.end && (x.layout === "split-top" || x.layout === "split-bottom")) || {}).layout || "";
           mainVideo.style.transformOrigin = "center center";
           if (prevSplit === "split-top") {
-            mainVideo.style.transform = `translateY(22%) scale(${(camSc * 0.85).toFixed(4)})`;
+            mainVideo.style.transform = `translateY(25%) scale(${(camSc * 0.50).toFixed(4)})`;
           } else if (prevSplit === "split-bottom") {
-            mainVideo.style.transform = `translateY(-22%) scale(${(camSc * 0.85).toFixed(4)})`;
+            mainVideo.style.transform = `translateY(-25%) scale(${(camSc * 0.50).toFixed(4)})`;
           } else {
             mainVideo.style.transform = camSc > 1.001 ? `scale(${camSc.toFixed(4)})` : "";
           }
