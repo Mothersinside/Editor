@@ -162,7 +162,7 @@
       }
       .tl-center-playhead{
         position:absolute;left:50%;top:0;bottom:0;width:2px;background:#fff;
-        transform:translateX(-50%);z-index:14;pointer-events:none;
+        transform:translateX(-50%);z-index:20;pointer-events:none;
         box-shadow:0 0 8px rgba(255,255,255,.55);
       }
       .tl-center-playhead::before{
@@ -217,6 +217,7 @@
       .tl-block.aroll{background-color:#25344d;color:#cfe3ff;border-color:rgba(120,160,220,.45)}
       .tl-block.cam  {background-color:#1c3a31;color:#a7f3d0;border-color:rgba(52,211,153,.4)}
       .tl-block.broll{background-color:#3a3220;color:#f6e0b5;border-color:rgba(229,193,123,.45)}
+      .tl-block.broll.missing{background-color:#261a1a;color:#fca5a5;border:1.5px dashed #f87171}
       .tl-block.popup{background-color:#28223d;color:#ddd6fe;border-color:rgba(167,139,250,.45)}
       .tl-block.sfx  {background-color:#3a1e2b;color:#fbcfe8;border-color:rgba(244,114,182,.45);min-width:20px;justify-content:center;padding:0 5px}
       .tl-block.selected{border-color:#fff;box-shadow:0 0 0 1.5px #fff;z-index:8}
@@ -518,6 +519,7 @@
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
         </label>
         <input type="file" id="videoInput" accept="video/*,.mp4,.mov,.webm,.mkv,.3gp" hidden />
+        <input type="file" id="slotReplaceInput" accept="image/*,video/*,.png,.jpg,.jpeg,.webp,.mp4,.mov,.webm" hidden />
         <button class="cue-ed-btn desk-only" id="deskToggleLeftBtn" type="button" title="Toggle Media & Tools Panel">◧</button>
         <input class="proj-name-inp desk-only" id="projNameInp" type="text" value="Untitled Edit" title="Project Name" />
         <span class="save-pill desk-only" id="saveStatusPill">Saved</span>
@@ -629,6 +631,7 @@
           </div>
           <div class="tl-grp" id="tlSelectGrp" style="display:none;border-color:var(--accent-line);">
             <button class="cue-ed-btn" id="editSelCueBtn" type="button" style="color:var(--accent);">✎ Edit</button>
+            <button class="cue-ed-btn" id="ctxReplaceBtn" type="button" style="display:none;color:var(--ok);">📁 Upload/Replace</button>
             <button class="cue-ed-btn" id="tlDelBtn" type="button" style="color:var(--danger);">🗑 Del</button>
             <button class="cue-ed-btn" id="ctxDupBtn" type="button">⧉ Dup</button>
             <button class="cue-ed-btn" id="ctxNudgeLBtn" type="button">−.2s</button>
@@ -758,9 +761,16 @@
           <div class="form-field">
             <label>Styles to Generate</label>
             <select class="form-sel" id="promptStyleCountSel">
-              <option value="1">1 Best Style</option>
+              <option value="1" selected>1 Best Style</option>
               <option value="2">2 Styles</option>
-              <option value="3" selected>3 Styles</option>
+              <option value="3">3 Styles</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label>Use Pixabay B-Roll?</label>
+            <select class="form-sel" id="promptUsePixabaySel">
+              <option value="1" selected>Yes (Search Pixabay + External)</option>
+              <option value="0">No (External Images &amp; PNGs Only)</option>
             </select>
           </div>
         </div>
@@ -774,7 +784,6 @@
         <div class="win-actions-bar">
           <button class="btn" data-close-win="winPrompt" type="button">Close</button>
           <div class="win-actions-grp">
-            <button class="btn" id="autoGenRecipeBtn" type="button" style="color:var(--accent);">Auto JSON</button>
             <button class="btn btn-accent" data-go="2" type="button">Recipe →</button>
           </div>
         </div>
@@ -802,6 +811,7 @@
             <input type="file" id="loadProjInput" accept=".exproj,.json" hidden />
             <button class="btn" id="clearStorageBtn" type="button" style="color:var(--danger);" title="Clear Autosave Cache">Clear Cache</button>
             <button class="btn" id="loadSampleBtn" type="button">Sample</button>
+            <button class="btn" id="reviewRecipePlanBtn" type="button">Review Plan</button>
             <button class="btn btn-accent" id="applyRecipeBtn" type="button">Apply →</button>
           </div>
         </div>
@@ -833,6 +843,7 @@
         <div class="win-actions-bar">
           <span class="row-sub" id="planSummaryLbl">0 slots</span>
           <div class="win-actions-grp">
+            <button class="btn" id="planCopyMissingBtn" type="button" title="Copy prompts for unresolved B-roll slots only">Copy Missing Prompts</button>
             <button class="btn" id="planApproveAllBtn" type="button">Approve All</button>
             <button class="btn btn-accent" id="executePlanBtn" type="button">Execute Approved Plan →</button>
           </div>
@@ -1110,7 +1121,6 @@
         const syncStylesKvBtn = $("syncStylesKvBtn");
         const styleLibList = $("styleLibList");
         const whisperAnchorBtn = $("whisperAnchorBtn");
-        const autoGenRecipeBtn = $("autoGenRecipeBtn");
         const whisperStatusSub = $("whisperStatusSub");
         const socialIgInp = $("socialIgInp");
         const socialFbInp = $("socialFbInp");
@@ -1314,7 +1324,8 @@
           const ratio = getVideoAspectLabel();
           const ratioShort = ratio.split(" ")[0];
           const dur = state.duration ? state.duration.toFixed(1) : "60.0";
-          const styleCnt = parseInt(promptStyleCountSel && promptStyleCountSel.value, 10) || 3;
+          const styleCnt = parseInt(promptStyleCountSel && promptStyleCountSel.value, 10) || 1;
+          const usePixabay = !($("promptUsePixabaySel") && $("promptUsePixabaySel").value === "0");
           const dnaNote = state.activeStyleDna
             ? `\nREFERENCE STYLE DNA TO FOLLOW ("${state.activeStyleDna.name || "Saved Style"}"):\n${JSON.stringify(state.activeStyleDna)}\n`
             : "";
@@ -1377,12 +1388,12 @@ Do NOT hold back! Use your full creative judgment to make viewers STOP scrolling
 ${(userScriptInp && userScriptInp.value.trim()) ? "REFERENCE SCRIPT:\n" + userScriptInp.value.trim() + "\n\n" : ""}${state.exactTranscript ? "EXACT WORD-LEVEL HINGLISH TIMESTAMPS (Use these exact times!):\n" + state.exactTranscript + "\n\n" : ""}STEP 1 — Exact Spoken Cue Anchors (Romanized Hinglish ONLY, no Urdu/Devanagari script):
 List key spoken words/phrases with exact [MM:SS.s] timestamps (0.0s to ${dur}s).
 
-STEP 2 — Visual Assets List (Images & Transparent PNGs ONLY — NO Video B-Rolls):
-Numbered list (#1, #2, #3...) of every Image and Transparent PNG needed in ${ratioShort} framing.
+STEP 2 — Visual Assets List (${usePixabay ? "Pixabay Stock Clips + Images/Transparent PNGs" : "Images & Transparent PNGs ONLY — NO Video B-Rolls"}):
+Numbered list (#1, #2, #3...) of every visual asset needed in ${ratioShort} framing.
 
 ${schemaPart}
 
-Strict Rules: Anchor every broll and popup "start" to the exact [t] word timestamp where that topic is spoken, use ONLY "image" and "png" (never "video"), keep PNGs/popups off the speaker's face, and stay within 0.0 to ${dur}s.`;
+Strict Rules: Anchor every broll and popup "start" to the exact [t] word timestamp where that topic is spoken, ${usePixabay ? 'include concise English "searchQuery" on each broll slot for Pixabay' : 'use ONLY "image" and "png" (never "video")'}, keep PNGs/popups off the speaker's face, and stay within 0.0 to ${dur}s.`;
         }
 
         async function copyTextReliable(text) {
@@ -1475,6 +1486,7 @@ Strict Rules: Anchor every broll and popup "start" to the exact [t] word timesta
           mainVideo.src = state.videoUrl;
           mainVideo.load();
           videoInput.value = "";
+          saveArollPersistent(file);
 
           // Decode audio asynchronously with memory guard + diagnostic reporting
           setTimeout(async () => {
@@ -1509,7 +1521,7 @@ Strict Rules: Anchor every broll and popup "start" to the exact [t] word timesta
             const isImg = f.type.startsWith("image/") || /\.(png|jpe?g|webp|gif)$/i.test(f.name);
             if (isImg) {
               const img = new Image();
-              const entry = { id: makeUid(), name: f.name, url, isImage: true, imgEl: img, bitmap: null, videoEl: null, hasAlpha: false };
+              const entry = { id: makeUid(), name: f.name, url, blob: f, isImage: true, imgEl: img, bitmap: null, videoEl: null, hasAlpha: false };
               img.onload = () => {
                 try {
                   const ac = document.createElement("canvas");
@@ -1530,7 +1542,7 @@ Strict Rules: Anchor every broll and popup "start" to the exact [t] word timesta
             } else {
               const v = document.createElement("video");
               v.muted = true; v.loop = true; v.playsInline = true; v.preload = "metadata"; v.src = url;
-              state.brollFiles.push({ id: makeUid(), name: f.name, url, isImage: false, videoEl: v, imgEl: null });
+              state.brollFiles.push({ id: makeUid(), name: f.name, url, blob: f, isImage: false, videoEl: v, imgEl: null });
             }
           });
           brollInput.value = "";
@@ -1542,6 +1554,7 @@ Strict Rules: Anchor every broll and popup "start" to the exact [t] word timesta
             }
           });
           renderMediaChipList();
+          saveBrollFilesToDB();
           scheduleAutosave();
           showToast(`Loaded ${files.length} media file(s)`);
         });
@@ -1554,6 +1567,7 @@ Strict Rules: Anchor every broll and popup "start" to the exact [t] word timesta
             const AC = window.AudioContext || window.webkitAudioContext;
             const ctx = new AC();
             state.decodedMusic = await ctx.decodeAudioData(await file.arrayBuffer());
+            if (file.size <= 50 * 1024 * 1024) saveMediaToDB("music", { file, name: file.name });
             detectMusicBeats();
             renderTimeline();
             if (ctx.close) await ctx.close().catch(() => {});
@@ -1841,11 +1855,80 @@ Strict Rules: Anchor every broll and popup "start" to the exact [t] word timesta
         function openExDB() {
           return new Promise((res, rej) => {
             if (!window.indexedDB) return rej("No IDB");
-            const req = indexedDB.open("executorProDB", 1);
-            req.onupgradeneeded = () => { req.result.createObjectStore("projects"); };
+            const req = indexedDB.open("executorProDB", 2);
+            req.onupgradeneeded = () => {
+              const db = req.result;
+              if (!db.objectStoreNames.contains("projects")) db.createObjectStore("projects");
+              if (!db.objectStoreNames.contains("media")) db.createObjectStore("media");
+            };
             req.onsuccess = () => res(req.result);
             req.onerror = () => rej(req.error);
           });
+        }
+        async function saveMediaToDB(key, val) {
+          try {
+            const db = await openExDB();
+            await new Promise((res, rej) => {
+              const tx = db.transaction("media", "readwrite");
+              tx.oncomplete = res;
+              tx.onerror = () => rej(tx.error || new Error("Media save failed"));
+              tx.onabort = () => rej(tx.error || new Error("Media save aborted"));
+              tx.objectStore("media").put(val, key);
+            });
+          } catch (err) {
+            console.warn("Media IndexedDB save skipped:", key, err);
+            if (err && err.name === "QuotaExceededError") showToast("Phone storage full — media kept for this session only");
+          }
+        }
+        async function getMediaFromDB(key) {
+          try {
+            const db = await openExDB();
+            return await new Promise((res) => {
+              const tx = db.transaction("media", "readonly");
+              const req = tx.objectStore("media").get(key);
+              req.onsuccess = () => res(req.result || null);
+              req.onerror = () => res(null);
+            });
+          } catch { return null; }
+        }
+        function saveBrollFilesToDB() {
+          const pack = state.brollFiles.filter((f) => f.blob).map((f) => ({
+            id: f.id, name: f.name, isImage: Boolean(f.isImage), blob: f.blob,
+          }));
+          saveMediaToDB("broll_files", pack);
+        }
+        async function saveArollPersistent(file) {
+          // Try OPFS streaming first (handles 1GB-2GB+ videos without RAM spike!)
+          if (navigator.storage && typeof navigator.storage.getDirectory === "function") {
+            try {
+              const root = await navigator.storage.getDirectory();
+              const fh = await root.getFileHandle("aroll_saved.bin", { create: true });
+              const writable = await fh.createWritable();
+              await file.stream().pipeTo(writable);
+              await saveMediaToDB("aroll", { useOpfs: true, name: file.name || "A-Roll", type: file.type || "video/mp4", size: file.size, savedAt: Date.now() });
+              return;
+            } catch (opfsErr) {
+              console.warn("OPFS A-roll save fallback to IndexedDB:", opfsErr);
+            }
+          }
+          // Fallback: IndexedDB File/Blob storage (no hard 400MB cap; handles QuotaExceededError safely)
+          await saveMediaToDB("aroll", { useOpfs: false, file, name: file.name || "A-Roll", size: file.size, savedAt: Date.now() });
+        }
+        async function loadArollPersistent() {
+          const meta = await getMediaFromDB("aroll");
+          if (!meta) return null;
+          if (meta.useOpfs && navigator.storage && typeof navigator.storage.getDirectory === "function") {
+            try {
+              const root = await navigator.storage.getDirectory();
+              const fh = await root.getFileHandle("aroll_saved.bin");
+              const f = await fh.getFile();
+              return { file: f, name: meta.name || f.name || "A-Roll" };
+            } catch (err) {
+              console.warn("OPFS A-roll read failed:", err);
+              return null;
+            }
+          }
+          return meta.file ? { file: meta.file, name: meta.name || "A-Roll" } : null;
         }
         function scheduleAutosave() {
           const sp = $("saveStatusPill");
@@ -1868,6 +1951,10 @@ Strict Rules: Anchor every broll and popup "start" to the exact [t] word timesta
                   sfxCues: state.sfxCues,
                   cameraCues: state.cameraCues,
                   captionCues: state.captionCues,
+                  editPlan: state.editPlan,
+                  exactTranscript: state.exactTranscript,
+                  whisperWords: state.whisperWords,
+                  projectName: state.projectName,
                   musicVol: musicVolSlider.value,
                   colorGrade: state.colorGrade,
                   expectedMedia: state.brollFiles.map((f) => ({ id: f.id, name: f.name, isImage: f.isImage })),
@@ -1884,12 +1971,13 @@ Strict Rules: Anchor every broll and popup "start" to the exact [t] word timesta
         (async function restoreAutosave() {
           try {
             const db = await openExDB();
-            const tx = db.transaction("projects", "readonly");
-            const req = tx.objectStore("projects").get("autosave");
-            req.onerror = () => console.warn("Autosave read failed:", req.error);
-            req.onsuccess = () => {
-              const d = req.result;
-              if (!d || typeof d !== "object") return;
+            const d = await new Promise((res) => {
+              const tx = db.transaction("projects", "readonly");
+              const req = tx.objectStore("projects").get("autosave");
+              req.onsuccess = () => res(req.result || null);
+              req.onerror = () => res(null);
+            });
+            if (d && typeof d === "object") {
               if (d.recipeText) recipeInput.value = d.recipeText;
               if (Array.isArray(d.arollClips) && d.arollClips.length) state.arollClips = d.arollClips;
               if (Array.isArray(d.brollCues)) state.brollCues = d.brollCues;
@@ -1897,17 +1985,87 @@ Strict Rules: Anchor every broll and popup "start" to the exact [t] word timesta
               if (Array.isArray(d.sfxCues)) state.sfxCues = d.sfxCues;
               if (Array.isArray(d.cameraCues)) state.cameraCues = d.cameraCues;
               if (Array.isArray(d.captionCues)) state.captionCues = d.captionCues;
+              if (d.editPlan) state.editPlan = d.editPlan;
+              if (d.exactTranscript) state.exactTranscript = d.exactTranscript;
+              if (Array.isArray(d.whisperWords)) state.whisperWords = d.whisperWords;
+              if (d.projectName) { state.projectName = d.projectName; if ($("projNameInp")) $("projNameInp").value = d.projectName; }
               if (d.musicVol) musicVolSlider.value = d.musicVol;
               if (d.colorGrade) { state.colorGrade = d.colorGrade; colorGradeSelect.value = d.colorGrade; }
-              if (state.brollCues.length || state.popupCues.length || state.sfxCues.length) {
-                renderCueList();
-                renderTimeline();
-                const expNames = Array.isArray(d.expectedMedia) ? d.expectedMedia.map((m) => m.name).join(", ") : "";
-                showToast(expNames ? `Restored metadata! Re-select media: ${expNames}` : "Restored autosaved cues");
-              }
-            };
+            }
+
+            // Restore actual A-Roll, B-Roll media, and Music blobs from IndexedDB so switching apps never loses material!
+            const savedAroll = await loadArollPersistent();
+            if (savedAroll && savedAroll.file) {
+              state.arollName = savedAroll.name || "A-Roll";
+              state.videoUrl = URL.createObjectURL(savedAroll.file);
+              emptyState.classList.add("hidden");
+              mainVideo.src = state.videoUrl;
+              mainVideo.load();
+              setTimeout(async () => {
+                let ctx = null;
+                try {
+                  const AC = window.AudioContext || window.webkitAudioContext;
+                  if (AC && savedAroll.file.size <= 250 * 1024 * 1024) {
+                    ctx = new AC();
+                    state.decodedVoice = await ctx.decodeAudioData(await savedAroll.file.arrayBuffer());
+                    computeWaveformPeaks();
+                    drawWaveform();
+                  }
+                } catch (e) { console.warn("Restored A-roll audio decode:", e); }
+                finally { if (ctx && ctx.close) await ctx.close().catch(() => {}); }
+              }, 200);
+            }
+
+            const savedBrolls = await getMediaFromDB("broll_files");
+            if (Array.isArray(savedBrolls) && savedBrolls.length) {
+              savedBrolls.forEach((item) => {
+                if (!item || !item.blob) return;
+                const u = URL.createObjectURL(item.blob);
+                if (item.isImage) {
+                  const img = new Image();
+                  const entry = { id: item.id, name: item.name, url: u, blob: item.blob, isImage: true, imgEl: img, bitmap: null, videoEl: null, hasAlpha: false };
+                  img.onload = () => {
+                    try {
+                      const ac = document.createElement("canvas"); ac.width = 48; ac.height = 48;
+                      const ax = ac.getContext("2d"); ax.drawImage(img, 0, 0, 48, 48);
+                      const px = ax.getImageData(0, 0, 48, 48).data;
+                      for (let i = 3; i < px.length; i += 4) { if (px[i] < 240) { entry.hasAlpha = true; break; } }
+                    } catch {}
+                  };
+                  img.src = u;
+                  if (typeof createImageBitmap === "function") createImageBitmap(item.blob).then((bmp) => { entry.bitmap = bmp; }).catch(() => {});
+                  state.brollFiles.push(entry);
+                } else {
+                  const v = document.createElement("video");
+                  v.muted = true; v.loop = true; v.playsInline = true; v.preload = "metadata"; v.src = u;
+                  state.brollFiles.push({ id: item.id, name: item.name, url: u, blob: item.blob, isImage: false, videoEl: v, imgEl: null });
+                }
+              });
+              brollCountLabel.textContent = `Media (#1, #2...): ${state.brollFiles.length} loaded`;
+              renderMediaChipList();
+            }
+
+            const savedMusic = await getMediaFromDB("music");
+            if (savedMusic && savedMusic.file) {
+              try {
+                const AC = window.AudioContext || window.webkitAudioContext;
+                if (AC) {
+                  const mCtx = new AC();
+                  state.decodedMusic = await mCtx.decodeAudioData(await savedMusic.file.arrayBuffer());
+                  musicLabel.textContent = `Music: ${savedMusic.name}`;
+                  detectMusicBeats();
+                  if (mCtx.close) await mCtx.close().catch(() => {});
+                }
+              } catch (e) { console.warn("Restored music decode:", e); }
+            }
+
+            if (savedAroll || state.brollCues.length || state.popupCues.length || state.editPlan) {
+              renderCueList();
+              renderTimeline();
+              showToast(savedAroll ? "Restored full project & A-Roll media ✓" : "Restored autosaved cues");
+            }
           } catch (err) {
-            console.warn("IndexedDB unavailable:", err);
+            console.warn("IndexedDB restore unavailable:", err);
           }
         })();
 
@@ -2237,6 +2395,7 @@ Strict Rules: Anchor every broll and popup "start" to the exact [t] word timesta
               state.brollFiles.splice(idx, 1);
               brollCountLabel.textContent = `Media (#1, #2...): ${state.brollFiles.length} loaded`;
               renderMediaChipList();
+              saveBrollFilesToDB();
               renderOverlayAt(mainVideo.currentTime || 0);
             };
             row.appendChild(del);
@@ -2637,12 +2796,12 @@ Strict Rules: Anchor every broll and popup "start" to the exact [t] word timesta
               <div class="row-sub">Purpose: ${escapeHtml(slot.purpose)}${slot.selectedAsset ? ` · Asset: <b>${escapeHtml(slot.selectedAsset.name || "Pixabay #" + slot.selectedAsset.id)}</b>` : ""}</div>
               <div class="cue-editor-row">
                 <input class="form-inp slot-q" value="${escapeHtml(slot.searchQuery)}" placeholder="Pixabay search query" style="flex:1;min-width:120px;height:28px;" />
-                <button class="btn slot-px-btn" type="button" style="height:28px;">${slot.selectedAsset && slot.selectedAsset.source === "pixabay" ? "Replace B-Roll" : "Search Pixabay"}</button>
+                ${($("promptUsePixabaySel") && $("promptUsePixabaySel").value === "0") ? "" : `<button class="btn slot-px-btn" type="button" style="height:28px;">${slot.selectedAsset && slot.selectedAsset.source === "pixabay" ? "Replace B-Roll" : "Search Pixabay"}</button>`}
                 <select class="form-sel slot-loc" style="width:120px;height:28px;"><option value="">Local Media...</option>${localOpts}</select>
               </div>`;
             card.querySelector(".slot-app").onchange = (e) => { slot.approved = e.target.checked; };
             card.querySelector(".slot-q").oninput = (e) => { slot.searchQuery = e.target.value; };
-            card.querySelector(".slot-px-btn").onclick = () => openPixabayForSlot(slot);
+            const pxBtn = card.querySelector(".slot-px-btn"); if (pxBtn) pxBtn.onclick = () => openPixabayForSlot(slot);
             card.querySelector(".slot-loc").onchange = (e) => {
               const fid = e.target.value;
               const fObj = state.brollFiles.find((f) => f.id === fid);
@@ -2765,6 +2924,15 @@ Strict Rules: Anchor every broll and popup "start" to the exact [t] word timesta
           if (!state.editPlan) { showToast("Generate or paste a JSON recipe first"); return; }
           closeAllStudioWindows(); $("winPlanReview").classList.add("open"); renderPlanReview();
         };
+        if ($("planCopyMissingBtn")) $("planCopyMissingBtn").onclick = async () => {
+          const plan = state.editPlan;
+          if (!plan || !plan.broll.length) { showToast("No B-roll slots in plan"); return; }
+          const missing = plan.broll.filter((b) => !b.selectedAsset || (b.status !== "confirmed" && b.status !== "selected"));
+          if (!missing.length) { showToast("All B-roll slots are already matched!"); return; }
+          const lines = missing.map((b, i) => `#${b.brollIndex || (i + 1)} [${(b.mediaType || "image").toUpperCase()} - ${b.layout || "fullscreen"}] (${Number(b.start || 0).toFixed(1)}s-${Number(b.end || 0).toFixed(1)}s): ${b.searchQuery || b.description || "Visual"}`);
+          const ok = await copyTextReliable(lines.join("\n"));
+          showToast(ok ? `Copied ${lines.length} unresolved B-roll prompts!` : "Copy failed");
+        };
         if ($("planApproveAllBtn")) $("planApproveAllBtn").onclick = () => {
           if (!state.editPlan) return;
           state.editPlan.broll.forEach((b) => { b.approved = true; });
@@ -2829,6 +2997,7 @@ Strict Rules: Anchor every broll and popup "start" to the exact [t] word timesta
                       id: slot.selectedAsset.id,
                       name: slot.selectedAsset.name,
                       url: u,
+                      blob: dl.blob,
                       isImage: false,
                       videoEl: v,
                       imgEl: null,
@@ -2887,40 +3056,19 @@ Strict Rules: Anchor every broll and popup "start" to the exact [t] word timesta
           }
         };
 
-        if (autoGenRecipeBtn) {
-          autoGenRecipeBtn.addEventListener("click", async () => {
-            const wUrl = (state.workerUrl || "").trim();
-            if (!wUrl) { showToast("Enter Cloudflare Worker URL first"); return; }
-            autoGenRecipeBtn.disabled = true;
-            autoGenRecipeBtn.textContent = "Analyzing A-Roll...";
+        if ($("reviewRecipePlanBtn")) {
+          $("reviewRecipePlanBtn").addEventListener("click", () => {
             try {
-              const frames = await sampleArollFrames(4);
-              const res = await fetch(`${wUrl}/gemini`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ prompt: getGeminiMasterPrompt(), frames }),
-              });
-              const data = await res.json();
-              if (!data.ok || !data.text) throw new Error(data.error || "Gemini failed");
-              recipeInput.value = data.text;
-              showToast(`Blueprint ready via ${data.modelUsed || "Gemini"}!`);
-              const m = data.text.match(/\{[\s\S]*\}/);
-              if (m) {
-                const parsed = JSON.parse(m[0]);
-                const targetPlan = Array.isArray(parsed.styles) && parsed.styles.length ? parsed.styles[0] : parsed;
-                targetPlan._hasFrames = frames.length > 0;
-                state.editPlan = validateEditPlan(targetPlan, { fromAI: true });
-                closeAllStudioWindows();
-                $("winPlanReview").classList.add("open");
-                renderPlanReview();
-                return;
-              }
-              applyRecipeBtn.click();
-            } catch (e) {
-              showToast("AI Error: " + (e.message || e));
-            } finally {
-              autoGenRecipeBtn.disabled = false;
-              autoGenRecipeBtn.textContent = "Auto JSON (AI)";
+              const m = recipeInput.value.trim().match(/\{[\s\S]*\}/);
+              if (!m) throw new Error("No JSON object found");
+              const parsed = JSON.parse(m[0]);
+              const targetPlan = Array.isArray(parsed.styles) && parsed.styles.length ? parsed.styles[0] : parsed;
+              state.editPlan = validateEditPlan(targetPlan);
+              closeAllStudioWindows();
+              $("winPlanReview").classList.add("open");
+              renderPlanReview();
+            } catch (err) {
+              showToast("Invalid JSON: " + (err.message || err));
             }
           });
         }
@@ -3330,6 +3478,8 @@ Strict Rules: Anchor every broll and popup "start" to the exact [t] word timesta
                 if (fo) {
                   ensureMediaThumb(fo);
                   if (fo.thumbUrl) div.style.backgroundImage = `url(${fo.thumbUrl})`;
+                } else {
+                  div.classList.add("missing");
                 }
               }
 
@@ -3464,7 +3614,7 @@ Strict Rules: Anchor every broll and popup "start" to the exact [t] word timesta
           for (let m = 0; m < state.mediaTracks; m++) {
             const list = state.brollCues.map((item, idx) => ({ item, idx })).filter((x) => (Number(x.item.track) || 0) === m);
             if (m === 0 || list.length || state.mediaTracks > 1) {
-              createTrackRow(`M${m + 1}`, list, "broll", (b) => `#${b.brollIndex || 1} ${b.mediaType || "media"}${b.mask && b.mask !== "none" ? " [" + b.mask + "]" : ""}`, false);
+              createTrackRow(`M${m + 1}`, list, "broll", (b) => resolveMediaForCue(b) ? `#${b.brollIndex || 1} ${b.mediaType || "media"}${b.mask && b.mask !== "none" ? " [" + b.mask + "]" : ""}` : `⚠ + Upload: ${(b.description || "B-Roll").slice(0, 18)}`, false);
             }
           }
 
@@ -3629,11 +3779,66 @@ Strict Rules: Anchor every broll and popup "start" to the exact [t] word timesta
           tlSelectGrp.style.display = "flex";
           editSelCueBtn.style.display = "inline-flex";
           ctxDupBtn.style.display = kind === "aroll" ? "none" : "inline-flex";
+          if ($("ctxReplaceBtn")) { $("ctxReplaceBtn").style.display = kind === "broll" ? "inline-flex" : "none"; $("ctxReplaceBtn").textContent = resolveMediaForCue(arr[idx]) ? "🔄 Replace" : "📁 Upload"; }
           ctxNudgeLBtn.style.display = kind === "aroll" ? "none" : "inline-flex";
           ctxNudgeRBtn.style.display = kind === "aroll" ? "none" : "inline-flex";
         }
 
         ctxCloseBtn.addEventListener("click", () => { state.selectedCue = null; updateContextBar(); renderTimeline(); });
+        if ($("ctxReplaceBtn")) {
+          $("ctxReplaceBtn").addEventListener("click", () => {
+            if (!state.selectedCue || state.selectedCue.kind !== "broll") return;
+            window._replaceTargetCue = { kind: "broll", idx: state.selectedCue.idx };
+            $("slotReplaceInput").click();
+          });
+        }
+        if ($("slotReplaceInput")) {
+          $("slotReplaceInput").addEventListener("change", () => {
+            const f = $("slotReplaceInput").files && $("slotReplaceInput").files[0];
+            const target = window._replaceTargetCue;
+            $("slotReplaceInput").value = "";
+            if (!f || !target) return;
+            const cue = state.brollCues[target.idx];
+            if (!cue) return;
+            pushHistory();
+            const url = URL.createObjectURL(f);
+            const isImg = f.type.startsWith("image/") || /\.(png|jpe?g|webp|gif)$/i.test(f.name);
+            const newId = makeUid();
+            if (isImg) {
+              const img = new Image();
+              const entry = { id: newId, name: f.name, url, blob: f, isImage: true, imgEl: img, bitmap: null, videoEl: null, hasAlpha: false };
+              img.onload = () => {
+                try {
+                  const ac = document.createElement("canvas"); ac.width = 48; ac.height = 48;
+                  const ax = ac.getContext("2d"); ax.drawImage(img, 0, 0, 48, 48);
+                  const d = ax.getImageData(0, 0, 48, 48).data;
+                  for (let i = 3; i < d.length; i += 4) { if (d[i] < 240) { entry.hasAlpha = true; break; } }
+                } catch {}
+                renderOverlayAt(mainVideo.currentTime || 0);
+              };
+              img.src = url;
+              if (typeof createImageBitmap === "function") createImageBitmap(f).then((bmp) => { entry.bitmap = bmp; }).catch(() => {});
+              state.brollFiles.push(entry);
+            } else {
+              const v = document.createElement("video");
+              v.muted = true; v.loop = true; v.playsInline = true; v.preload = "metadata"; v.src = url;
+              state.brollFiles.push({ id: newId, name: f.name, url, blob: f, isImage: false, videoEl: v, imgEl: null });
+            }
+            // Replace ONLY the media reference — preserve exact cue start, end, duration, layout, and effects!
+            cue.brollId = newId;
+            cue.brollIndex = state.brollFiles.length;
+            cue.status = "confirmed";
+            brollCountLabel.textContent = `Media (#1, #2...): ${state.brollFiles.length} loaded`;
+            renderMediaChipList();
+            saveBrollFilesToDB();
+            renderCueList();
+            renderTimeline();
+            if ($("winCueEditor").classList.contains("open") || (window.innerWidth >= 960 && state.selectedCue)) openCueEditor();
+            renderOverlayAt(mainVideo.currentTime || 0);
+            scheduleAutosave();
+            showToast(`Updated slot (${fmt(cue.start)}–${fmt(cue.end)}) with ${f.name}`);
+          });
+        }
         ctxDupBtn.addEventListener("click", () => {
           if (!state.selectedCue) return;
           const { kind, idx } = state.selectedCue;
@@ -3847,7 +4052,7 @@ Strict Rules: Anchor every broll and popup "start" to the exact [t] word timesta
                 <button class="cue-ed-btn" id="edEPlus">+0.2</button>
               </div>
               <div class="form-grid">
-                <div class="form-field"><label>Media File</label><select class="form-sel" id="edMediaPick">${mediaOpts}</select></div>
+                <div class="form-field"><label>Media File <button type="button" class="cue-ed-btn" id="edUploadReplaceBtn" style="height:18px;padding:0 6px;color:var(--accent);">${resolveMediaForCue(item) ? "🔄 Replace" : "📁 Upload"}</button></label><select class="form-sel" id="edMediaPick">${mediaOpts}</select></div>
                 <div class="form-field"><label>Layout</label><select class="form-sel" id="edLay"><option value="fullscreen" ${item.layout==="fullscreen"?"selected":""}>fullscreen</option><option value="overlay" ${item.layout==="overlay"?"selected":""}>overlay</option><option value="pip" ${item.layout==="pip"?"selected":""}>PiP (Corner)</option><option value="split-top" ${item.layout==="split-top"?"selected":""}>Split Top</option><option value="split-bottom" ${item.layout==="split-bottom"?"selected":""}>Split Bottom</option></select></div>
                 <div class="form-field"><label>Position</label><select class="form-sel" id="edPos"><option value="top" ${item.position==="top"?"selected":""}>top</option><option value="top-left" ${item.position==="top-left"?"selected":""}>top-left</option><option value="top-right" ${item.position==="top-right"?"selected":""}>top-right</option><option value="bottom" ${item.position==="bottom"?"selected":""}>bottom</option><option value="center" ${item.position==="center"?"selected":""}>center</option></select></div>
                 <div class="form-field"><label>Transition</label><select class="form-sel" id="edTrans"><option value="zoom" ${item.transition==="zoom"?"selected":""}>zoom</option><option value="paper-roll" ${item.transition==="paper-roll"?"selected":""}>paper-roll</option><option value="paper-cut" ${item.transition==="paper-cut"?"selected":""}>paper-cut</option><option value="dissolve" ${item.transition==="dissolve"?"selected":""}>dissolve</option><option value="fade" ${item.transition==="fade"?"selected":""}>fade</option><option value="slide" ${item.transition==="slide"?"selected":""}>slide</option><option value="slide-up" ${item.transition==="slide-up"?"selected":""}>slide-up</option><option value="flash" ${item.transition==="flash"?"selected":""}>flash</option><option value="cut" ${item.transition==="cut"?"selected":""}>cut</option></select></div>
@@ -3872,6 +4077,12 @@ Strict Rules: Anchor every broll and popup "start" to the exact [t] word timesta
               <div class="cue-editor-row" style="justify-content:flex-end;">
                 <button class="cue-ed-btn" id="edDel" style="color:#f87171;">Delete</button>
               </div>`;
+            if ($("edUploadReplaceBtn")) {
+              $("edUploadReplaceBtn").onclick = () => {
+                window._replaceTargetCue = { kind: "broll", idx };
+                $("slotReplaceInput").click();
+              };
+            }
             $("edMediaPick").onchange = (e) => {
               const fid = e.target.value;
               const fIdx = state.brollFiles.findIndex((f) => f.id === fid);
@@ -4320,8 +4531,12 @@ Strict Rules: Anchor every broll and popup "start" to the exact [t] word timesta
             if (!confirm("Clear autosaved project cache?")) return;
             try {
               const db = await openExDB();
-              const tx = db.transaction("projects", "readwrite");
+              const tx = db.transaction(["projects", "media"], "readwrite");
               tx.objectStore("projects").delete("autosave");
+              tx.objectStore("media").clear();
+              if (navigator.storage && typeof navigator.storage.getDirectory === "function") {
+                navigator.storage.getDirectory().then((r) => r.removeEntry("aroll_saved.bin").catch(() => {})).catch(() => {});
+              }
             } catch {}
             state.exactTranscript = "";
             state.whisperWords = [];
