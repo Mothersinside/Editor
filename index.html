@@ -1972,6 +1972,21 @@
         function getGeminiMasterPrompt() {
           const ratio = getVideoAspectLabel();
           const ratioShort = ratio.split(" ")[0];
+          const isLandscape = ratioShort === "16:9";
+          const fullRes = isLandscape ? "1920x1080" : ratioShort === "1:1" ? "1080x1080" : ratioShort === "4:5" ? "1080x1350" : "1080x1920";
+          const splitExamples = isLandscape ? '"split-left"/"split-right" (preferred for 16:9) or "split-top"/"split-bottom"' : '"split-top"/"split-bottom"';
+          const splitSizeRule = isLandscape
+            ? '"split-left"/"split-right" -> **1:1 Square (1024x1024)** (preferred side-by-side in 16:9) or "split-top"/"split-bottom" -> **16:5 Wide (1920x600)**'
+            : '"split-top"/"split-bottom" -> **1:1 Square (1024x1024)** so the half-frame fits cleanly without cropping subjects';
+          const safeAreaRule = isLandscape
+            ? `2A. **YouTube / Widescreen Safe Area & Face Safety (16:9):** Keep ALL text, badges, and PNG overlays strictly inside the **16:9 widescreen safe area** (vertical 8%–88%, horizontal 6%–94%, keeping clear of bottom-right player controls/timestamps) and NEVER cover the speaker's face!`
+            : `2A. **Reels/Shorts Safe Area & Face Safety (${ratioShort}):** Keep ALL text, badges, and PNG overlays strictly inside the **center 80% safe area** (vertical 14%–78%, horizontal 8%–92%) so platform UI buttons/captions never cover them, and NEVER cover the speaker's face!`;
+          const faceSafePlacement = isLandscape
+            ? `3B. **Dynamic Face-Safe Text Placement (16:9):** NEVER hardcode one spot blindly — check where the speaker's face is in that exact shot (fullscreen, left/right split, or top/bottom split) and NEVER cover the speaker's face! When A-Roll is fullscreen, lower-third ("bottom") or the open side opposite the speaker is ideal; when split-screen moves the speaker to left/right or top/bottom, place the text on the non-face zone.`
+            : `3B. **Dynamic Face-Safe Text Placement (${ratioShort}):** NEVER hardcode one spot blindly — check where the speaker's face is in that exact shot (whether A-Roll is fullscreen, top half, or bottom half) and NEVER cover the speaker's face! When A-Roll is fullscreen, "bottom" is ideal; when split-screen moves the speaker to top or bottom, place the text on the non-face zone.`;
+          const brollLayoutList = isLandscape
+            ? '"fullscreen" | "split-left" | "split-right" | "split-top" | "split-bottom" | "pip" | "overlay"'
+            : '"fullscreen" | "split-top" | "split-bottom" | "pip" | "overlay"';
           const totalDur = state.duration ? state.duration : 60;
           const parts = getPromptParts();
           const pt = parts[state.activePartIdx] || parts[0];
@@ -1999,21 +2014,21 @@ CREATIVE FREEDOM & TALKING-HEAD RULES:
 1. **Pro Editor References & Fresh Style Every Video:** Study & channel elite retention editors — blend or pick the best direction for this specific topic instead of repeating one template:
    - **Iman Gadzhi / MagnatesMedia:** Dark moody contrast, tactile paper-cut/paper-roll transitions, high-stakes subdrops, clean Serif/Condensed headlines.
    - **Ali Abdaal / Devin Jatho:** Warm approachable look, smooth floating PNGs/icons in corners, snappy whoosh-fast/pop-bubble micro-movements, kinetic multi-font callouts.
-   - **Vox / Johnny Harris:** Editorial split-screen comparisons ("split-top"/"split-bottom"), crisp documentary typography ("Playfair Display" + "Roboto Condensed"), timeline/data visual storytelling.
+   - **Vox / Johnny Harris:** Editorial split-screen comparisons (${splitExamples}), crisp documentary typography ("Playfair Display" + "Roboto Condensed"), timeline/data visual storytelling.
    - **Alex Hormozi:** Rapid punch-ins, bold "Impact"/"Anton"/"Bebas Neue" hook badges, tight 1.5s–2.5s pacing.
-2. **Speaker Position Detection & Smart A-Roll/B-Roll Framing (${ratioShort}):** First inspect each frame to identify the speaker's exact position (left/center/right, upper/lower). Output "arollFraming": { "xPct": 0.5, "yPct": 0.5, "scale": 1.0 } if A-Roll needs reframing, and choose B-Roll layouts ("fullscreen", "split-top", "split-bottom", "split-left", "split-right", "pip", "pip-circle", "overlay") + "position" + "overlayScale" + optional "keyframes": [{ "time": 3.0, "scale": 1.0, "xPct": 0.5, "yPct": 0.5 }] so the speaker and B-Roll never collide!
-2A. **Reels/Shorts Safe Area & Face Safety (${ratioShort}):** Keep ALL text, badges, and PNG overlays strictly inside the **center 80% safe area** (vertical 14%–78%, horizontal 8%–92%) so platform UI buttons/captions never cover them, and NEVER cover the speaker's face!
+2. **Speaker Position Detection & Smart A-Roll/B-Roll Framing (${ratioShort}):** First inspect each frame to identify the speaker's exact position (left/center/right, upper/lower). Output "arollFraming": { "xPct": 0.5, "yPct": 0.5, "scale": 1.0 } if A-Roll needs reframing, and choose B-Roll layouts ("fullscreen", ${isLandscape ? '"split-left", "split-right", "split-top", "split-bottom"' : '"split-top", "split-bottom", "split-left", "split-right"'}, "pip", "pip-circle", "overlay") + "position" + "overlayScale" + optional "keyframes": [{ "time": 3.0, "scale": 1.0, "xPct": 0.5, "yPct": 0.5 }] so the speaker and B-Roll never collide!
+${safeAreaRule}
 2B. **Cohesive Color, Font & Badge Design Plan:** First analyze the speaker's outfit, skin tone, background colors, and video mood. Choose ONE harmonious color palette for the entire edit (exact hex codes for "textColor", "bgColor", "highlightColor") and explicitly specify in every popup cue which exact "font", "style" (badge/hook/kinetic/editorial/callout/stat/quote), "textColor", "bgColor", and "highlightColor" to use so every color and badge matches the video aesthetic cleanly.
 3. **Strict Ratio Lock (${ratioShort}) & Sharp Edge-to-Edge Corners:**
-   - **Never Deviate from ${ratioShort}:** Keep A-Roll, B-Roll, and the entire edit strictly locked to **${ratioShort}** (never narrower or wider than ${ratioShort}, e.g. 9:16 stays 9:16, 16:9 stays 16:9).
+   - **Never Deviate from ${ratioShort}:** Keep A-Roll, B-Roll, and the entire edit strictly locked to **${ratioShort}** (never narrower or wider than ${ratioShort}).
    - **NO Curved/Rounded Corners on Split-Screen & Fullscreen:** For "split-top", "split-bottom", "split-left", "split-right", and "fullscreen" images ONLY, explicitly specify **"sharp 90-degree corners, full-bleed edge-to-edge, NO rounded corners, NO border frames"** and set "mask": "none". (Floating "overlay" images/PNGs MAY use rounded/curved corners or custom masks.)
-   - **Layout-Matched Image Sizes:** "fullscreen" -> **${ratioShort}** (1080x1920 for 9:16 / 1920x1080 for 16:9, "fit": "cover"); "split-top"/"split-bottom" -> **1:1 Square (1024x1024)** so the half-frame fits cleanly without cropping subjects; "overlay" PNG -> **1:1 Square (512x512)** tight transparent cutout.
-3B. **Dynamic Face-Safe Text Placement:** NEVER hardcode one spot blindly — check where the speaker's face is in that exact shot (whether A-Roll is fullscreen, top half, or bottom half) and NEVER cover the speaker's face! When A-Roll is fullscreen, "bottom" is ideal; when split-screen moves the speaker to top or bottom, place the text on the non-face zone.
+   - **Layout-Matched Image Sizes (${ratioShort}):** "fullscreen" -> **${ratioShort} (${fullRes})**, "fit": "cover"; ${splitSizeRule}; "overlay" PNG -> **1:1 Square (512x512)** tight transparent cutout.
+${faceSafePlacement}
 4. **Word-Level Precision:** Anchor every single cut, zoom, B-roll, popup, and SFX to exact spoken word timestamps.
 5. **Clean Pro Typography, Color Highlights & Minimal Icons:**
    - Keep titles crisp, complete (2–5 words, NEVER truncate with "..."), and easy to read. Mix 60%+ cardless typography ("style": "kinetic" with bgOpacity: 0, "editorial" with gold underline, "minimal") with boxed "badge" / "hook" / "cta" / "stat" / "quote" cards.
    - **Exact Typography Spacing, Shadow & Outline Per Cue:** For EVERY popup cue, explicitly specify: "letterSpacing" (e.g. 1.5 for Bebas Neue/Anton, 2 for Cinzel, 0 for Inter/Poppins), "shadowBlur" (0–20), "shadowColor" (hex e.g. "#000000"), "shadowOffsetY" (0–6), "textStroke" (true/false), "strokeWidth" (0–6), and "strokeColor" (hex e.g. "#000000").
-   - **Exact B-Roll Application Per Cue:** For EVERY broll cue, explicitly specify HOW to apply it: "layout" ("fullscreen" | "split-top" | "split-bottom" | "pip" | "overlay"), "position" ("top" | "top-left" | "top-right" | "bottom" | "center"), "transition" ("zoom" | "paper-roll" | "paper-cut" | "dissolve" | "slide" | "slide-up" | "flash" | "cut"), "motion" ("zoom-in" | "zoom-out" | "pan-left" | "pan-right" | "static"), "mask" ("none" | "rounded" | "circle" | "pill"), and "overlayScale" (0.7–1.2).
+   - **Exact B-Roll Application Per Cue:** For EVERY broll cue, explicitly specify HOW to apply it: "layout" (${brollLayoutList}), "position" ("top" | "top-left" | "top-right" | "bottom" | "center"), "transition" ("zoom" | "paper-roll" | "paper-cut" | "dissolve" | "slide" | "slide-up" | "flash" | "cut"), "motion" ("zoom-in" | "zoom-out" | "pan-left" | "pan-right" | "static"), "mask" ("none" | "rounded" | "circle" | "pill"), and "overlayScale" (0.7–1.2).
    - **Highlight Words with Color ONLY (NO Single-Word Card):** Set "textColor" & "highlightColor" (e.g. "#fde047", "#38bdf8", "#4ade80"), OR wrap key words in *word* directly inside "title" (e.g. "STOP making *THIS* mistake") to highlight with text color ONLY — NEVER put a background card/box behind a single highlighted word.
    - **Do NOT Use Icons Everywhere:** Leave "socialPlatform" empty ("") on normal typography, hooks, and callouts. Use "socialPlatform" ONLY on actual social media handle callouts ("style": "social", "socialPlatform": "instagram"|"youtube"|"tiktok"|"x"|"linkedin"|"whatsapp"|"telegram", "title": "@yourhandle").
    - **Visual Graphics:** Use transparent PNG graphics in "broll" ("mediaType": "png") only where visually meaningful.
@@ -2025,7 +2040,7 @@ ${(userScriptInp && userScriptInp.value.trim()) ? "USER SCRIPT (Use for exact wo
 List key spoken words/phrases with exact timestamps (${pStart}s to ${pEnd}s).
 
 STEP 2 — Extra Materials Needed (Images & Transparent PNGs ONLY — ${ratioShort} Ratio):
-Numbered list (#1, #2, #3...) giving ready-to-use image/PNG generation prompts. Match each prompt's ratio & resolution to its layout from STEP 3: "fullscreen" -> ${ratioShort} (1080x1920 / 1920x1080), "split-top"/"split-bottom" -> 1:1 Square (1024x1024), "overlay" PNG -> 1:1 Square (512x512, tight crop, transparent background).
+Numbered list (#1, #2, #3...) giving ready-to-use image/PNG generation prompts. Match each prompt's ratio & resolution to its layout from STEP 3: "fullscreen" -> ${ratioShort} (${fullRes}), ${splitSizeRule}, "overlay" PNG -> 1:1 Square (512x512, tight crop, transparent background).
 
 STEP 3 — Output ONE valid JSON object${styleCnt > 1 ? ` containing a "styles" array with ${styleCnt} COMPLETELY SEPARATE & DISTINCT style objects (DO NOT merge them into one edit! Each style must have its own distinct colorGrade, font palette, pacing, cameraZoom, broll, popups, and sfx covering ${pStart}s–${pEnd}s)` : ""}:
 ${styleCnt > 1 ? `{
