@@ -911,6 +911,125 @@
 
       #winCueEditor.cc-timing-only .cc-set-pills,
       #winCueEditor.cc-timing-only .cc-set-stage{display:none !important}
+
+      /* ============ GLOSSY PREMIUM OBSIDIAN THEME ============ */
+      :root{
+        --bg:#04050a;
+        --surface:#090b12;
+        --panel:#0e1019;
+        --card:#161926;
+        --line:rgba(255,255,255,.09);
+        --line-2:rgba(255,255,255,.16);
+        --accent:#00e5ff;
+        --accent-2:#7df3ff;
+        --accent-soft:rgba(0,229,255,.16);
+        --accent-line:rgba(0,229,255,.48);
+      }
+      .app-shell{
+        background:radial-gradient(circle at 50% 0%,rgba(0,229,255,.07),transparent 42%),linear-gradient(180deg,#05060c 0%,#030408 100%);
+      }
+      .top-bar{
+        background:linear-gradient(180deg,rgba(16,19,30,.94),rgba(8,10,16,.96)) !important;
+        border-bottom:1px solid rgba(255,255,255,.09);
+        box-shadow:0 4px 20px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.06);
+        backdrop-filter:blur(14px);
+      }
+      .icon-btn,.cue-ed-btn,.hdr-ratio-sel,.btn{
+        background:linear-gradient(180deg,rgba(36,40,56,.88),rgba(20,22,32,.95)) !important;
+        border:1px solid rgba(255,255,255,.12) !important;
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 2px 8px rgba(0,0,0,.45);
+      }
+      .btn-export,.btn-accent,.btn-success-soft,.empty-cta{
+        background:linear-gradient(135deg,#22f3ff 0%,#00c8ff 52%,#0284c7 100%) !important;
+        color:#021018 !important;border:1px solid rgba(180,250,255,.55) !important;
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 4px 16px rgba(0,229,255,.32) !important;
+      }
+      .btn-export:hover:not(:disabled),.btn-accent:hover:not(:disabled){
+        filter:brightness(1.08);
+      }
+      .stage-wrap{
+        background:radial-gradient(circle at 50% 45%,rgba(16,24,42,.55),#030408 75%) !important;
+      }
+      .stage-inner{
+        border:1px solid rgba(255,255,255,.08);
+        box-shadow:0 16px 48px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.04);
+      }
+      .transport-stack{
+        background:linear-gradient(180deg,#0c0e17,#07080e) !important;
+        border-top:1px solid rgba(255,255,255,.10) !important;
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.06);
+      }
+      .play-btn{
+        background:linear-gradient(145deg,#252a3d,#131622) !important;
+        border:1px solid rgba(0,229,255,.42) !important;
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 0 14px rgba(0,229,255,.22) !important;
+      }
+      .timeline-dock{
+        background:linear-gradient(180deg,#090b12,#05060a) !important;
+        border-top:1px solid rgba(255,255,255,.09) !important;
+      }
+      .tl-track{
+        background:linear-gradient(180deg,#111420,#0c0e16) !important;
+        border:1px solid rgba(255,255,255,.07) !important;
+      }
+      .tl-block{
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.30),0 2px 8px rgba(0,0,0,.45) !important;
+      }
+      .tl-block.aroll{
+        background-color:rgba(30,58,138,.58) !important;
+        border-color:rgba(125,211,252,.55) !important;
+      }
+      .tl-block.broll{
+        background-color:rgba(120,53,15,.58) !important;
+        border-color:rgba(252,211,77,.55) !important;
+      }
+      .tl-block.popup{
+        background-image:linear-gradient(180deg,rgba(168,85,247,.38),rgba(88,28,135,.50)) !important;
+        border-color:rgba(216,180,254,.55) !important;
+      }
+      .tl-block.cam{
+        background-image:linear-gradient(180deg,rgba(16,185,129,.38),rgba(6,78,59,.50)) !important;
+        border-color:rgba(110,231,183,.55) !important;
+      }
+      .tl-block.sfx{
+        background-image:linear-gradient(180deg,rgba(244,63,94,.42),rgba(136,19,55,.52)) !important;
+        border-color:rgba(253,164,175,.55) !important;
+      }
+      .tl-block.selected{
+        border-color:#5ef2ff !important;
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 0 14px rgba(0,229,255,.48) !important;
+      }
+      .studio-dock{
+        background:linear-gradient(180deg,rgba(14,17,28,.96),rgba(6,8,14,.99)) !important;
+        border-top:1px solid rgba(255,255,255,.10) !important;
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.07);
+      }
+      .dock-tool.active,.cc-set-pill.active{
+        background:linear-gradient(180deg,rgba(0,229,255,.24),rgba(0,170,220,.14)) !important;
+        border-color:rgba(0,229,255,.55) !important;
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 0 12px rgba(0,229,255,.20) !important;
+      }
+      .win-card,.slider-sheet,.modal-card{
+        background:linear-gradient(180deg,rgba(18,21,34,.96),rgba(10,12,20,.98)) !important;
+        border-color:rgba(0,229,255,.32) !important;
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 -18px 56px rgba(0,0,0,.9) !important;
+        backdrop-filter:blur(20px) !important;
+      }
+      .cc-set-stage,.cc-insp-card,.cc-tool-tile,.row-card,.cue-item,.media-chip,.plan-slot,.px-card{
+        background:linear-gradient(180deg,rgba(26,30,46,.82),rgba(16,18,28,.92)) !important;
+        border:1px solid rgba(255,255,255,.10) !important;
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 4px 14px rgba(0,0,0,.35);
+      }
+      .cc-set-pill{
+        background:linear-gradient(180deg,rgba(30,34,50,.9),rgba(18,20,30,.95)) !important;
+        border:1px solid rgba(255,255,255,.10) !important;
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.10);
+      }
+      .fs-overlay-ctrls{
+        background:linear-gradient(180deg,rgba(20,24,38,.88),rgba(10,12,20,.94)) !important;
+        border:1px solid rgba(0,229,255,.32) !important;
+        box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 10px 30px rgba(0,0,0,.7);
+      }
     </style>
 
 
@@ -1663,6 +1782,7 @@
           <button class="btn" id="closeExportBtn" type="button">Close</button>
           <button class="btn btn-success-soft" id="downloadBtn" style="display:none;" type="button">Download</button>
           <button class="btn btn-accent" id="shareSaveBtn" style="display:none;" type="button">Save / Share</button>
+          <button class="btn btn-danger-soft" id="clearExportWorkBtn" style="display:none;" type="button">Clear</button>
         </div>
       </div>
     </div>
@@ -2032,9 +2152,9 @@ ${safeAreaRule}
 ${faceSafePlacement}
 4. **Word-Level Precision:** Anchor every single cut, zoom, B-roll, popup, and SFX to exact spoken word timestamps.
 5. **Clean Pro Typography, Color Highlights & Minimal Icons:**
-   - Keep titles crisp, complete (2–5 words, NEVER truncate with "..."), and easy to read. Mix 60%+ cardless typography ("style": "kinetic" with bgOpacity: 0, "editorial" with gold underline, "minimal") with boxed "badge" / "hook" / "cta" / "stat" / "quote" cards.
+   - Keep titles crisp, complete (2–5 words, NEVER truncate with "..."), and easy to read. Mix 60%+ cardless/mixed typography ("kinetic", "editorial", "minimal", "hero", "script-mix", "serif-mix", "contrast", "glow", "marker", "gradient", "outline-mix", "shadow-3d", "glass", "underline-fx", "bracket") with boxed "badge" / "hook" / "cta" / "stat" / "quote" cards. For mixed styles (e.g. "hero", "script-mix", "serif-mix", "contrast"), wrap the hero word in *word* and optionally set "highlightFont" (e.g. "Caveat", "Playfair Display", "Anton") and "highlightScale" (e.g. 1.45) so the hero word is big & contrasting while other words stay smaller.
    - **Exact Typography Spacing, Shadow & Outline Per Cue:** For EVERY popup cue, explicitly specify: "letterSpacing" (e.g. 1.5 for Bebas Neue/Anton, 2 for Cinzel, 0 for Inter/Poppins), "shadowBlur" (0–20), "shadowColor" (hex e.g. "#000000"), "shadowOffsetY" (0–6), "textStroke" (true/false), "strokeWidth" (0–6), and "strokeColor" (hex e.g. "#000000").
-   - **Exact B-Roll Application Per Cue:** For EVERY broll cue, explicitly specify HOW to apply it: "layout" (${brollLayoutList}), "position" ("top" | "top-left" | "top-right" | "bottom" | "center"), "transition" ("zoom" | "paper-roll" | "paper-cut" | "dissolve" | "slide" | "slide-up" | "flash" | "cut"), "motion" ("zoom-in" | "zoom-out" | "pan-left" | "pan-right" | "static"), "mask" ("none" | "rounded" | "circle" | "pill"), and "overlayScale" (0.7–1.2).
+   - **Exact B-Roll Application Per Cue:** For EVERY broll cue, explicitly specify HOW to apply it: "layout" (${brollLayoutList}), "position" ("top" | "top-left" | "top-right" | "bottom" | "center"), "transition" ("zoom" | "whip-pan" | "paper-roll" | "paper-cut" | "dissolve" | "slide" | "slide-left" | "slide-up" | "slide-down" | "glitch" | "iris-circle" | "curtain" | "spin-zoom" | "blur-in" | "light-leak" | "flash" | "cut"), "motion" ("zoom-in" | "zoom-out" | "pan-left" | "pan-right" | "static"), "mask" ("none" | "rounded" | "circle" | "pill"), and "overlayScale" (0.7–1.2).
    - **Highlight Words with Color ONLY (NO Single-Word Card):** Set "textColor" & "highlightColor" (e.g. "#fde047", "#38bdf8", "#4ade80"), OR wrap key words in *word* directly inside "title" (e.g. "STOP making *THIS* mistake") to highlight with text color ONLY — NEVER put a background card/box behind a single highlighted word.
    - **Do NOT Use Icons Everywhere:** Leave "socialPlatform" empty ("") on normal typography, hooks, and callouts. Use "socialPlatform" ONLY on actual social media handle callouts ("style": "social", "socialPlatform": "instagram"|"youtube"|"tiktok"|"x"|"linkedin"|"whatsapp"|"telegram", "title": "@yourhandle").
    - **Visual Graphics:** Use transparent PNG graphics in "broll" ("mediaType": "png") only where visually meaningful.
@@ -2924,6 +3044,7 @@ ${styleCnt > 1 ? `{
                   exportPreviewVideo.classList.add("show");
                   downloadBtn.style.display = "inline-flex";
                   shareSaveBtn.style.display = "inline-flex";
+                  if ($("clearExportWorkBtn")) $("clearExportWorkBtn").style.display = "inline-flex";
                   exportProgress.style.width = "100%";
                   exportBadge.textContent = "Ready";
                   exportStatus.textContent = `Recovered Export (${state.exportExt.toUpperCase()}, ${(recExp.blob.size / (1024 * 1024)).toFixed(1)} MB)`;
@@ -3543,14 +3664,17 @@ ${styleCnt > 1 ? `{
           try {
             v = document.createElement("video");
             v.muted = true; v.playsInline = true; v.preload = "auto"; v.src = state.videoUrl;
+            v.style.cssText = "position:fixed;left:0;top:0;width:2px;height:2px;opacity:0.01;pointer-events:none;z-index:-1;";
+            document.body.appendChild(v);
             v.load();
             await new Promise((res, rej) => {
-              const ok = () => { if (v.readyState >= 2) res(); };
+              const ok = () => { if (v.readyState >= 2 && v.videoWidth > 0) res(); };
               v.addEventListener("loadeddata", ok, { once: true });
               v.addEventListener("canplay", ok, { once: true });
               v.addEventListener("error", rej, { once: true });
-              setTimeout(res, 2500);
+              setTimeout(res, 3500);
             });
+            if (v.readyState < 2 || !v.videoWidth) return;
             const frames = 4;
             const fw = 54, fh = 36;
             const c = document.createElement("canvas");
@@ -3559,12 +3683,13 @@ ${styleCnt > 1 ? `{
             for (let i = 0; i < frames; i++) {
               const t = (i + 0.3) * (state.duration / frames);
               await seekVideoElement(v, t);
+              await new Promise((r) => requestAnimationFrame(r));
               try { cx.drawImage(v, i * fw, 0, fw, fh); } catch {}
             }
-            state.arollThumbUrl = c.toDataURL("image/jpeg", 0.65);
+            state.arollThumbUrl = c.toDataURL("image/jpeg", 0.72);
             renderTimeline();
           } catch {} finally {
-            if (v) { try { v.pause(); v.removeAttribute("src"); v.load(); } catch {} }
+            if (v) { try { v.pause(); v.removeAttribute("src"); v.load(); v.remove(); } catch {} }
           }
         }
         function ensureMediaThumb(fileObj) {
@@ -3578,21 +3703,25 @@ ${styleCnt > 1 ? `{
           let v = null;
           const cleanup = () => {
             fileObj.thumbLoading = false;
-            if (v) { try { v.pause(); v.removeAttribute("src"); v.load(); } catch {} }
+            if (v) { try { v.pause(); v.removeAttribute("src"); v.load(); v.remove(); } catch {} }
           };
           try {
             v = document.createElement("video");
-            v.muted = true; v.playsInline = true; v.preload = "metadata"; v.src = fileObj.url;
-            const timer = setTimeout(() => { fileObj.thumbFailed = true; cleanup(); }, 4000);
+            v.muted = true; v.playsInline = true; v.preload = "auto"; v.src = fileObj.url;
+            v.style.cssText = "position:fixed;left:0;top:0;width:2px;height:2px;opacity:0.01;pointer-events:none;z-index:-1;";
+            document.body.appendChild(v);
+            v.load();
+            const timer = setTimeout(() => { fileObj.thumbFailed = true; cleanup(); }, 4500);
             v.onerror = () => { clearTimeout(timer); fileObj.thumbFailed = true; cleanup(); };
             v.onloadeddata = async () => {
               clearTimeout(timer);
               try {
                 await seekVideoElement(v, Math.min(0.5, (v.duration || 1) * 0.25));
+                await new Promise((r) => requestAnimationFrame(r));
                 const c = document.createElement("canvas");
                 c.width = 48; c.height = 34;
                 c.getContext("2d").drawImage(v, 0, 0, 48, 34);
-                fileObj.thumbUrl = c.toDataURL("image/jpeg", 0.65);
+                fileObj.thumbUrl = c.toDataURL("image/jpeg", 0.72);
                 renderTimeline();
               } catch (err) {
                 console.warn("Media thumb error:", err);
@@ -3621,7 +3750,7 @@ ${styleCnt > 1 ? `{
           if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw new Error("Plan must be a JSON object");
           const fromAI = Boolean(options.fromAI);
           const validLayouts = new Set(["fullscreen", "overlay", "pip", "pip-circle", "split-top", "split-bottom", "split-left", "split-right"]);
-          const validPopupStyles = new Set(["hook", "badge", "callout", "cta"]);
+          const validPopupStyles = new Set(["kinetic", "editorial", "minimal", "badge", "hook", "callout", "cta", "social", "stat", "quote", "checklist", "hero", "script-mix", "serif-mix", "contrast", "glow", "marker", "gradient", "outline-mix", "shadow-3d", "glass", "underline-fx", "bracket"]);
           const validPopupPos = new Set(["top", "bottom", "center"]);
           const validSfx = new Set(["whoosh", "swoosh", "pop", "click", "boom", "rise", "ding", "glitch", "snap", "paper", "rip", "shutter", "bell", "subdrop", "sparkle", "none"]);
           const maxD = state.duration > 0 ? state.duration : 9999;
@@ -3674,6 +3803,7 @@ ${styleCnt > 1 ? `{
               const st = Number.isFinite(Number(p.start)) ? Math.max(0, Math.min(maxD - 0.1, Number(p.start))) : 0;
               const en = Number.isFinite(Number(p.end)) && Number(p.end) > st + 0.1 ? Math.min(maxD, Number(p.end)) : Math.min(maxD, st + 2.5);
               return {
+                ...p,
                 cueId: makeUid(),
                 start: Number(st.toFixed(2)),
                 end: Number(en.toFixed(2)),
@@ -4292,12 +4422,12 @@ ${styleCnt > 1 ? `{
               }
               div.textContent = getLabel(item);
               if (kind === "aroll" && state.arollThumbUrl) {
-                div.style.backgroundImage = `url(${state.arollThumbUrl})`;
+                div.style.backgroundImage = `url("${state.arollThumbUrl}")`;
               } else if (kind === "broll") {
                 const fo = resolveMediaForCue(item);
                 if (fo) {
                   ensureMediaThumb(fo);
-                  if (fo.thumbUrl) div.style.backgroundImage = `url(${fo.thumbUrl})`;
+                  if (fo.thumbUrl) div.style.backgroundImage = `url("${fo.thumbUrl}")`;
                 } else {
                   div.classList.add("missing");
                 }
@@ -5540,7 +5670,7 @@ ${styleCnt > 1 ? `{
                   </div></div>
                 <div class="cc-set-pane" id="arP_msk"><div class="form-grid"><div class="form-field full"><label>Mask Shape</label><select class="form-sel" id="edArMask"><option value="none" ${!item.mask||item.mask==="none"||item.mask==="fullscreen"?"selected":""}>Full Screen (None)</option><option value="circle" ${item.mask==="circle"?"selected":""}>Circle</option><option value="rounded" ${item.mask==="rounded"?"selected":""}>Rounded</option><option value="pill" ${item.mask==="pill"?"selected":""}>Pill</option><option value="diamond" ${item.mask==="diamond"?"selected":""}>Diamond</option><option value="split-left" ${item.mask==="split-left"?"selected":""}>Split Left</option><option value="split-right" ${item.mask==="split-right"?"selected":""}>Split Right</option><option value="split-up" ${item.mask==="split-up"?"selected":""}>Split Up</option><option value="split-down" ${item.mask==="split-down"?"selected":""}>Split Down</option></select></div><div class="form-field"><label>Mask Feather (<span id="edArMskFthLbl">${Number(item.maskFeather || 0)}</span>px)</label><input id="edArMskFth" type="range" min="0" max="48" step="1" value="${Number(item.maskFeather || 0)}" /></div></div></div>
                 <div class="cc-set-pane" id="arP_flip"><div class="form-grid"><div class="form-field"><label>Mirror / Flip</label><select class="form-sel" id="edArFlip"><option value="0" ${!item.flipH?"selected":""}>Normal</option><option value="1" ${item.flipH?"selected":""}>Mirror H</option></select></div><div class="form-field"><label>Rotate</label><select class="form-sel" id="edArRot"><option value="0" ${!item.rotate?"selected":""}>0°</option><option value="90" ${item.rotate===90?"selected":""}>90°</option><option value="180" ${item.rotate===180?"selected":""}>180°</option><option value="270" ${item.rotate===270?"selected":""}>270°</option></select></div></div></div>
-                <div class="cc-set-pane" id="arP_pos"><div class="form-field full" style="margin-bottom:6px;"><label>A-Roll Layout</label><select class="form-sel" id="edArLay"><option value="auto" ${!item.layout||item.layout==="auto"?"selected":""}>Auto (Follow B-Roll)</option><option value="fullscreen" ${item.layout==="fullscreen"?"selected":""}>Fullscreen</option><option value="overlay" ${item.layout==="overlay"?"selected":""}>Overlay (Floating / Pill)</option><option value="split-top" ${item.layout==="split-top"?"selected":""}>Split Top</option><option value="split-bottom" ${item.layout==="split-bottom"?"selected":""}>Split Bottom</option><option value="split-left" ${item.layout==="split-left"?"selected":""}>Split Left</option><option value="split-right" ${item.layout==="split-right"?"selected":""}>Split Right</option></select></div><div class="cue-editor-row" style="justify-content:center;gap:4px;"><button class="cue-ed-btn" id="edArMoveL" type="button">←</button><button class="cue-ed-btn" id="edArMoveU" type="button">↑</button><button class="cue-ed-btn" id="edArMoveD" type="button">↓</button><button class="cue-ed-btn" id="edArMoveR" type="button">→</button><button class="cue-ed-btn" id="edArMoveReset" type="button">Center</button></div></div>
+                <div class="cc-set-pane" id="arP_pos"><div class="form-field full" style="margin-bottom:4px;"><label>A-Roll Layout</label><select class="form-sel" id="edArLay"><option value="auto" ${!item.layout||item.layout==="auto"?"selected":""}>Auto (Follow B-Roll)</option><option value="fullscreen" ${item.layout==="fullscreen"?"selected":""}>Fullscreen</option><option value="overlay" ${item.layout==="overlay"?"selected":""}>Overlay (Floating / Pill)</option><option value="split-top" ${item.layout==="split-top"?"selected":""}>Split Top</option><option value="split-bottom" ${item.layout==="split-bottom"?"selected":""}>Split Bottom</option><option value="split-left" ${item.layout==="split-left"?"selected":""}>Split Left</option><option value="split-right" ${item.layout==="split-right"?"selected":""}>Split Right</option></select></div><div class="form-grid"><div class="form-field full"><label>X Position (<span id="edArPosXLbl">${Math.round((typeof item.xPct==="number"?item.xPct:0.5)*100)}</span>%)</label><input id="edArPosX" type="range" min="-50" max="150" step="1" data-def="50" value="${Math.round((typeof item.xPct==="number"?item.xPct:0.5)*100)}" /></div><div class="form-field full"><label>Y Position (<span id="edArPosYLbl">${Math.round((typeof item.yPct==="number"?item.yPct:0.5)*100)}</span>%)</label><input id="edArPosY" type="range" min="-50" max="150" step="1" data-def="50" value="${Math.round((typeof item.yPct==="number"?item.yPct:0.5)*100)}" /></div></div><div class="cue-editor-row" style="justify-content:center;gap:4px;"><button class="cue-ed-btn" id="edArMoveL" type="button">←</button><button class="cue-ed-btn" id="edArMoveU" type="button">↑</button><button class="cue-ed-btn" id="edArMoveD" type="button">↓</button><button class="cue-ed-btn" id="edArMoveR" type="button">→</button><button class="cue-ed-btn" id="edArMoveReset" type="button">Center</button></div></div>
                 <div class="cc-set-pane" id="arP_kf"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px;"><span class="row-sub">Keyframes at playhead:</span><button class="btn btn-accent" id="edKfAddBtn" type="button" style="height:26px;font-size:10.5px;">+ Keyframe</button></div><div id="edKfList" style="display:flex;flex-direction:column;gap:4px;max-height:90px;overflow-y:auto;"></div></div>
                 <div class="cc-set-pane" id="arP_clr"><div class="form-grid"><div class="form-field full"><label>Clip LUT</label><select class="form-sel" id="edArLut"><option value="">Use A-Roll Default</option><option value="none" ${item.colorGrade==="none"?"selected":""}>Natural</option><option value="cinematic" ${item.colorGrade==="cinematic"?"selected":""}>Cinematic</option><option value="warm" ${item.colorGrade==="warm"?"selected":""}>Warm Golden</option><option value="punchy" ${item.colorGrade==="punchy"?"selected":""}>Punchy</option><option value="bw" ${item.colorGrade==="bw"?"selected":""}>B&amp;W</option></select></div><div class="form-field"><label>Brightness (<span id="edArBrLbl">${Number(item.clrBright ?? state.clrBright ?? 1).toFixed(2)}</span>)</label><input id="edArBr" type="range" min="0.5" max="1.5" step="0.02" value="${Number(item.clrBright ?? state.clrBright ?? 1)}" /></div><div class="form-field"><label>Contrast (<span id="edArCtLbl">${Number(item.clrContrast ?? state.clrContrast ?? 1).toFixed(2)}</span>)</label><input id="edArCt" type="range" min="0.5" max="1.5" step="0.02" value="${Number(item.clrContrast ?? state.clrContrast ?? 1)}" /></div><div class="form-field"><label>Saturation (<span id="edArSatLbl">${Number(item.clrSat ?? state.clrSat ?? 1).toFixed(2)}</span>)</label><input id="edArSat" type="range" min="0" max="2.0" step="0.05" value="${Number(item.clrSat ?? state.clrSat ?? 1)}" /></div><div class="form-field"><label>Warmth (<span id="edArWrmLbl">${Number(item.clrWarm ?? state.clrWarm ?? 0).toFixed(2)}</span>)</label><input id="edArWrm" type="range" min="0" max="0.6" step="0.02" value="${Number(item.clrWarm ?? state.clrWarm ?? 0)}" /></div></div></div>
               </div>
@@ -5569,13 +5699,24 @@ ${styleCnt > 1 ? `{
             $("edArRot").onchange = (e) => { pushHistory(); item.rotate = parseInt(e.target.value, 10) || 0; refreshAll(); };
             if ($("edArLay")) $("edArLay").onchange = (e) => { pushHistory(); item.layout = e.target.value; refreshAll(); };
             if ($("edArMask")) $("edArMask").onchange = (e) => { pushHistory(); item.mask = e.target.value; refreshAll(); };
+            const syncArPosSliders = () => {
+              const xp = Math.round((typeof item.xPct === "number" ? item.xPct : 0.5) * 100);
+              const yp = Math.round((typeof item.yPct === "number" ? item.yPct : 0.5) * 100);
+              if ($("edArPosX")) $("edArPosX").value = String(xp);
+              if ($("edArPosY")) $("edArPosY").value = String(yp);
+              if ($("edArPosXLbl")) $("edArPosXLbl").textContent = String(xp);
+              if ($("edArPosYLbl")) $("edArPosYLbl").textContent = String(yp);
+            };
+            if ($("edArPosX")) $("edArPosX").oninput = (e) => { item.xPct = (parseFloat(e.target.value) || 0) / 100; if ($("edArPosXLbl")) $("edArPosXLbl").textContent = e.target.value; flashCenterGuide(item, 900); refreshAll(); };
+            if ($("edArPosY")) $("edArPosY").oninput = (e) => { item.yPct = (parseFloat(e.target.value) || 0) / 100; if ($("edArPosYLbl")) $("edArPosYLbl").textContent = e.target.value; flashCenterGuide(item, 900); refreshAll(); };
             const nudgeArPos = (dx, dy) => {
               pushHistory();
-              let nx = Math.max(0.0, Math.min(1.0, (typeof item.xPct === "number" ? item.xPct : 0.5) + dx));
-              let ny = Math.max(0.0, Math.min(1.0, (typeof item.yPct === "number" ? item.yPct : 0.5) + dy));
+              let nx = Math.max(-0.5, Math.min(1.5, (typeof item.xPct === "number" ? item.xPct : 0.5) + dx));
+              let ny = Math.max(-0.5, Math.min(1.5, (typeof item.yPct === "number" ? item.yPct : 0.5) + dy));
               if (Math.abs(nx - 0.5) < 0.025) nx = 0.5;
               if (Math.abs(ny - 0.5) < 0.025) ny = 0.5;
               item.xPct = nx; item.yPct = ny;
+              syncArPosSliders();
               flashCenterGuide(item);
               refreshAll();
             };
@@ -5583,7 +5724,7 @@ ${styleCnt > 1 ? `{
             $("edArMoveR").onclick = () => nudgeArPos(0.06, 0);
             $("edArMoveU").onclick = () => nudgeArPos(0, -0.06);
             $("edArMoveD").onclick = () => nudgeArPos(0, 0.06);
-            $("edArMoveReset").onclick = () => { pushHistory(); delete item.xPct; delete item.yPct; flashCenterGuide(item, 1400); refreshAll(); };
+            $("edArMoveReset").onclick = () => { pushHistory(); delete item.xPct; delete item.yPct; syncArPosSliders(); flashCenterGuide(item, 1400); refreshAll(); };
             if ($("edArLut")) $("edArLut").onchange = (e) => { pushHistory(); if (!e.target.value) delete item.colorGrade; else item.colorGrade = e.target.value; refreshAll(); };
             if ($("edArBr")) $("edArBr").oninput = (e) => { item.clrBright = parseFloat(e.target.value) || 1; if ($("edArBrLbl")) $("edArBrLbl").textContent = item.clrBright.toFixed(2); refreshAll(); };
             if ($("edArCt")) $("edArCt").oninput = (e) => { item.clrContrast = parseFloat(e.target.value) || 1; if ($("edArCtLbl")) $("edArCtLbl").textContent = item.clrContrast.toFixed(2); refreshAll(); };
@@ -5636,12 +5777,12 @@ ${styleCnt > 1 ? `{
                 <button class="cc-set-pill" type="button" data-pill="popP_kf">◆ Keyframe</button>
               </div>
               <div class="cc-set-stage">
-                <div class="cc-set-pane active" id="popP_txt"><div class="form-grid"><div class="form-field"><label>Title</label><input class="form-inp" id="edTitle" value="${escapeHtml(item.title || "")}" /></div><div class="form-field"><label>Subtitle</label><input class="form-inp" id="edSub" value="${escapeHtml(item.subtitle || "")}" /></div><div class="form-field"><label>Style</label><select class="form-sel" id="edStyle"><option value="kinetic" ${item.style==="kinetic"?"selected":""}>kinetic (no card)</option><option value="editorial" ${item.style==="editorial"?"selected":""}>editorial (underline)</option><option value="minimal" ${item.style==="minimal"?"selected":""}>minimal (floating)</option><option value="badge" ${item.style==="badge"?"selected":""}>badge (card)</option><option value="hook" ${item.style==="hook"?"selected":""}>hook (card)</option><option value="callout" ${item.style==="callout"?"selected":""}>callout (card)</option><option value="cta" ${item.style==="cta"?"selected":""}>cta (card)</option><option value="social" ${item.style==="social"?"selected":""}>social (icon + @handle)</option><option value="stat" ${item.style==="stat"?"selected":""}>stat (metric card)</option><option value="quote" ${item.style==="quote"?"selected":""}>quote (editorial)</option><option value="checklist" ${item.style==="checklist"?"selected":""}>checklist (✓ card)</option></select></div><div class="form-field"><label>Highlight Word(s)</label><input class="form-inp" id="edHighlightWord" placeholder="e.g. THIS or *word*" value="${escapeHtml(item.highlight || "")}" /></div></div></div>
-                <div class="cc-set-pane" id="popP_fnt"><div class="form-grid"><div class="form-field full"><label>Font</label><select class="form-sel" id="edFont"><option value="Inter" ${!item.font||item.font==="Inter"?"selected":""}>Inter Sans</option><option value="Impact" ${item.font==="Impact"?"selected":""}>Impact Bold</option><option value="Anton" ${item.font==="Anton"?"selected":""}>Anton</option><option value="Bebas Neue" ${item.font==="Bebas Neue"?"selected":""}>Bebas Neue</option><option value="Oswald" ${item.font==="Oswald"?"selected":""}>Oswald</option><option value="Archivo Black" ${item.font==="Archivo Black"?"selected":""}>Archivo Black</option><option value="Teko" ${item.font==="Teko"?"selected":""}>Teko</option><option value="Russo One" ${item.font==="Russo One"?"selected":""}>Russo One</option><option value="Righteous" ${item.font==="Righteous"?"selected":""}>Righteous</option><option value="Bangers" ${item.font==="Bangers"?"selected":""}>Bangers</option><option value="Black Ops One" ${item.font==="Black Ops One"?"selected":""}>Black Ops One</option><option value="Montserrat" ${item.font==="Montserrat"?"selected":""}>Montserrat</option><option value="Poppins" ${item.font==="Poppins"?"selected":""}>Poppins</option><option value="Space Grotesk" ${item.font==="Space Grotesk"?"selected":""}>Space Grotesk</option><option value="Syne" ${item.font==="Syne"?"selected":""}>Syne</option><option value="Outfit" ${item.font==="Outfit"?"selected":""}>Outfit</option><option value="DM Sans" ${item.font==="DM Sans"?"selected":""}>DM Sans</option><option value="Plus Jakarta Sans" ${item.font==="Plus Jakarta Sans"?"selected":""}>Plus Jakarta Sans</option><option value="Sora" ${item.font==="Sora"?"selected":""}>Sora</option><option value="Rubik" ${item.font==="Rubik"?"selected":""}>Rubik</option><option value="Manrope" ${item.font==="Manrope"?"selected":""}>Manrope</option><option value="Playfair Display" ${item.font==="Playfair Display"?"selected":""}>Playfair Display</option><option value="Cinzel" ${item.font==="Cinzel"?"selected":""}>Cinzel</option><option value="Cormorant Garamond" ${item.font==="Cormorant Garamond"?"selected":""}>Cormorant Garamond</option><option value="DM Serif Display" ${item.font==="DM Serif Display"?"selected":""}>DM Serif Display</option><option value="Lora" ${item.font==="Lora"?"selected":""}>Lora</option><option value="Georgia" ${item.font==="Georgia"?"selected":""}>Editorial Serif</option><option value="Roboto Condensed" ${item.font==="Roboto Condensed"?"selected":""}>Roboto Condensed</option><option value="Mono" ${item.font==="Mono"?"selected":""}>JetBrains Mono</option><option value="Space Mono" ${item.font==="Space Mono"?"selected":""}>Space Mono</option><option value="Caveat" ${item.font==="Caveat"?"selected":""}>Caveat (Script)</option><option value="Permanent Marker" ${item.font==="Permanent Marker"?"selected":""}>Permanent Marker</option><option value="Pacifico" ${item.font==="Pacifico"?"selected":""}>Pacifico</option></select></div><div class="form-field full"><label>Size (<span id="edFontSizeLbl">${(item.fontSize || 1).toFixed(2)}</span>x)</label><input id="edFontSize" type="range" min="0.7" max="1.5" step="0.05" value="${item.fontSize || 1}" /></div><div class="form-field"><label>Weight</label><select class="form-sel" id="edWeight"><option value="600" ${item.fontWeight==="600"?"selected":""}>SemiBold</option><option value="700" ${item.fontWeight==="700"?"selected":""}>Bold</option><option value="800" ${!item.fontWeight||item.fontWeight==="800"?"selected":""}>ExtraBold</option><option value="900" ${item.fontWeight==="900"?"selected":""}>Black</option></select></div><div class="form-field"><label>Case</label><select class="form-sel" id="edTransform"><option value="none" ${!item.textTransform||item.textTransform==="none"?"selected":""}>Normal</option><option value="uppercase" ${item.textTransform==="uppercase"?"selected":""}>UPPERCASE</option><option value="lowercase" ${item.textTransform==="lowercase"?"selected":""}>lowercase</option><option value="capitalize" ${item.textTransform==="capitalize"?"selected":""}>Title Case</option></select></div><div class="form-field full"><label>Letter Spacing (<span id="edSpacingLbl">${Number(item.letterSpacing || 0)}</span>px)</label><input id="edSpacing" type="range" min="-2" max="8" step="0.5" value="${Number(item.letterSpacing || 0)}" /></div><div class="form-field"><label>Align</label><select class="form-sel" id="edAlign"><option value="center" ${!item.textAlign||item.textAlign==="center"?"selected":""}>Center</option><option value="left" ${item.textAlign==="left"?"selected":""}>Left</option><option value="right" ${item.textAlign==="right"?"selected":""}>Right</option></select></div></div></div>
+                <div class="cc-set-pane active" id="popP_txt"><div class="form-grid"><div class="form-field"><label>Title</label><input class="form-inp" id="edTitle" value="${escapeHtml(item.title || "")}" /></div><div class="form-field"><label>Subtitle</label><input class="form-inp" id="edSub" value="${escapeHtml(item.subtitle || "")}" /></div><div class="form-field"><label>Style</label><select class="form-sel" id="edStyle"><option value="kinetic" ${item.style==="kinetic"?"selected":""}>kinetic (no card)</option><option value="editorial" ${item.style==="editorial"?"selected":""}>editorial (underline)</option><option value="minimal" ${item.style==="minimal"?"selected":""}>minimal (floating)</option><option value="badge" ${item.style==="badge"?"selected":""}>badge (card)</option><option value="hook" ${item.style==="hook"?"selected":""}>hook (card)</option><option value="callout" ${item.style==="callout"?"selected":""}>callout (card)</option><option value="cta" ${item.style==="cta"?"selected":""}>cta (card)</option><option value="social" ${item.style==="social"?"selected":""}>social (icon + @handle)</option><option value="stat" ${item.style==="stat"?"selected":""}>stat (metric card)</option><option value="quote" ${item.style==="quote"?"selected":""}>quote (editorial)</option><option value="checklist" ${item.style==="checklist"?"selected":""}>checklist (✓ card)</option><option value="hero" ${item.style==="hero"?"selected":""}>hero (big keyword)</option><option value="script-mix" ${item.style==="script-mix"?"selected":""}>script-mix (sans + script)</option><option value="serif-mix" ${item.style==="serif-mix"?"selected":""}>serif-mix (sans + serif)</option><option value="contrast" ${item.style==="contrast"?"selected":""}>contrast (wide + giant)</option><option value="glow" ${item.style==="glow"?"selected":""}>glow (neon glow)</option><option value="marker" ${item.style==="marker"?"selected":""}>marker (highlight strip)</option><option value="gradient" ${item.style==="gradient"?"selected":""}>gradient (2-tone fill)</option><option value="outline-mix" ${item.style==="outline-mix"?"selected":""}>outline-mix (hollow + solid)</option><option value="shadow-3d" ${item.style==="shadow-3d"?"selected":""}>shadow-3d (3D punch)</option><option value="glass" ${item.style==="glass"?"selected":""}>glass (frosted card)</option><option value="underline-fx" ${item.style==="underline-fx"?"selected":""}>underline-fx (accent line)</option><option value="bracket" ${item.style==="bracket"?"selected":""}>bracket ([ KEYWORD ])</option></select></div><div class="form-field"><label>Highlight Word(s)</label><input class="form-inp" id="edHighlightWord" placeholder="e.g. THIS or *word*" value="${escapeHtml(item.highlight || "")}" /></div></div></div>
+                <div class="cc-set-pane" id="popP_fnt"><div class="form-grid"><div class="form-field full"><label>Font</label><select class="form-sel" id="edFont"><option value="Inter" ${!item.font||item.font==="Inter"?"selected":""}>Inter Sans</option><option value="Impact" ${item.font==="Impact"?"selected":""}>Impact Bold</option><option value="Anton" ${item.font==="Anton"?"selected":""}>Anton</option><option value="Bebas Neue" ${item.font==="Bebas Neue"?"selected":""}>Bebas Neue</option><option value="Oswald" ${item.font==="Oswald"?"selected":""}>Oswald</option><option value="Archivo Black" ${item.font==="Archivo Black"?"selected":""}>Archivo Black</option><option value="Teko" ${item.font==="Teko"?"selected":""}>Teko</option><option value="Russo One" ${item.font==="Russo One"?"selected":""}>Russo One</option><option value="Righteous" ${item.font==="Righteous"?"selected":""}>Righteous</option><option value="Bangers" ${item.font==="Bangers"?"selected":""}>Bangers</option><option value="Black Ops One" ${item.font==="Black Ops One"?"selected":""}>Black Ops One</option><option value="Montserrat" ${item.font==="Montserrat"?"selected":""}>Montserrat</option><option value="Poppins" ${item.font==="Poppins"?"selected":""}>Poppins</option><option value="Space Grotesk" ${item.font==="Space Grotesk"?"selected":""}>Space Grotesk</option><option value="Syne" ${item.font==="Syne"?"selected":""}>Syne</option><option value="Outfit" ${item.font==="Outfit"?"selected":""}>Outfit</option><option value="DM Sans" ${item.font==="DM Sans"?"selected":""}>DM Sans</option><option value="Plus Jakarta Sans" ${item.font==="Plus Jakarta Sans"?"selected":""}>Plus Jakarta Sans</option><option value="Sora" ${item.font==="Sora"?"selected":""}>Sora</option><option value="Rubik" ${item.font==="Rubik"?"selected":""}>Rubik</option><option value="Manrope" ${item.font==="Manrope"?"selected":""}>Manrope</option><option value="Playfair Display" ${item.font==="Playfair Display"?"selected":""}>Playfair Display</option><option value="Cinzel" ${item.font==="Cinzel"?"selected":""}>Cinzel</option><option value="Cormorant Garamond" ${item.font==="Cormorant Garamond"?"selected":""}>Cormorant Garamond</option><option value="DM Serif Display" ${item.font==="DM Serif Display"?"selected":""}>DM Serif Display</option><option value="Lora" ${item.font==="Lora"?"selected":""}>Lora</option><option value="Georgia" ${item.font==="Georgia"?"selected":""}>Editorial Serif</option><option value="Roboto Condensed" ${item.font==="Roboto Condensed"?"selected":""}>Roboto Condensed</option><option value="Mono" ${item.font==="Mono"?"selected":""}>JetBrains Mono</option><option value="Space Mono" ${item.font==="Space Mono"?"selected":""}>Space Mono</option><option value="Caveat" ${item.font==="Caveat"?"selected":""}>Caveat (Script)</option><option value="Permanent Marker" ${item.font==="Permanent Marker"?"selected":""}>Permanent Marker</option><option value="Pacifico" ${item.font==="Pacifico"?"selected":""}>Pacifico</option></select></div><div class="form-field full"><label>Size (<span id="edFontSizeLbl">${(item.fontSize || 1).toFixed(2)}</span>x)</label><input id="edFontSize" type="range" min="0.7" max="1.5" step="0.05" value="${item.fontSize || 1}" /></div><div class="form-field"><label>Highlight Font</label><select class="form-sel" id="edHlFont"><option value="" ${!item.highlightFont?"selected":""}>Auto (Style Default)</option><option value="Inter" ${item.highlightFont==="Inter"?"selected":""}>Inter Sans</option><option value="Impact" ${item.highlightFont==="Impact"?"selected":""}>Impact Bold</option><option value="Anton" ${item.highlightFont==="Anton"?"selected":""}>Anton</option><option value="Bebas Neue" ${item.highlightFont==="Bebas Neue"?"selected":""}>Bebas Neue</option><option value="Oswald" ${item.highlightFont==="Oswald"?"selected":""}>Oswald</option><option value="Archivo Black" ${item.highlightFont==="Archivo Black"?"selected":""}>Archivo Black</option><option value="Teko" ${item.highlightFont==="Teko"?"selected":""}>Teko</option><option value="Russo One" ${item.highlightFont==="Russo One"?"selected":""}>Russo One</option><option value="Righteous" ${item.highlightFont==="Righteous"?"selected":""}>Righteous</option><option value="Bangers" ${item.highlightFont==="Bangers"?"selected":""}>Bangers</option><option value="Black Ops One" ${item.highlightFont==="Black Ops One"?"selected":""}>Black Ops One</option><option value="Montserrat" ${item.highlightFont==="Montserrat"?"selected":""}>Montserrat</option><option value="Poppins" ${item.highlightFont==="Poppins"?"selected":""}>Poppins</option><option value="Space Grotesk" ${item.highlightFont==="Space Grotesk"?"selected":""}>Space Grotesk</option><option value="Syne" ${item.highlightFont==="Syne"?"selected":""}>Syne</option><option value="Outfit" ${item.highlightFont==="Outfit"?"selected":""}>Outfit</option><option value="DM Sans" ${item.highlightFont==="DM Sans"?"selected":""}>DM Sans</option><option value="Plus Jakarta Sans" ${item.highlightFont==="Plus Jakarta Sans"?"selected":""}>Plus Jakarta Sans</option><option value="Sora" ${item.highlightFont==="Sora"?"selected":""}>Sora</option><option value="Rubik" ${item.highlightFont==="Rubik"?"selected":""}>Rubik</option><option value="Manrope" ${item.highlightFont==="Manrope"?"selected":""}>Manrope</option><option value="Playfair Display" ${item.highlightFont==="Playfair Display"?"selected":""}>Playfair Display</option><option value="Cinzel" ${item.highlightFont==="Cinzel"?"selected":""}>Cinzel</option><option value="Cormorant Garamond" ${item.highlightFont==="Cormorant Garamond"?"selected":""}>Cormorant Garamond</option><option value="DM Serif Display" ${item.highlightFont==="DM Serif Display"?"selected":""}>DM Serif Display</option><option value="Lora" ${item.highlightFont==="Lora"?"selected":""}>Lora</option><option value="Georgia" ${item.highlightFont==="Georgia"?"selected":""}>Editorial Serif</option><option value="Roboto Condensed" ${item.highlightFont==="Roboto Condensed"?"selected":""}>Roboto Condensed</option><option value="Mono" ${item.highlightFont==="Mono"?"selected":""}>JetBrains Mono</option><option value="Space Mono" ${item.highlightFont==="Space Mono"?"selected":""}>Space Mono</option><option value="Caveat" ${item.highlightFont==="Caveat"?"selected":""}>Caveat (Script)</option><option value="Permanent Marker" ${item.highlightFont==="Permanent Marker"?"selected":""}>Permanent Marker</option><option value="Pacifico" ${item.highlightFont==="Pacifico"?"selected":""}>Pacifico</option></select></div><div class="form-field full"><label>Highlight Word Size (<span id="edHlScaleLbl">${Number(item.highlightScale || 1.45).toFixed(2)}</span>x)</label><input id="edHlScale" type="range" min="1.0" max="2.2" step="0.05" value="${Number(item.highlightScale || 1.45)}" /></div><div class="form-field"><label>Weight</label><select class="form-sel" id="edWeight"><option value="600" ${item.fontWeight==="600"?"selected":""}>SemiBold</option><option value="700" ${item.fontWeight==="700"?"selected":""}>Bold</option><option value="800" ${!item.fontWeight||item.fontWeight==="800"?"selected":""}>ExtraBold</option><option value="900" ${item.fontWeight==="900"?"selected":""}>Black</option></select></div><div class="form-field"><label>Case</label><select class="form-sel" id="edTransform"><option value="none" ${!item.textTransform||item.textTransform==="none"?"selected":""}>Normal</option><option value="uppercase" ${item.textTransform==="uppercase"?"selected":""}>UPPERCASE</option><option value="lowercase" ${item.textTransform==="lowercase"?"selected":""}>lowercase</option><option value="capitalize" ${item.textTransform==="capitalize"?"selected":""}>Title Case</option></select></div><div class="form-field full"><label>Letter Spacing (<span id="edSpacingLbl">${Number(item.letterSpacing || 0)}</span>px)</label><input id="edSpacing" type="range" min="-2" max="8" step="0.5" value="${Number(item.letterSpacing || 0)}" /></div><div class="form-field"><label>Align</label><select class="form-sel" id="edAlign"><option value="center" ${!item.textAlign||item.textAlign==="center"?"selected":""}>Center</option><option value="left" ${item.textAlign==="left"?"selected":""}>Left</option><option value="right" ${item.textAlign==="right"?"selected":""}>Right</option></select></div></div></div>
                 <div class="cc-set-pane" id="popP_clr"><div class="form-grid"><div class="form-field"><label>Text</label><input class="form-inp" id="edTxtClr" type="color" value="${item.textColor || defTxt}" /></div><div class="form-field"><label>Background</label><input class="form-inp" id="edBgClr" type="color" value="${item.bgColor || defBg}" /></div><div class="form-field"><label>Highlight Color</label><input class="form-inp" id="edHighlightClr" type="color" value="${item.highlightColor || "#fde047"}" /></div><div class="form-field full"><label>BG Opacity (<span id="edBgOpLbl">${Math.round((item.bgOpacity != null ? item.bgOpacity : 0.94) * 100)}</span>%)</label><input id="edBgOp" type="range" min="0" max="1" step="0.05" value="${item.bgOpacity != null ? item.bgOpacity : 0.94}" /></div></div></div>
                 <div class="cc-set-pane" id="popP_out"><div class="form-grid"><div class="form-field full"><label>Outline (<span id="edStWidthLbl">${item.strokeWidth != null ? Number(item.strokeWidth) : (item.textStroke ? 3 : 0)}</span>px)</label><input id="edStWidth" type="range" min="0" max="8" step="0.5" value="${item.strokeWidth != null ? Number(item.strokeWidth) : (item.textStroke ? 3 : 0)}" /></div><div class="form-field"><label>Outline Color</label><input class="form-inp" id="edStClr" type="color" value="${item.strokeColor || "#000000"}" /></div><div class="form-field"><label>Shadow Color</label><input class="form-inp" id="edShClr" type="color" value="${item.shadowColor || "#000000"}" /></div><div class="form-field full"><label>Shadow (<span id="edShBlurLbl">${item.shadowBlur != null ? Number(item.shadowBlur) : 10}</span>px)</label><input id="edShBlur" type="range" min="0" max="24" step="1" value="${item.shadowBlur != null ? Number(item.shadowBlur) : 10}" /></div></div></div>
-                <div class="cc-set-pane" id="popP_anim"><div class="form-grid"><div class="form-field"><label>Animation</label><select class="form-sel" id="edAnim"><option value="pop" ${item.anim==="pop"?"selected":""}>pop</option><option value="slide-up" ${item.anim==="slide-up"?"selected":""}>slide-up</option><option value="typewriter" ${item.anim==="typewriter"?"selected":""}>typewriter</option><option value="bounce" ${item.anim==="bounce"?"selected":""}>bounce</option><option value="paper-roll" ${item.anim==="paper-roll"?"selected":""}>paper-roll</option><option value="paper-cut" ${item.anim==="paper-cut"?"selected":""}>paper-cut</option><option value="fade" ${item.anim==="fade"?"selected":""}>fade</option></select></div><div class="form-field"><label>Icon / Social</label><select class="form-sel" id="edSocialPlatform"><option value="" ${!item.socialPlatform?"selected":""}>None</option><option value="instagram" ${item.socialPlatform==="instagram"?"selected":""}>Instagram</option><option value="youtube" ${item.socialPlatform==="youtube"?"selected":""}>YouTube</option><option value="tiktok" ${item.socialPlatform==="tiktok"?"selected":""}>TikTok</option><option value="x" ${item.socialPlatform==="x"?"selected":""}>X</option><option value="linkedin" ${item.socialPlatform==="linkedin"?"selected":""}>LinkedIn</option><option value="whatsapp" ${item.socialPlatform==="whatsapp"?"selected":""}>WhatsApp</option><option value="telegram" ${item.socialPlatform==="telegram"?"selected":""}>Telegram</option><option value="website" ${item.socialPlatform==="website"?"selected":""}>Website</option><option value="check" ${item.socialPlatform==="check"?"selected":""}>Check ✓</option><option value="star" ${item.socialPlatform==="star"?"selected":""}>Star ★</option><option value="fire" ${item.socialPlatform==="fire"?"selected":""}>Fire 🔥</option><option value="arrow-up" ${item.socialPlatform==="arrow-up"?"selected":""}>Arrow ↗</option></select></div></div></div>
-                <div class="cc-set-pane" id="popP_pos"><div class="form-grid"><div class="form-field"><label>Preset</label><select class="form-sel" id="edPos"><option value="top" ${item.position==="top"?"selected":""}>top</option><option value="bottom" ${item.position==="bottom"?"selected":""}>bottom</option><option value="center" ${item.position==="center"?"selected":""}>center</option></select></div><div class="form-field"><label>Track Layer</label><input class="form-inp" id="edTrack" type="number" min="0" max="5" value="${Number(item.track)||0}" /></div></div><div class="cue-editor-row" style="justify-content:center;gap:4px;"><button class="cue-ed-btn" id="edMoveL" type="button">←</button><button class="cue-ed-btn" id="edMoveU" type="button">↑</button><button class="cue-ed-btn" id="edMoveD" type="button">↓</button><button class="cue-ed-btn" id="edMoveR" type="button">→</button><button class="cue-ed-btn" id="edMoveReset" type="button">Center</button></div></div>
+                <div class="cc-set-pane" id="popP_anim"><div class="form-grid"><div class="form-field"><label>Animation</label><select class="form-sel" id="edAnim"><option value="pop" ${item.anim==="pop"?"selected":""}>pop</option><option value="word-pop" ${item.anim==="word-pop"?"selected":""}>word-pop</option><option value="elastic" ${item.anim==="elastic"?"selected":""}>elastic</option><option value="slide-up" ${item.anim==="slide-up"?"selected":""}>slide-up</option><option value="slide-left" ${item.anim==="slide-left"?"selected":""}>slide-left</option><option value="flip-up" ${item.anim==="flip-up"?"selected":""}>flip-up</option><option value="blur-fade" ${item.anim==="blur-fade"?"selected":""}>blur-fade</option><option value="glitch-in" ${item.anim==="glitch-in"?"selected":""}>glitch-in</option><option value="typewriter" ${item.anim==="typewriter"?"selected":""}>typewriter</option><option value="bounce" ${item.anim==="bounce"?"selected":""}>bounce</option><option value="paper-roll" ${item.anim==="paper-roll"?"selected":""}>paper-roll</option><option value="paper-cut" ${item.anim==="paper-cut"?"selected":""}>paper-cut</option><option value="fade" ${item.anim==="fade"?"selected":""}>fade</option></select></div><div class="form-field"><label>Icon / Social</label><select class="form-sel" id="edSocialPlatform"><option value="" ${!item.socialPlatform?"selected":""}>None</option><option value="instagram" ${item.socialPlatform==="instagram"?"selected":""}>Instagram</option><option value="youtube" ${item.socialPlatform==="youtube"?"selected":""}>YouTube</option><option value="tiktok" ${item.socialPlatform==="tiktok"?"selected":""}>TikTok</option><option value="x" ${item.socialPlatform==="x"?"selected":""}>X</option><option value="linkedin" ${item.socialPlatform==="linkedin"?"selected":""}>LinkedIn</option><option value="whatsapp" ${item.socialPlatform==="whatsapp"?"selected":""}>WhatsApp</option><option value="telegram" ${item.socialPlatform==="telegram"?"selected":""}>Telegram</option><option value="website" ${item.socialPlatform==="website"?"selected":""}>Website</option><option value="check" ${item.socialPlatform==="check"?"selected":""}>Check ✓</option><option value="star" ${item.socialPlatform==="star"?"selected":""}>Star ★</option><option value="fire" ${item.socialPlatform==="fire"?"selected":""}>Fire 🔥</option><option value="arrow-up" ${item.socialPlatform==="arrow-up"?"selected":""}>Arrow ↗</option></select></div></div></div>
+                <div class="cc-set-pane" id="popP_pos"><div class="form-grid"><div class="form-field"><label>Preset</label><select class="form-sel" id="edPos"><option value="top" ${item.position==="top"?"selected":""}>top</option><option value="bottom" ${item.position==="bottom"?"selected":""}>bottom</option><option value="center" ${item.position==="center"?"selected":""}>center</option></select></div><div class="form-field"><label>Track Layer</label><input class="form-inp" id="edTrack" type="number" min="0" max="5" value="${Number(item.track)||0}" /></div><div class="form-field full"><label>X Position (<span id="edPosXLbl">${Math.round((typeof item.xPct==="number"?item.xPct:0.5)*100)}</span>%)</label><input id="edPosX" type="range" min="-50" max="150" step="1" data-def="50" value="${Math.round((typeof item.xPct==="number"?item.xPct:0.5)*100)}" /></div><div class="form-field full"><label>Y Position (<span id="edPosYLbl">${Math.round((typeof item.yPct==="number"?item.yPct:(item.position==="top"?0.14:item.position==="bottom"?0.84:0.5))*100)}</span>%)</label><input id="edPosY" type="range" min="-50" max="150" step="1" data-def="50" value="${Math.round((typeof item.yPct==="number"?item.yPct:(item.position==="top"?0.14:item.position==="bottom"?0.84:0.5))*100)}" /></div></div><div class="cue-editor-row" style="justify-content:center;gap:4px;"><button class="cue-ed-btn" id="edMoveL" type="button">←</button><button class="cue-ed-btn" id="edMoveU" type="button">↑</button><button class="cue-ed-btn" id="edMoveD" type="button">↓</button><button class="cue-ed-btn" id="edMoveR" type="button">→</button><button class="cue-ed-btn" id="edMoveReset" type="button">Center</button></div></div>
                 <div class="cc-set-pane" id="popP_kf"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px;"><span class="row-sub">Keyframes at playhead:</span><button class="btn btn-accent" id="edKfAddBtn" type="button" style="height:26px;font-size:10.5px;">+ Keyframe</button></div><div id="edKfList" style="display:flex;flex-direction:column;gap:4px;max-height:90px;overflow-y:auto;"></div></div>
                 <div class="cc-set-pane" id="popP_cpy"><div class="form-field"><label>Copy Style From Timeline</label><div style="display:flex;gap:5px;"><select class="form-sel" id="edCopyFromSel" style="flex:1;"><option value="">Select timeline text...</option>${state.popupCues.map((op, oi) => oi === idx ? "" : `<option value="${oi}">#${oi + 1} "${escapeHtml((op.title || "Text").slice(0, 18))}"</option>`).join("")}</select><button class="btn" id="edCopyStyleBtn" type="button">Copy</button><button class="btn" id="edPasteStyleBtn" type="button" ${state.copiedTypographyStyle ? "" : "disabled"}>Paste</button></div></div></div>
               </div>
@@ -5654,7 +5795,7 @@ ${styleCnt > 1 ? `{
             const applyCopiedStyleObj = (srcStyle) => {
               if (!srcStyle) return;
               pushHistory();
-              ["style", "font", "fontSize", "fontWeight", "letterSpacing", "textTransform", "textAlign", "textColor", "bgColor", "bgOpacity", "textStroke", "strokeWidth", "strokeColor", "shadowBlur", "shadowColor", "shadowOffsetY", "highlightColor", "anim", "position"].forEach((k) => {
+              ["style", "font", "fontSize", "highlightFont", "highlightScale", "fontWeight", "letterSpacing", "textTransform", "textAlign", "textColor", "bgColor", "bgOpacity", "textStroke", "strokeWidth", "strokeColor", "shadowBlur", "shadowColor", "shadowOffsetY", "highlightColor", "anim", "position"].forEach((k) => {
                 if (srcStyle[k] !== undefined) item[k] = srcStyle[k];
               });
               openCueEditor();
@@ -5668,6 +5809,8 @@ ${styleCnt > 1 ? `{
             $("edFont").onchange = (e) => { pushHistory(); item.font = e.target.value; refreshAll(); };
             $("edTrack").onchange = (e) => { pushHistory(); item.track = Math.max(0, parseInt(e.target.value, 10) || 0); state.textTracks = Math.max(state.textTracks, item.track + 1); refreshAll(); };
             $("edFontSize").oninput = (e) => { item.fontSize = parseFloat(e.target.value) || 1; if ($("edFontSizeLbl")) $("edFontSizeLbl").textContent = item.fontSize.toFixed(2); refreshAll(); };
+            if ($("edHlFont")) $("edHlFont").onchange = (e) => { pushHistory(); item.highlightFont = e.target.value; refreshAll(); };
+            if ($("edHlScale")) $("edHlScale").oninput = (e) => { item.highlightScale = parseFloat(e.target.value) || 1.45; if ($("edHlScaleLbl")) $("edHlScaleLbl").textContent = item.highlightScale.toFixed(2); refreshAll(); };
             $("edWeight").onchange = (e) => { pushHistory(); item.fontWeight = e.target.value; refreshAll(); };
             $("edTransform").onchange = (e) => { pushHistory(); item.textTransform = e.target.value; refreshAll(); };
             $("edSpacing").oninput = (e) => { item.letterSpacing = parseFloat(e.target.value) || 0; if ($("edSpacingLbl")) $("edSpacingLbl").textContent = String(item.letterSpacing); refreshAll(); };
@@ -5690,7 +5833,7 @@ ${styleCnt > 1 ? `{
             };
             $("edCopyStyleBtn").onclick = () => {
               state.copiedTypographyStyle = {
-                style: item.style, font: item.font, fontSize: item.fontSize, fontWeight: item.fontWeight,
+                style: item.style, font: item.font, fontSize: item.fontSize, highlightFont: item.highlightFont, highlightScale: item.highlightScale, fontWeight: item.fontWeight,
                 letterSpacing: item.letterSpacing, textTransform: item.textTransform, textAlign: item.textAlign,
                 textColor: item.textColor, bgColor: item.bgColor, bgOpacity: item.bgOpacity,
                 textStroke: item.textStroke, strokeWidth: item.strokeWidth, strokeColor: item.strokeColor, shadowBlur: item.shadowBlur, shadowColor: item.shadowColor, shadowOffsetY: item.shadowOffsetY, highlightColor: item.highlightColor, anim: item.anim, position: item.position,
@@ -5710,6 +5853,8 @@ ${styleCnt > 1 ? `{
                 p.bgColor = item.bgColor || $("edBgClr").value;
                 p.bgOpacity = item.bgOpacity != null ? item.bgOpacity : parseFloat($("edBgOp").value);
                 p.fontSize = item.fontSize || 1;
+                p.highlightFont = item.highlightFont || "";
+                p.highlightScale = item.highlightScale;
                 p.fontWeight = item.fontWeight || "800";
                 p.letterSpacing = Number(item.letterSpacing || 0);
                 p.textTransform = item.textTransform || "none";
@@ -5767,11 +5912,11 @@ ${styleCnt > 1 ? `{
                     <button class="btn" id="edZBackward" type="button">↓ Send Backward</button>
                     <button class="btn" id="edZForward" type="button">↑ Bring Forward</button>
                   </div></div>
-                <div class="cc-set-pane" id="brP_msk"><div class="form-grid"><div class="form-field"><label>Mask</label><select class="form-sel" id="edMask"><option value="none" ${!item.mask||item.mask==="none"||item.mask==="fullscreen"?"selected":""}>Full Screen (None)</option><option value="circle" ${item.mask==="circle"?"selected":""}>Circle</option><option value="rounded" ${item.mask==="rounded"?"selected":""}>Rounded</option><option value="pill" ${item.mask==="pill"?"selected":""}>Pill</option><option value="diamond" ${item.mask==="diamond"?"selected":""}>Diamond</option><option value="split-left" ${item.mask==="split-left"?"selected":""}>Split Left</option><option value="split-right" ${item.mask==="split-right"?"selected":""}>Split Right</option><option value="split-up" ${item.mask==="split-up"?"selected":""}>Split Up</option><option value="split-down" ${item.mask==="split-down"?"selected":""}>Split Down</option></select></div><div class="form-field"><label>Transition</label><select class="form-sel" id="edTrans"><option value="zoom" ${item.transition==="zoom"?"selected":""}>zoom</option><option value="paper-roll" ${item.transition==="paper-roll"?"selected":""}>paper-roll</option><option value="paper-cut" ${item.transition==="paper-cut"?"selected":""}>paper-cut</option><option value="dissolve" ${item.transition==="dissolve"?"selected":""}>dissolve</option><option value="fade" ${item.transition==="fade"?"selected":""}>fade</option><option value="slide" ${item.transition==="slide"?"selected":""}>slide</option><option value="slide-up" ${item.transition==="slide-up"?"selected":""}>slide-up</option><option value="flash" ${item.transition==="flash"?"selected":""}>flash</option><option value="cut" ${item.transition==="cut"?"selected":""}>cut</option></select></div><div class="form-field"><label>Mask Feather (<span id="edBrMskFthLbl">${Number(item.maskFeather || 0)}</span>px)</label><input id="edBrMskFth" type="range" min="0" max="48" step="1" value="${Number(item.maskFeather || 0)}" /></div><div class="form-field full"><label>Track Layer</label><input class="form-inp" id="edTrack" type="number" min="0" max="5" value="${Number(item.track)||0}" /></div></div></div>
+                <div class="cc-set-pane" id="brP_msk"><div class="form-grid"><div class="form-field"><label>Mask</label><select class="form-sel" id="edMask"><option value="none" ${!item.mask||item.mask==="none"||item.mask==="fullscreen"?"selected":""}>Full Screen (None)</option><option value="circle" ${item.mask==="circle"?"selected":""}>Circle</option><option value="rounded" ${item.mask==="rounded"?"selected":""}>Rounded</option><option value="pill" ${item.mask==="pill"?"selected":""}>Pill</option><option value="diamond" ${item.mask==="diamond"?"selected":""}>Diamond</option><option value="split-left" ${item.mask==="split-left"?"selected":""}>Split Left</option><option value="split-right" ${item.mask==="split-right"?"selected":""}>Split Right</option><option value="split-up" ${item.mask==="split-up"?"selected":""}>Split Up</option><option value="split-down" ${item.mask==="split-down"?"selected":""}>Split Down</option></select></div><div class="form-field"><label>Transition</label><select class="form-sel" id="edTrans"><option value="zoom" ${item.transition==="zoom"?"selected":""}>zoom</option><option value="whip-pan" ${item.transition==="whip-pan"?"selected":""}>whip-pan</option><option value="paper-roll" ${item.transition==="paper-roll"?"selected":""}>paper-roll</option><option value="paper-cut" ${item.transition==="paper-cut"?"selected":""}>paper-cut</option><option value="dissolve" ${item.transition==="dissolve"?"selected":""}>dissolve</option><option value="fade" ${item.transition==="fade"?"selected":""}>fade</option><option value="slide" ${item.transition==="slide"?"selected":""}>slide (right)</option><option value="slide-left" ${item.transition==="slide-left"?"selected":""}>slide-left</option><option value="slide-up" ${item.transition==="slide-up"?"selected":""}>slide-up</option><option value="slide-down" ${item.transition==="slide-down"?"selected":""}>slide-down</option><option value="glitch" ${item.transition==="glitch"?"selected":""}>glitch</option><option value="iris-circle" ${item.transition==="iris-circle"?"selected":""}>iris-circle</option><option value="curtain" ${item.transition==="curtain"?"selected":""}>curtain</option><option value="spin-zoom" ${item.transition==="spin-zoom"?"selected":""}>spin-zoom</option><option value="blur-in" ${item.transition==="blur-in"?"selected":""}>blur-in</option><option value="light-leak" ${item.transition==="light-leak"?"selected":""}>light-leak</option><option value="flash" ${item.transition==="flash"?"selected":""}>flash</option><option value="cut" ${item.transition==="cut"?"selected":""}>cut</option></select></div><div class="form-field"><label>Mask Feather (<span id="edBrMskFthLbl">${Number(item.maskFeather || 0)}</span>px)</label><input id="edBrMskFth" type="range" min="0" max="48" step="1" value="${Number(item.maskFeather || 0)}" /></div><div class="form-field full"><label>Track Layer</label><input class="form-inp" id="edTrack" type="number" min="0" max="5" value="${Number(item.track)||0}" /></div></div></div>
                 <div class="cc-set-pane" id="brP_sfx"><div class="form-field"><label>SFX <button type="button" class="cue-ed-btn" id="edTestSfx" style="height:18px;padding:0 5px;">🔊</button></label><select class="form-sel" id="edSfx"><option value="whoosh" ${item.sfx==="whoosh"?"selected":""}>whoosh</option><option value="swoosh" ${item.sfx==="swoosh"?"selected":""}>swoosh</option><option value="pop" ${item.sfx==="pop"?"selected":""}>pop</option><option value="ding" ${item.sfx==="ding"?"selected":""}>ding</option><option value="paper" ${item.sfx==="paper"?"selected":""}>paper</option><option value="rip" ${item.sfx==="rip"?"selected":""}>rip</option><option value="shutter" ${item.sfx==="shutter"?"selected":""}>shutter</option><option value="bell" ${item.sfx==="bell"?"selected":""}>bell</option><option value="subdrop" ${item.sfx==="subdrop"?"selected":""}>subdrop</option><option value="sparkle" ${item.sfx==="sparkle"?"selected":""}>sparkle</option><option value="none" ${item.sfx==="none"?"selected":""}>none</option></select></div></div>
                 <div class="cc-set-pane" id="brP_flip"><div class="form-grid"><div class="form-field"><label>Mirror / Flip</label><select class="form-sel" id="edFlip"><option value="0" ${!item.flipH?"selected":""}>Normal</option><option value="1" ${item.flipH?"selected":""}>Mirror H</option></select></div><div class="form-field"><label>Rotate</label><select class="form-sel" id="edRot"><option value="0" ${!item.rotate?"selected":""}>0°</option><option value="90" ${item.rotate===90?"selected":""}>90°</option><option value="180" ${item.rotate===180?"selected":""}>180°</option><option value="270" ${item.rotate===270?"selected":""}>270°</option></select></div></div></div>
 
-                <div class="cc-set-pane" id="brP_pos"><div class="form-field"><label>Preset</label><select class="form-sel" id="edPos"><option value="top" ${item.position==="top"?"selected":""}>top</option><option value="top-left" ${item.position==="top-left"?"selected":""}>top-left</option><option value="top-right" ${item.position==="top-right"?"selected":""}>top-right</option><option value="bottom" ${item.position==="bottom"?"selected":""}>bottom</option><option value="center" ${item.position==="center"?"selected":""}>center</option></select></div><div class="cue-editor-row" style="justify-content:center;gap:4px;"><button class="cue-ed-btn" id="edMoveL" type="button">←</button><button class="cue-ed-btn" id="edMoveU" type="button">↑</button><button class="cue-ed-btn" id="edMoveD" type="button">↓</button><button class="cue-ed-btn" id="edMoveR" type="button">→</button><button class="cue-ed-btn" id="edMoveReset" type="button">Center</button></div></div>
+                <div class="cc-set-pane" id="brP_pos"><div class="form-grid"><div class="form-field full"><label>Preset</label><select class="form-sel" id="edPos"><option value="top" ${item.position==="top"?"selected":""}>top</option><option value="top-left" ${item.position==="top-left"?"selected":""}>top-left</option><option value="top-right" ${item.position==="top-right"?"selected":""}>top-right</option><option value="bottom" ${item.position==="bottom"?"selected":""}>bottom</option><option value="center" ${item.position==="center"?"selected":""}>center</option></select></div><div class="form-field full"><label>X Position (<span id="edPosXLbl">${Math.round((typeof item.xPct==="number"?item.xPct:0.5)*100)}</span>%)</label><input id="edPosX" type="range" min="-50" max="150" step="1" data-def="50" value="${Math.round((typeof item.xPct==="number"?item.xPct:0.5)*100)}" /></div><div class="form-field full"><label>Y Position (<span id="edPosYLbl">${Math.round((typeof item.yPct==="number"?item.yPct:0.5)*100)}</span>%)</label><input id="edPosY" type="range" min="-50" max="150" step="1" data-def="50" value="${Math.round((typeof item.yPct==="number"?item.yPct:0.5)*100)}" /></div></div><div class="cue-editor-row" style="justify-content:center;gap:4px;"><button class="cue-ed-btn" id="edMoveL" type="button">←</button><button class="cue-ed-btn" id="edMoveU" type="button">↑</button><button class="cue-ed-btn" id="edMoveD" type="button">↓</button><button class="cue-ed-btn" id="edMoveR" type="button">→</button><button class="cue-ed-btn" id="edMoveReset" type="button">Center</button></div></div>
                 <div class="cc-set-pane" id="brP_kf"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px;"><span class="row-sub">Keyframes at playhead:</span><button class="btn btn-accent" id="edKfAddBtn" type="button" style="height:26px;font-size:10.5px;">+ Keyframe</button></div><div id="edKfList" style="display:flex;flex-direction:column;gap:4px;max-height:90px;overflow-y:auto;"></div></div>
                 <div class="cc-set-pane" id="brP_clr"><div class="form-grid"><div class="form-field full"><label>Media LUT (This Clip Only)</label><select class="form-sel" id="edBrLut"><option value="none" ${!item.colorGrade||item.colorGrade==="none"?"selected":""}>Natural</option><option value="cinematic" ${item.colorGrade==="cinematic"?"selected":""}>Cinematic</option><option value="warm" ${item.colorGrade==="warm"?"selected":""}>Warm Golden</option><option value="punchy" ${item.colorGrade==="punchy"?"selected":""}>Punchy</option><option value="bw" ${item.colorGrade==="bw"?"selected":""}>B&amp;W</option></select></div><div class="form-field"><label>Brightness (<span id="edBrBrLbl">${Number(item.clrBright ?? 1).toFixed(2)}</span>)</label><input id="edBrBr" type="range" min="0.5" max="1.5" step="0.02" value="${Number(item.clrBright ?? 1)}" /></div><div class="form-field"><label>Contrast (<span id="edBrCtLbl">${Number(item.clrContrast ?? 1).toFixed(2)}</span>)</label><input id="edBrCt" type="range" min="0.5" max="1.5" step="0.02" value="${Number(item.clrContrast ?? 1)}" /></div><div class="form-field"><label>Saturation (<span id="edBrSatLbl">${Number(item.clrSat ?? 1).toFixed(2)}</span>)</label><input id="edBrSat" type="range" min="0" max="2.0" step="0.05" value="${Number(item.clrSat ?? 1)}" /></div><div class="form-field"><label>Warmth (<span id="edBrWrmLbl">${Number(item.clrWarm ?? 0).toFixed(2)}</span>)</label><input id="edBrWrm" type="range" min="0" max="0.6" step="0.02" value="${Number(item.clrWarm ?? 0)}" /></div></div></div>
               </div>
@@ -5859,19 +6004,31 @@ ${styleCnt > 1 ? `{
             $("edInt").onchange = (e) => { pushHistory(); item.intensity = parseFloat(e.target.value) || 1.12; refreshAll(); };
           }
 
+          const syncCuePosSliders = () => {
+            const xp = Math.round((typeof item.xPct === "number" ? item.xPct : 0.5) * 100);
+            const yp = Math.round((typeof item.yPct === "number" ? item.yPct : (item.position === "top" ? 0.14 : item.position === "bottom" ? 0.84 : 0.5)) * 100);
+            if ($("edPosX")) $("edPosX").value = String(xp);
+            if ($("edPosY")) $("edPosY").value = String(yp);
+            if ($("edPosXLbl")) $("edPosXLbl").textContent = String(xp);
+            if ($("edPosYLbl")) $("edPosYLbl").textContent = String(yp);
+          };
+          if ($("edPosX")) $("edPosX").oninput = (e) => { item.xPct = (parseFloat(e.target.value) || 0) / 100; if ($("edPosXLbl")) $("edPosXLbl").textContent = e.target.value; flashCenterGuide(item, 900); refreshAll(); };
+          if ($("edPosY")) $("edPosY").oninput = (e) => { item.yPct = (parseFloat(e.target.value) || 0) / 100; if ($("edPosYLbl")) $("edPosYLbl").textContent = e.target.value; flashCenterGuide(item, 900); refreshAll(); };
           const moveCue = (dx, dy) => {
             pushHistory();
             if (typeof item.xPct !== "number") item.xPct = 0.5;
             if (typeof item.yPct !== "number") item.yPct = item.position === "top" ? 0.14 : item.position === "bottom" ? 0.84 : 0.5;
-            item.xPct = Math.max(0.08, Math.min(0.92, item.xPct + dx));
-            item.yPct = Math.max(0.08, Math.min(0.92, item.yPct + dy));
+            item.xPct = Math.max(-0.5, Math.min(1.5, item.xPct + dx));
+            item.yPct = Math.max(-0.5, Math.min(1.5, item.yPct + dy));
+            syncCuePosSliders();
+            flashCenterGuide(item, 900);
             refreshAll();
           };
           if ($("edMoveL")) $("edMoveL").onclick = () => moveCue(-0.03, 0);
           if ($("edMoveR")) $("edMoveR").onclick = () => moveCue(0.03, 0);
           if ($("edMoveU")) $("edMoveU").onclick = () => moveCue(0, -0.03);
           if ($("edMoveD")) $("edMoveD").onclick = () => moveCue(0, 0.03);
-          if ($("edMoveReset")) $("edMoveReset").onclick = () => { pushHistory(); delete item.xPct; delete item.yPct; refreshAll(); };
+          if ($("edMoveReset")) $("edMoveReset").onclick = () => { pushHistory(); delete item.xPct; delete item.yPct; syncCuePosSliders(); flashCenterGuide(item, 1400); refreshAll(); };
           if ($("edSMinus")) $("edSMinus").onclick = () => { pushHistory(); item.start = Math.max(0, Number(item.start || 0) - 0.2); openCueEditor(); refreshAll(); };
           if ($("edSPlus")) $("edSPlus").onclick = () => { pushHistory(); item.start = Math.min((item.end || 999) - 0.2, Number(item.start || 0) + 0.2); openCueEditor(); refreshAll(); };
           if ($("edEMinus")) $("edEMinus").onclick = () => { pushHistory(); item.end = Math.max((item.start || 0) + 0.2, Number(item.end || 0) - 0.2); openCueEditor(); refreshAll(); };
@@ -6043,7 +6200,7 @@ ${styleCnt > 1 ? `{
               <div class="form-field full"><label>Media File</label><select class="form-sel" id="fMedia">${opts}</select></div>
               <div class="form-field"><label>Layout</label><select class="form-sel" id="fLayout"><option value="fullscreen">fullscreen</option><option value="overlay">overlay (PNG)</option></select></div>
               <div class="form-field"><label>Position</label><select class="form-sel" id="fPos"><option value="top">top</option><option value="top-left">top-left</option><option value="top-right">top-right</option><option value="bottom">bottom</option><option value="center">center</option></select></div>
-              <div class="form-field"><label>Transition</label><select class="form-sel" id="fTrans"><option value="zoom">zoom</option><option value="fade">fade</option><option value="slide">slide</option><option value="flash">flash</option><option value="cut">cut</option></select></div>
+              <div class="form-field"><label>Transition</label><select class="form-sel" id="fTrans"><option value="zoom">zoom</option><option value="whip-pan">whip-pan</option><option value="paper-roll">paper-roll</option><option value="paper-cut">paper-cut</option><option value="fade">fade</option><option value="slide">slide</option><option value="slide-left">slide-left</option><option value="slide-up">slide-up</option><option value="slide-down">slide-down</option><option value="glitch">glitch</option><option value="iris-circle">iris-circle</option><option value="curtain">curtain</option><option value="spin-zoom">spin-zoom</option><option value="blur-in">blur-in</option><option value="light-leak">light-leak</option><option value="flash">flash</option><option value="cut">cut</option></select></div>
               <div class="form-field"><label>SFX <button type="button" class="cue-ed-btn" style="height:16px;padding:0 5px;margin-left:4px;" onclick="window.__testSfx && window.__testSfx()">🔊</button></label><select class="form-sel" id="fSfx"><option value="whoosh">whoosh</option><option value="swoosh">swoosh</option><option value="pop">pop</option><option value="ding">ding</option><option value="none">none</option></select></div>
             `;
           } else if (kind === "popup") {
@@ -6415,8 +6572,8 @@ ${styleCnt > 1 ? `{
             if (targetKind === "aroll" || isSplitBroll) {
               const dxPct = (mv.clientX - startX) / Math.max(1, box.w);
               const dyPct = (mv.clientY - startY) / Math.max(1, box.h);
-              nx = Math.max(0.0, Math.min(1.0, origXPct + dxPct));
-              ny = Math.max(0.0, Math.min(1.0, origYPct + dyPct));
+              nx = Math.max(-0.5, Math.min(1.5, origXPct + dxPct));
+              ny = Math.max(-0.5, Math.min(1.5, origYPct + dyPct));
             } else {
               nx = Math.max(0.08, Math.min(0.92, (mv.clientX - rect.left - box.x) / Math.max(1, box.w)));
               ny = Math.max(0.10, Math.min(0.84, (mv.clientY - rect.top - box.y) / Math.max(1, box.h)));
@@ -6511,8 +6668,8 @@ ${styleCnt > 1 ? `{
           const arFlip = activeAr && activeAr.flipH ? -1 : 1;
           const arOp = arKf ? Number(arKf.opacity ?? 1) : (activeAr && activeAr.opacity != null ? Number(activeAr.opacity) : 1);
           const tb = getArollTargetBox(activeAr, vidEl, bx, by, bw, bh, splitLay, arSc);
-          const arDx = (!tb.isSplit && !tb.isOverlay && activeAr && typeof activeAr.xPct === "number") ? (activeAr.xPct - 0.5) * bw : 0;
-          const arDy = (!tb.isSplit && !tb.isOverlay && activeAr && typeof activeAr.yPct === "number") ? (activeAr.yPct - 0.5) * bh : 0;
+          const arDx = (!tb.isOverlay && activeAr && typeof activeAr.xPct === "number") ? (tb.isSplit ? (activeAr.xPct < 0 ? activeAr.xPct * bw : activeAr.xPct > 1 ? (activeAr.xPct - 1) * bw : 0) : (activeAr.xPct - 0.5) * bw) : 0;
+          const arDy = (!tb.isOverlay && activeAr && typeof activeAr.yPct === "number") ? (tb.isSplit ? (activeAr.yPct < 0 ? activeAr.yPct * bh : activeAr.yPct > 1 ? (activeAr.yPct - 1) * bh : 0) : (activeAr.yPct - 0.5) * bh) : 0;
 
           ctx2d.save();
           ctx2d.globalAlpha = arOp;
@@ -6901,9 +7058,34 @@ ${styleCnt > 1 ? `{
               else if (pos === "bottom-right") { dx = vx + vw - dw - padX; dy = vy + vh * 0.76 - dh * 0.5; }
               else if (pos === "center") { dx = vx + (vw - dw) * 0.5; dy = vy + (vh - dh) * 0.5; }
             }
-            if (tr === "slide") dx += (1 - ease) * vw * 0.35;
+            if (tr === "slide" || tr === "whip-pan") dx += (1 - ease) * vw * (tr === "whip-pan" ? 0.55 : 0.35);
+            else if (tr === "slide-left") dx -= (1 - ease) * vw * 0.35;
             else if (tr === "slide-up") dy += (1 - ease) * vh * 0.20;
+            else if (tr === "slide-down") dy -= (1 - ease) * vh * 0.20;
+            else if (tr === "glitch" && elapsed < 0.22) dx += Math.sin(elapsed * 140) * vw * 0.025;
+            if (tr === "blur-in" && elapsed < 0.26) {
+              const bPx = ((1 - ease) * 10).toFixed(1);
+              ctx2d.filter = (ctx2d.filter && ctx2d.filter !== "none" ? ctx2d.filter + " " : "") + `blur(${bPx}px)`;
+            }
             ctx2d.globalAlpha = (tr === "cut" ? 1 : ease) * op;
+            if (tr === "spin-zoom" && ease < 0.99) {
+              const ocx = dx + dw * 0.5, ocy = dy + dh * 0.5;
+              ctx2d.translate(ocx, ocy);
+              ctx2d.rotate(((1 - ease) * 14 * Math.PI) / 180);
+              const osc = 0.72 + 0.28 * ease;
+              ctx2d.scale(osc, osc);
+              ctx2d.translate(-ocx, -ocy);
+            }
+            if (tr === "iris-circle" && ease < 0.99) {
+              ctx2d.beginPath();
+              ctx2d.arc(dx + dw * 0.5, dy + dh * 0.5, Math.hypot(dw, dh) * 0.55 * ease, 0, Math.PI * 2);
+              ctx2d.clip();
+            } else if (tr === "curtain" && ease < 0.99) {
+              const cw2 = dw * ease;
+              ctx2d.beginPath();
+              ctx2d.rect(dx + (dw - cw2) * 0.5, dy, cw2, dh);
+              ctx2d.clip();
+            }
             if (tr === "paper-roll") {
               ctx2d.beginPath(); ctx2d.rect(dx, dy, dw, dh * ease); ctx2d.clip();
             } else if (tr === "paper-cut" && ease < 0.99) {
@@ -6987,9 +7169,83 @@ ${styleCnt > 1 ? `{
             else if (lay === "split-bottom") { ry = vy + vh * 0.5 - blendPx; rh = vh * 0.5 + blendPx; }
             else if (lay === "split-left") { rw = vw * 0.5 + blendPx; }
             else if (lay === "split-right") { rx = vx + vw * 0.5 - blendPx; rw = vw * 0.5 + blendPx; }
+            const isSplitLayB = lay === "split-top" || lay === "split-bottom" || lay === "split-left" || lay === "split-right";
+            if (typeof bCue.xPct === "number") {
+              rx += isSplitLayB ? (bCue.xPct < 0 ? bCue.xPct * vw : bCue.xPct > 1 ? (bCue.xPct - 1) * vw : 0) : (bCue.xPct - 0.5) * vw;
+            }
+            if (typeof bCue.yPct === "number") {
+              ry += isSplitLayB ? (bCue.yPct < 0 ? bCue.yPct * vh : bCue.yPct > 1 ? (bCue.yPct - 1) * vh : 0) : (bCue.yPct - 0.5) * vh;
+            }
             if (tr === "fade" || tr === "dissolve") { ctx2d.globalAlpha = ease * op; drawSrc(rx, ry, rw, rh); }
-            else if (tr === "slide") { drawSrc(rx + (1 - ease) * rw, ry, rw, rh); }
+            else if (tr === "slide" || tr === "whip-pan") {
+              const shift = (1 - ease) * rw * (tr === "whip-pan" ? 1.15 : 1.0);
+              if (tr === "whip-pan" && ease < 0.95) ctx2d.filter = (ctx2d.filter && ctx2d.filter !== "none" ? ctx2d.filter + " " : "") + `blur(${((1 - ease) * 6).toFixed(1)}px)`;
+              drawSrc(rx + shift, ry, rw, rh);
+            }
+            else if (tr === "slide-left") { drawSrc(rx - (1 - ease) * rw, ry, rw, rh); }
             else if (tr === "slide-up") { drawSrc(rx, ry + (1 - ease) * rh, rw, rh); }
+            else if (tr === "slide-down") { drawSrc(rx, ry - (1 - ease) * rh, rw, rh); }
+            else if (tr === "glitch") {
+              const jx = elapsed < 0.24 ? Math.sin(elapsed * 160) * rw * 0.035 : 0;
+              drawSrc(rx + jx, ry, rw, rh);
+              if (elapsed < 0.18) {
+                ctx2d.fillStyle = elapsed % 0.06 < 0.03 ? "rgba(0,229,255,0.22)" : "rgba(255,45,85,0.20)";
+                ctx2d.fillRect(rx, ry + rh * 0.35, rw, rh * 0.14);
+              }
+            }
+            else if (tr === "iris-circle") {
+              if (ease < 0.99) {
+                ctx2d.save();
+                ctx2d.beginPath();
+                ctx2d.arc(rx + rw * 0.5, ry + rh * 0.5, Math.hypot(rw, rh) * 0.55 * ease, 0, Math.PI * 2);
+                ctx2d.clip();
+                drawSrc(rx, ry, rw, rh);
+                ctx2d.restore();
+              } else drawSrc(rx, ry, rw, rh);
+            }
+            else if (tr === "curtain") {
+              if (ease < 0.99) {
+                const cw2 = rw * ease;
+                ctx2d.save();
+                ctx2d.beginPath();
+                ctx2d.rect(rx + (rw - cw2) * 0.5, ry, cw2, rh);
+                ctx2d.clip();
+                drawSrc(rx, ry, rw, rh);
+                ctx2d.restore();
+              } else drawSrc(rx, ry, rw, rh);
+            }
+            else if (tr === "spin-zoom") {
+              if (ease < 0.99) {
+                const sc = 1.24 - 0.24 * ease;
+                const rcx = rx + rw * 0.5, rcy = ry + rh * 0.5;
+                ctx2d.save();
+                ctx2d.translate(rcx, rcy);
+                ctx2d.rotate(((1 - ease) * 10 * Math.PI) / 180);
+                ctx2d.scale(sc, sc);
+                ctx2d.translate(-rcx, -rcy);
+                ctx2d.globalAlpha = Math.min(1, ease * 1.8) * op;
+                drawSrc(rx, ry, rw, rh);
+                ctx2d.restore();
+              } else drawSrc(rx, ry, rw, rh);
+            }
+            else if (tr === "blur-in") {
+              if (ease < 0.98) {
+                ctx2d.filter = (ctx2d.filter && ctx2d.filter !== "none" ? ctx2d.filter + " " : "") + `blur(${((1 - ease) * 14).toFixed(1)}px)`;
+              }
+              ctx2d.globalAlpha = Math.min(1, ease * 1.4) * op;
+              drawSrc(rx, ry, rw, rh);
+            }
+            else if (tr === "light-leak") {
+              drawSrc(rx, ry, rw, rh);
+              if (elapsed < 0.30) {
+                const lf = 1 - elapsed / 0.30;
+                const lg = ctx2d.createRadialGradient(rx + rw * 0.2, ry + rh * 0.2, 0, rx + rw * 0.5, ry + rh * 0.5, Math.max(rw, rh));
+                lg.addColorStop(0, `rgba(255,215,110,${(lf * 0.85).toFixed(2)})`);
+                lg.addColorStop(1, `rgba(255,110,40,${(lf * 0.25).toFixed(2)})`);
+                ctx2d.fillStyle = lg;
+                ctx2d.fillRect(rx, ry, rw, rh);
+              }
+            }
             else if (tr === "paper-roll") {
               const curH = vh * ease;
               ctx2d.save();
@@ -7163,6 +7419,10 @@ ${styleCnt > 1 ? `{
           if (animType === "typewriter") {
             const chars = Math.max(1, Math.floor(titleStr.length * Math.min(1, elapsed / 0.45)));
             titleStr = titleStr.slice(0, chars);
+          } else if (animType === "word-pop") {
+            const wds = titleStr.trim().split(/\s+/);
+            const showCnt = Math.max(1, Math.ceil(wds.length * Math.min(1, elapsed / 0.45)));
+            titleStr = wds.slice(0, showCnt).join(" ");
           }
 
           const fontMap = {
@@ -7202,20 +7462,51 @@ ${styleCnt > 1 ? `{
           };
           const fam = (state.loadedFontNames && state.loadedFontNames.includes(p.font)) ? `"${p.font}", sans-serif` : (fontMap[p.font] || fontMap.Inter);
           const fWeight = p.fontWeight || "800";
-          if ("letterSpacing" in ctx2d) ctx2d.letterSpacing = `${Number(p.letterSpacing || 0)}px`;
-          const titleFont = `${fWeight} ${pSize}px ${fam}`;
+          const isMixedSizeStyle = ["hero", "script-mix", "serif-mix", "contrast", "outline-mix", "marker", "underline-fx", "bracket"].includes(styleType);
+          const baseScale = ["hero", "script-mix", "serif-mix", "contrast", "outline-mix"].includes(styleType) ? 0.78 : 1.0;
+          const basePSize = Math.max(10, Math.round(pSize * baseScale));
+          const hlScale = p.highlightScale != null ? Number(p.highlightScale) : (isMixedSizeStyle ? 1.45 : 1.0);
+          const hlPSize = Math.max(basePSize, Math.min(64, Math.round(basePSize * hlScale)));
+          const defaultHlFam = styleType === "script-mix" ? fontMap.Caveat : styleType === "serif-mix" ? fontMap["Playfair Display"] : (styleType === "hero" || styleType === "contrast") ? fontMap.Anton : fam;
+          const hlFam = p.highlightFont ? ((state.loadedFontNames && state.loadedFontNames.includes(p.highlightFont)) ? `"${p.highlightFont}", sans-serif` : (fontMap[p.highlightFont] || defaultHlFam)) : defaultHlFam;
+          const effectiveSpacing = styleType === "contrast" ? Math.max(2.5, Number(p.letterSpacing || 0)) : Number(p.letterSpacing || 0);
+          if ("letterSpacing" in ctx2d) ctx2d.letterSpacing = `${effectiveSpacing}px`;
+          const titleFont = `${fWeight} ${basePSize}px ${fam}`;
+          const hlTitleFont = `${styleType === "script-mix" ? "700" : "900"} ${hlPSize}px ${hlFam}`;
           const subFont = `600 ${subSize}px ${fam}`;
+
+          const getLineTokens = (lineStr, isTitle) => {
+            let toks = parseRichPopupTokens(lineStr, p.highlight);
+            if (isTitle && isMixedSizeStyle && !toks.some((tk) => tk.mode === "mark" || tk.mode === "color")) {
+              const words = lineStr.split(/(\s+)/);
+              let pickIdx = -1, bestLen = 0;
+              words.forEach((w, wi) => { if (w.trim().length >= bestLen) { bestLen = w.trim().length; pickIdx = wi; } });
+              if (pickIdx >= 0) toks = words.map((w, wi) => ({ text: w, mode: wi === pickIdx ? "color" : "plain" }));
+            }
+            if (isTitle && styleType === "bracket") {
+              toks = toks.map((tk) => (tk.mode === "mark" || tk.mode === "color") ? { ...tk, text: `[ ${tk.text} ]` } : tk);
+            }
+            return toks;
+          };
+          const measureRichLine = (lineStr, isTitle, baseF, hlF) => {
+            const toks = getLineTokens(lineStr, isTitle);
+            return toks.reduce((sum, tk) => {
+              const isHl = tk.mode === "mark" || tk.mode === "color";
+              ctx2d.font = (isTitle && isHl) ? hlF : baseF;
+              return sum + ctx2d.measureText(tk.text).width;
+            }, 0);
+          };
+
           const titleLines = wrapText(titleStr, titleFont);
           const subLines = wrapText(applyTextCase(p.subtitle || ""), subFont);
 
-          ctx2d.font = titleFont;
-          const maxTitleW = titleLines.length ? Math.max(...titleLines.map((l) => ctx2d.measureText(stripMarkers(l)).width)) : 0;
+          const maxTitleW = titleLines.length ? Math.max(...titleLines.map((l) => measureRichLine(l, true, titleFont, hlTitleFont))) : 0;
           ctx2d.font = subFont;
           const maxSubW = subLines.length ? Math.max(...subLines.map((l) => ctx2d.measureText(stripMarkers(l)).width)) : 0;
 
           const iconR = iconKind ? Math.max(9, Math.round(pSize * 0.44)) : 0;
           const iconPad = iconKind ? (14 + iconR * 2 + 12) : 0;
-          const lineH = pSize * 1.32;
+          const lineH = Math.max(basePSize, hlPSize) * 1.24;
           const subLineH = subSize * 1.34;
           const titleSubGap = subLines.length ? Math.max(6, Math.round(pSize * 0.24)) : 0;
           const bw = Math.min(vw * 0.92, Math.max(maxTitleW, maxSubW) + (iconKind ? iconPad + 16 : 32));
@@ -7230,11 +7521,15 @@ ${styleCnt > 1 ? `{
           } else if (stackIdx > 0) {
             by += (p.position === "bottom" ? -1 : 1) * stackIdx * (bh + 8);
           }
-          const safeMinX = vx + vw * 0.06, safeMaxX = Math.max(safeMinX, vx + vw * 0.94 - bw);
-          const safeMinY = vy + vh * 0.12, safeMaxY = Math.max(safeMinY, vy + vh * 0.80 - bh);
-          bx = Math.max(safeMinX, Math.min(safeMaxX, bx));
-          by = Math.max(safeMinY, Math.min(safeMaxY, by));
+          if (typeof effPX !== "number" || typeof effPY !== "number") {
+            const safeMinX = vx + vw * 0.06, safeMaxX = Math.max(safeMinX, vx + vw * 0.94 - bw);
+            const safeMinY = vy + vh * 0.12, safeMaxY = Math.max(safeMinY, vy + vh * 0.80 - bh);
+            bx = Math.max(safeMinX, Math.min(safeMaxX, bx));
+            by = Math.max(safeMinY, Math.min(safeMaxY, by));
+          }
           if (animType === "slide-up") by += (1 - ease) * 24;
+          else if (animType === "slide-left") bx += (1 - ease) * 42;
+          else if (animType === "glitch-in" && elapsed < 0.22) bx += Math.sin(elapsed * 160) * 6;
 
           ctx2d.save();
           if (animType === "paper-roll") {
@@ -7246,33 +7541,59 @@ ${styleCnt > 1 ? `{
           if (window._renderedBoxes && p._idx != null) window._renderedBoxes["popup_" + p._idx] = { x: bx, y: by, w: bw, h: bh, isCircle: false };
           ctx2d.globalAlpha = (animType === "fade" ? anim : ease) * popOp;
           const cx = bx + bw * 0.5, cy = by + bh * 0.5;
-          let popScale = 1;
-          if (animType === "pop") popScale = 0.86 + 0.14 * ease;
-          else if (animType === "bounce") popScale = anim < 0.7 ? (0.7 + 0.42 * (anim / 0.7)) : (1.12 - 0.12 * ((anim - 0.7) / 0.3));
+          let popScaleX = 1, popScaleY = 1;
+          if (animType === "pop" || animType === "word-pop") { popScaleX = popScaleY = 0.86 + 0.14 * ease; }
+          else if (animType === "bounce") { popScaleX = popScaleY = anim < 0.7 ? (0.7 + 0.42 * (anim / 0.7)) : (1.12 - 0.12 * ((anim - 0.7) / 0.3)); }
+          else if (animType === "elastic") {
+            const s = Math.min(1, elapsed / 0.36);
+            const sp = 1 - Math.pow(2, -8 * s) * Math.cos(s * Math.PI * 3.5);
+            popScaleX = popScaleY = Math.max(0.5, sp);
+          } else if (animType === "flip-up") {
+            popScaleY = Math.max(0.08, ease);
+          }
+          if (animType === "blur-fade" && anim < 0.98) {
+            ctx2d.filter = `blur(${((1 - ease) * 10).toFixed(1)}px)`;
+          }
           ctx2d.translate(cx, cy);
-          ctx2d.scale(popScale, popScale);
+          ctx2d.scale(popScaleX, popScaleY);
           ctx2d.translate(-cx, -cy);
 
-          const isCardless = styleType === "kinetic" || styleType === "editorial" || styleType === "minimal" || styleType === "quote";
-          const isDarkDefault = styleType === "hook" || styleType === "callout" || styleType === "social" || styleType === "stat" || styleType === "checklist" || isCardless;
+          const isCardless = ["kinetic", "editorial", "minimal", "quote", "hero", "script-mix", "serif-mix", "contrast", "glow", "marker", "gradient", "outline-mix", "shadow-3d", "underline-fx", "bracket"].includes(styleType);
+          const isDarkDefault = ["hook", "callout", "social", "stat", "checklist", "glass"].includes(styleType) || isCardless;
           const bgHex = p.bgColor || (isDarkDefault ? "#0f1016" : "#00e5ff");
-          const bgOp = p.bgOpacity != null ? Number(p.bgOpacity) : (isCardless ? 0 : 0.92);
+          const bgOp = p.bgOpacity != null ? Number(p.bgOpacity) : (styleType === "glass" ? 0.42 : isCardless ? 0 : 0.92);
           const accentClr = p.highlightColor || "#00e5ff";
           if (bgOp > 0.01) {
             ctx2d.save();
-            ctx2d.shadowColor = "rgba(0,0,0,0.52)";
-            ctx2d.shadowBlur = 16;
-            ctx2d.shadowOffsetY = 5;
-            ctx2d.fillStyle = hexToRgba(bgHex, bgOp);
-            const rad = styleType === "social" ? Math.min(26, bh * 0.45) : 12;
+            ctx2d.shadowColor = "rgba(0,0,0,0.58)";
+            ctx2d.shadowBlur = 18;
+            ctx2d.shadowOffsetY = 6;
+            const cardGrad = ctx2d.createLinearGradient(bx, by, bx, by + bh);
+            cardGrad.addColorStop(0, hexToRgba(bgHex, Math.min(1, bgOp + 0.06)));
+            cardGrad.addColorStop(1, hexToRgba(bgHex, Math.max(0.2, bgOp * 0.92)));
+            ctx2d.fillStyle = cardGrad;
+            const rad = styleType === "social" ? Math.min(26, bh * 0.45) : styleType === "glass" ? 16 : 12;
             if (typeof ctx2d.roundRect === "function") { ctx2d.beginPath(); ctx2d.roundRect(bx, by, bw, bh, rad); ctx2d.fill(); }
             else { ctx2d.fillRect(bx, by, bw, bh); }
             ctx2d.restore();
-            if (isDarkDefault) {
-              ctx2d.strokeStyle = styleType === "hook" ? accentClr : styleType === "social" ? "rgba(255,255,255,0.30)" : hexToRgba(accentClr, 0.72);
-              ctx2d.lineWidth = styleType === "hook" ? 2.0 : 1.4;
-              if (typeof ctx2d.roundRect === "function") { ctx2d.beginPath(); ctx2d.roundRect(bx, by, bw, bh, rad); ctx2d.stroke(); }
+            ctx2d.save();
+            if (typeof ctx2d.roundRect === "function") {
+              ctx2d.beginPath(); ctx2d.roundRect(bx, by, bw, bh, rad); ctx2d.clip();
+              const sheen = ctx2d.createLinearGradient(bx, by, bx, by + bh * 0.48);
+              sheen.addColorStop(0, isDarkDefault ? "rgba(255,255,255,0.18)" : "rgba(255,255,255,0.38)");
+              sheen.addColorStop(1, "rgba(255,255,255,0)");
+              ctx2d.fillStyle = sheen;
+              ctx2d.fillRect(bx, by, bw, bh * 0.48);
             }
+            ctx2d.restore();
+            const bdrGrad = ctx2d.createLinearGradient(bx, by, bx + bw, by + bh);
+            const bdrMain = styleType === "hook" ? accentClr : styleType === "glass" ? "rgba(255,255,255,0.48)" : styleType === "social" ? "rgba(255,255,255,0.38)" : hexToRgba(accentClr, 0.85);
+            bdrGrad.addColorStop(0, "rgba(255,255,255,0.55)");
+            bdrGrad.addColorStop(0.45, bdrMain);
+            bdrGrad.addColorStop(1, "rgba(255,255,255,0.18)");
+            ctx2d.strokeStyle = bdrGrad;
+            ctx2d.lineWidth = styleType === "hook" ? 2.0 : 1.5;
+            if (typeof ctx2d.roundRect === "function") { ctx2d.beginPath(); ctx2d.roundRect(bx, by, bw, bh, rad); ctx2d.stroke(); }
           } else if (styleType === "quote") {
             ctx2d.fillStyle = accentClr;
             ctx2d.fillRect(bx + 6, by + 6, 3.5, Math.max(12, bh - 12));
@@ -7305,26 +7626,78 @@ ${styleCnt > 1 ? `{
           const innerLeft = iconKind ? (bx + iconPad) : (bx + 16);
           const innerRight = bx + bw - 16;
           const textCx = iconKind ? innerLeft : (bx + bw * 0.5);
-          const drawRichLine = (line, yc, fStr, fSize, baseClr) => {
-            ctx2d.font = fStr;
-            const toks = parseRichPopupTokens(line, p.highlight);
-            const widths = toks.map((tk) => ctx2d.measureText(tk.text).width);
+          const drawRichLine = (line, yc, fStr, fSize, baseClr, isTitle = false) => {
+            const toks = getLineTokens(line, isTitle);
+            const widths = toks.map((tk) => {
+              const isHl = tk.mode === "mark" || tk.mode === "color";
+              ctx2d.font = (isTitle && isHl) ? hlTitleFont : fStr;
+              return ctx2d.measureText(tk.text).width;
+            });
             const totalW = widths.reduce((a, b) => a + b, 0);
             let xCur = alignMode === "left" ? innerLeft : alignMode === "right" ? (innerRight - totalW) : (textCx - totalW * 0.5);
             ctx2d.textAlign = "left";
             toks.forEach((tk, ti) => {
               const isHl = tk.mode === "mark" || tk.mode === "color";
-              if (useStroke) ctx2d.strokeText(tk.text, xCur, yc);
-              ctx2d.fillStyle = isHl ? hlClr : baseClr;
-              ctx2d.fillText(tk.text, xCur, yc);
-              xCur += widths[ti];
+              const tkSize = (isTitle && isHl) ? hlPSize : fSize;
+              ctx2d.font = (isTitle && isHl) ? hlTitleFont : fStr;
+              const tw = widths[ti];
+              if (isTitle && isHl && styleType === "marker" && tk.text.trim()) {
+                ctx2d.save();
+                ctx2d.fillStyle = hlClr;
+                const padX = 5, mh = tkSize * 1.12;
+                if (typeof ctx2d.roundRect === "function") {
+                  ctx2d.beginPath(); ctx2d.roundRect(xCur - padX, yc - mh * 0.5, tw + padX * 2, mh, 7); ctx2d.fill();
+                  ctx2d.clip();
+                  const mSheen = ctx2d.createLinearGradient(0, yc - mh * 0.5, 0, yc);
+                  mSheen.addColorStop(0, "rgba(255,255,255,0.42)");
+                  mSheen.addColorStop(1, "rgba(255,255,255,0)");
+                  ctx2d.fillStyle = mSheen;
+                  ctx2d.fillRect(xCur - padX, yc - mh * 0.5, tw + padX * 2, mh * 0.5);
+                } else ctx2d.fillRect(xCur - padX, yc - mh * 0.5, tw + padX * 2, mh);
+                ctx2d.restore();
+              }
+              ctx2d.save();
+              if (isTitle && isHl && styleType === "glow") {
+                ctx2d.shadowColor = hlClr;
+                ctx2d.shadowBlur = 20;
+                ctx2d.shadowOffsetY = 0;
+              } else if (isTitle && styleType === "shadow-3d") {
+                ctx2d.fillStyle = "#000000";
+                ctx2d.shadowBlur = 0;
+                ctx2d.fillText(tk.text, xCur + 3, yc + 3);
+              }
+              if (isTitle && !isHl && styleType === "outline-mix") {
+                ctx2d.lineWidth = Math.max(1.5, tkSize * 0.08);
+                ctx2d.strokeStyle = baseClr;
+                ctx2d.strokeText(tk.text, xCur, yc);
+              } else {
+                if (useStroke && !(isTitle && isHl && styleType === "marker")) ctx2d.strokeText(tk.text, xCur, yc);
+                if (isTitle && isHl && styleType === "gradient") {
+                  const gr = ctx2d.createLinearGradient(xCur, yc - tkSize * 0.5, xCur, yc + tkSize * 0.5);
+                  gr.addColorStop(0, "#ffffff");
+                  gr.addColorStop(0.55, hlClr);
+                  gr.addColorStop(1, accentClr);
+                  ctx2d.fillStyle = gr;
+                } else if (isTitle && isHl && styleType === "marker") {
+                  ctx2d.fillStyle = "#0b0c10";
+                } else {
+                  ctx2d.fillStyle = isHl ? hlClr : baseClr;
+                }
+                ctx2d.fillText(tk.text, xCur, yc);
+              }
+              if (isTitle && isHl && styleType === "underline-fx" && tk.text.trim()) {
+                ctx2d.fillStyle = hlClr;
+                ctx2d.fillRect(xCur, yc + tkSize * 0.52, tw, Math.max(3, tkSize * 0.1));
+              }
+              ctx2d.restore();
+              xCur += tw;
             });
           };
 
           const totalTextH = titleLines.length * lineH + titleSubGap + subLines.length * subLineH;
           let yCursor = by + (bh - totalTextH) * 0.5;
           titleLines.forEach((line, idx) => {
-            drawRichLine(line, yCursor + (idx + 0.5) * lineH, titleFont, pSize, txtClr);
+            drawRichLine(line, yCursor + (idx + 0.5) * lineH, titleFont, basePSize, txtClr, true);
           });
           if (styleType === "editorial" && titleLines.length) {
             const barW = Math.min((bw - iconPad) * 0.55, Math.max(40, maxTitleW * 0.7)) * ease;
@@ -7426,10 +7799,17 @@ ${styleCnt > 1 ? `{
               const ph = fSz * 1.9;
               const px = vx + (vw - pw) * 0.5;
               const py = vy + vh * 0.87 - ph * 0.5;
-              ctx2d.fillStyle = "rgba(10, 10, 14, 0.84)";
+              const sBg = ctx2d.createLinearGradient(px, py, px, py + ph);
+              sBg.addColorStop(0, "rgba(28, 32, 48, 0.90)");
+              sBg.addColorStop(1, "rgba(10, 12, 20, 0.96)");
+              ctx2d.fillStyle = sBg;
               if (typeof ctx2d.roundRect === "function") { ctx2d.beginPath(); ctx2d.roundRect(px, py, pw, ph, ph * 0.5); ctx2d.fill(); }
               else ctx2d.fillRect(px, py, pw, ph);
-              ctx2d.strokeStyle = item.clr;
+              const sBdr = ctx2d.createLinearGradient(px, py, px + pw, py + ph);
+              sBdr.addColorStop(0, "rgba(255,255,255,0.5)");
+              sBdr.addColorStop(0.5, item.clr);
+              sBdr.addColorStop(1, "rgba(255,255,255,0.2)");
+              ctx2d.strokeStyle = sBdr;
               ctx2d.lineWidth = 1.6;
               if (typeof ctx2d.roundRect === "function") { ctx2d.beginPath(); ctx2d.roundRect(px, py, pw, ph, ph * 0.5); ctx2d.stroke(); }
 
@@ -7456,9 +7836,15 @@ ${styleCnt > 1 ? `{
           if (state.topProgBar && state.duration > 0) {
             const pct = Math.max(0, Math.min(1, t / state.duration));
             ctx2d.save();
-            ctx2d.fillStyle = "rgba(255,255,255,0.18)";
+            ctx2d.fillStyle = "rgba(255,255,255,0.16)";
             ctx2d.fillRect(vx, vy, vw, 4);
-            ctx2d.fillStyle = "#e5c17b";
+            const pGrad = ctx2d.createLinearGradient(vx, vy, vx + vw * pct, vy);
+            pGrad.addColorStop(0, "#0ea5e9");
+            pGrad.addColorStop(0.75, "#22f3ff");
+            pGrad.addColorStop(1, "#ffffff");
+            ctx2d.shadowColor = "rgba(0,229,255,0.65)";
+            ctx2d.shadowBlur = 8;
+            ctx2d.fillStyle = pGrad;
             ctx2d.fillRect(vx, vy, vw * pct, 4);
             ctx2d.restore();
           }
@@ -7474,8 +7860,8 @@ ${styleCnt > 1 ? `{
           const rawRatio = (vidEl.videoHeight || 16) / (vidEl.videoWidth || 9);
           let pipH = isCircle ? pipW : Math.min(maxPipH, pipW * rawRatio);
           if (isCircle) { const d = Math.min(pipW, maxPipH); pipW = d; pipH = d; }
-          const px = (pipCue && typeof pipCue.xPct === "number") ? Math.max(vx, Math.min(vx + vw - pipW, vx + pipCue.xPct * vw - pipW * 0.5)) : (vx + vw - pipW - vw * 0.045);
-          const py = (pipCue && typeof pipCue.yPct === "number") ? Math.max(vy, Math.min(vy + vh - pipH, vy + pipCue.yPct * vh - pipH * 0.5)) : (vy + vh * 0.055);
+          const px = (pipCue && typeof pipCue.xPct === "number") ? (vx + pipCue.xPct * vw - pipW * 0.5) : (vx + vw - pipW - vw * 0.045);
+          const py = (pipCue && typeof pipCue.yPct === "number") ? (vy + pipCue.yPct * vh - pipH * 0.5) : (vy + vh * 0.055);
           ctx2d.save();
           ctx2d.shadowColor = "rgba(0,0,0,0.65)";
           ctx2d.shadowBlur = 14;
@@ -7511,7 +7897,15 @@ ${styleCnt > 1 ? `{
           ctx2d.restore();
           const bwPip = Number((pipCue && pipCue.pipBorderWidth != null) ? pipCue.pipBorderWidth : (state.pipBorderWidth ?? 2.5));
           if (bwPip > 0) {
-            ctx2d.strokeStyle = (pipCue && pipCue.pipBorderColor) ? pipCue.pipBorderColor : (state.pipBorderColor || "#ffffff");
+            const pClr = (pipCue && pipCue.pipBorderColor) ? pipCue.pipBorderColor : (state.pipBorderColor || "#ffffff");
+            const pipGrad = ctx2d.createLinearGradient(px, py, px + pipW, py + pipH);
+            pipGrad.addColorStop(0, "#ffffff");
+            pipGrad.addColorStop(0.4, pClr);
+            pipGrad.addColorStop(0.7, "rgba(255,255,255,0.65)");
+            pipGrad.addColorStop(1, pClr);
+            ctx2d.shadowColor = hexToRgba(pClr, 0.42);
+            ctx2d.shadowBlur = 10;
+            ctx2d.strokeStyle = pipGrad;
             ctx2d.lineWidth = bwPip;
             ctx2d.stroke();
           }
@@ -8385,6 +8779,7 @@ ${styleCnt > 1 ? `{
           exportPreviewVideo.classList.remove("show");
           downloadBtn.style.display = "none";
           shareSaveBtn.style.display = "none";
+          if ($("clearExportWorkBtn")) $("clearExportWorkBtn").style.display = "none";
           exportBadge.textContent = "Rendering";
           exportProgress.style.width = "3%";
           exportStatus.textContent = "Mixing voice, SFX & background music...";
@@ -8395,7 +8790,7 @@ ${styleCnt > 1 ? `{
             if ("wakeLock" in navigator) wakeLock = await navigator.wakeLock.request("screen").catch(() => null);
             renderVid = document.createElement("video");
             renderVid.playsInline = true; renderVid.muted = true; renderVid.preload = "auto";
-            renderVid.style.cssText = "position:fixed;left:-9999px;top:0;width:2px;height:2px;opacity:0.001;pointer-events:none;";
+            renderVid.style.cssText = "position:fixed;left:0;top:0;width:2px;height:2px;opacity:0.01;pointer-events:none;z-index:-1;";
             document.body.appendChild(renderVid);
             renderVid.src = state.videoUrl;
             await new Promise((res, rej) => {
@@ -8750,6 +9145,7 @@ ${styleCnt > 1 ? `{
               exportPreviewVideo.classList.add("show");
               downloadBtn.style.display = "inline-flex";
               shareSaveBtn.style.display = "inline-flex";
+              if ($("clearExportWorkBtn")) $("clearExportWorkBtn").style.display = "inline-flex";
               exportProgress.style.width = "100%";
               exportBadge.textContent = "Ready";
               exportStatus.textContent = `Ready (${ext.toUpperCase()}, ${(blob.size / (1024 * 1024)).toFixed(1)} MB, ${fmt(totalDur)})`;
@@ -8767,34 +9163,26 @@ ${styleCnt > 1 ? `{
           }
         }
 
+        if ($("clearExportWorkBtn")) $("clearExportWorkBtn").addEventListener("click", () => { cleanWorkspaceAfterDownload(); });
         exportBtn.addEventListener("click", startExecuteExport);
         step4ExportBtn.addEventListener("click", () => { closeAllStudioWindows(); startExecuteExport(); });
 
-        downloadBtn.addEventListener("click", async () => {
-          if (!state.exportBlob) return;
-          const filename = `executor_final.${state.exportExt || "mp4"}`;
-          try {
-            if (typeof window.showSaveFilePicker === "function") {
-              const handle = await window.showSaveFilePicker({ suggestedName: filename });
-              const writable = await handle.createWritable();
-              await writable.write(state.exportBlob);
-              await writable.close();
-              showToast("Saved to device!");
-              setTimeout(cleanWorkspaceAfterDownload, 800);
-              return;
-            }
-          } catch (e) {
-            if (e && e.name === "AbortError") return;
+        downloadBtn.addEventListener("click", () => {
+          if (!state.exportBlob || !state.exportBlob.size) {
+            showToast("Exported file is empty — please export again");
+            return;
           }
+          const filename = `executor_final.${state.exportExt || "mp4"}`;
+          const dlUrl = URL.createObjectURL(state.exportBlob);
           const a = document.createElement("a");
-          a.href = state.exportUrl;
+          a.href = dlUrl;
           a.download = filename;
           a.rel = "noopener";
           document.body.appendChild(a);
           a.click();
-          setTimeout(() => a.remove(), 300);
-          showToast("Downloading... cleaning workspace shortly");
-          setTimeout(cleanWorkspaceAfterDownload, 2200);
+          setTimeout(() => a.remove(), 1000);
+          setTimeout(() => { try { URL.revokeObjectURL(dlUrl); } catch {} }, 60000);
+          showToast(`Downloading ${filename} to Downloads...`);
         });
 
         shareSaveBtn.addEventListener("click", async () => {
@@ -8805,7 +9193,6 @@ ${styleCnt > 1 ? `{
             try {
               await navigator.share({ files: [file], title: filename });
               showToast("Shared / Saved!");
-              setTimeout(cleanWorkspaceAfterDownload, 800);
               return;
             } catch (e) {
               if (e && e.name === "AbortError") return;
@@ -8816,9 +9203,7 @@ ${styleCnt > 1 ? `{
         try { renderTimeline(); } catch {}
         if ($("exportModal")) {
           $("exportModal").addEventListener("pointerdown", (ev) => {
-            if (ev.target === $("exportModal") && $("closeExportBtn") && !$("closeExportBtn").disabled) {
-              $("exportModal").classList.remove("open");
-            }
+            if (state.isBusy) return;
           });
         }
         document.addEventListener("pointerdown", (ev) => {
